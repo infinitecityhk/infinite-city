@@ -69,7 +69,7 @@ const STORIES=[
 [["陳小敏","地標橋會唔會上電視？"],["阿強","到時我返嚟影相。"],["陳爺爺","出名唔緊要，穩陣先緊要。"]],
 [["阿強","搶修要快，但唔好亂。"],["陳爸爸","成村等住條橋。"],["陳婆婆","你哋辛苦啦，飲湯。"]]];
 const REPLIES=[["多謝你哋，我會認真起。",0],["放心，交畀我。",1],["我哋一齊睇住條橋長大。",2]];
-let S=JSON.parse(localStorage.getItem("bridgeBoss")||"null")||{level:0,risk:0,pocket:0,trust:{},replay:false,done:false};
+let S=JSON.parse(localStorage.getItem("bridgeBoss")||"null")||{level:0,risk:0,pocket:0,trust:{},replay:false,done:false,player:"",company:"",board:[]};S.board=S.board||[];
 let nodes=[],members=[],selected=null,sim=null,heat=true,slow=false,cam={x:0,y:0,z:1},drag=null,lastResult=null;
 function save(){localStorage.setItem("bridgeBoss",JSON.stringify(S))}
 function level(){return LEVELS[S.level]}
@@ -181,26 +181,42 @@ function runTest(isFinal){
 }
 function finish(failed,riskAdd,isFinal){
  lastResult={failed,riskAdd,isFinal};
- if(failed){showMsg(" 試車失敗：構件應力爆紅／撓度太大。加支撐或用高級材料再試。");return}
+ if(failed){if(isFinal){inspectorStage(Math.max(0,level()[3]-cost()),riskAdd);return}showMsg("試車失敗：構件應力爆紅／撓度太大。加支撐或用高級材料再試。");return}
  let pocketGain=Math.max(0,level()[3]-cost());
- if(isFinal){ending(pocketGain,riskAdd);return}
+ if(isFinal){inspectorStage(pocketGain,riskAdd);return}
  S.risk+=Math.max(0,riskAdd);S.pocket+=pocketGain;
  let vague=S.risk<25?"橋身狀態：穩陣":S.risk<60?"橋身狀態：大致正常":"橋身狀態：有啲地方要留意";
  save();
- showModal(`<h2>第 ${S.level+1} 關完成</h2><p>成本 $${cost().toLocaleString()}｜入袋 $${pocketGain.toLocaleString()}</p><p>${vague}</p><button class="primary" onclick="showStory()">夜晚返村莊</button>`);
+ showModal(`<h2>${S.company} 第 ${S.level+1} 關完成</h2><p>${S.player}，呢關交到貨。</p><p>成本 $${cost().toLocaleString()}｜入袋 $${pocketGain.toLocaleString()}</p><p>${vague}</p><button class="primary" onclick="showStory()">夜晚返村莊</button>`);
 }
+function inspectorStage(pocketGain,riskAdd){
+ let bribe=Math.round(20000+S.risk*900+pocketGain*0.15);
+ showModal(`<h2>官方驗收</h2><p>驗收官到場，望住條世紀大橋，慢慢行咗一圈。</p><p>佢細細聲同 ${S.player} 講：「文件齊全嘅話，今日就可以通車。打點費 $${bribe.toLocaleString()}。」</p><button class="primary" onclick="villagersCross(${pocketGain},${riskAdd},0)">正常驗收</button> <button class="warn" onclick="villagersCross(${pocketGain},${riskAdd},${bribe})">俾打點費 $${bribe.toLocaleString()}</button>`);
+}
+window.villagersCross=(pocketGain,riskAdd,bribe)=>{
+ S.pocket=Math.max(0,S.pocket-bribe);save();
+ showModal(`<h2>通車</h2><p>${bribe?"驗收官簽字，文件齊全。":"驗收完成。"}</p><p>村民企喺橋頭，陳小敏攞住手繪畫揮手。第一部小巴慢慢開上橋……</p><button class="primary" onclick="ending(${pocketGain},${riskAdd})">村民過橋</button>`);
+};
+function boardHtml(endingLabel){
+ let roast=S.pocket>300000?"慳到咁多，會計都唔敢問。":S.pocket>120000?"入袋唔少，橋又企得住。":S.pocket>30000?"穩陣派，唔貪心。":"老實起橋，袋入面得返空氣。";
+ let rows=[...S.board].sort((a,b)=>b.pocket-a.pocket).slice(0,8);
+ return `<h3>貪污排行榜（本機）</h3><p>${S.company}｜${S.player}｜入袋 $${S.pocket.toLocaleString()}｜結局：${endingLabel}</p><p>${roast}</p>`+rows.map((r,i)=>`<p>${i+1}. ${r.company} ${r.player} — $${r.pocket.toLocaleString()}（${r.ending}）</p>`).join("");
+}
+function recordBoard(endingLabel){S.board.push({player:S.player,company:S.company,pocket:S.pocket,ending:endingLabel});save()}
 function ending(pocketGain,riskAdd){
  let totalRisk=S.risk+Math.max(0,riskAdd);
  if(totalRisk>=85){
-   showModal(`<div style="text-align:center;padding:30px 0"><p>橋面裂開，車輛同村民跌落水中，畫面靜咗落嚟。</p><h2>孩子來了你哭啥</h2><p class="small">你之前每一關慳落嘅錢，今日一次過還返。</p><button class="primary" onclick="restart()">由第 1 關重新開始</button></div>`);
+   recordBoard("塌橋");
+   showModal(`<div style="text-align:center;padding:20px 0"><p>橋面裂開，畫面慢慢暗落嚟，只剩河水聲。</p><h2>孩子來了你哭啥</h2><p class="small">你之前每一關慳落嘅錢，今日一次過還返。</p>${boardHtml("塌橋")}<button class="primary" onclick="restart()">由第 1 關重新開始</button></div>`);
  }else{
    S.pocket+=pocketGain;S.done=true;save();
-   showModal(`<h2> 全村歡呼！</h2><p>陳小敏跳住過橋，陳爺爺摸住條橋話：「起得好。」</p><p><b>你默默救咗全村。</b></p><p>總入袋 $${S.pocket.toLocaleString()}</p><button class="primary" onclick="restart()">再玩一次</button>`);
+   recordBoard("全村平安");
+   showModal(`<h2>全村歡呼！</h2><p>陳小敏跳住過橋，陳爺爺摸住條橋話：「起得好。」</p><p><b>${S.player}，你默默救咗全村。</b></p>${boardHtml("全村平安")}<button class="primary" onclick="restart()">再玩一次</button>`);
  }
 }
 window.showStory=()=>{
  let lines=STORIES[S.level]||STORIES[0];
- let html=`<h2>村莊夜晚</h2>`+lines.map(([name,text])=>{let v=VILLAGERS.find(x=>x.name==name);return `<div style="display:flex;gap:10px;align-items:center;margin:8px 0">${portrait(v,52)}<div><b>${name}</b><br>「${text}」</div></div>`}).join("");
+ let html=`<h2>村莊夜晚</h2><p class="small">${S.player} 返到村，村民圍住傾偈。</p>`+lines.map(([name,text])=>{let v=VILLAGERS.find(x=>x.name==name);return `<div style="display:flex;gap:10px;align-items:center;margin:8px 0">${portrait(v,52)}<div><b>${name}</b><br>「${text}」</div></div>`}).join("");
  html+=`<p class="small">揀一句回覆（信任 +1）：</p>`+REPLIES.map((r,i)=>`<button data-reply="${i}">${r[0]}</button>`).join("");
  html+=`<div style="margin-top:12px"><button class="primary" id="storyNext" disabled>下一關</button></div>`;
  showModal(html);
@@ -208,7 +224,7 @@ window.showStory=()=>{
  $("storyNext").onclick=()=>nextLevel();
 };
 window.nextLevel=()=>{S.level=Math.min(14,S.level+1);save();hideModal();cam={x:0,y:0,z:1};setup();showMsg(S.level==14?"最後一關：起橋連接島上村莊。起好撳通車。":"新一關開始。")};
-window.restart=()=>{S={level:0,risk:0,pocket:0,trust:{},replay:true,done:false};save();hideModal();cam={x:0,y:0,z:1};setup()};
+window.restart=()=>{let b=S.board,pl=S.player,co=S.company;S={level:0,risk:0,pocket:0,trust:{},replay:true,done:false,player:pl,company:co,board:b};save();hideModal();cam={x:0,y:0,z:1};setup()};
 function showModal(html){$("card").innerHTML=html;$("modal").style.display="flex"}
 function hideModal(){$("modal").style.display="none"}
 function renderVillagers(){
@@ -227,6 +243,7 @@ $("pile").onchange=updateBudget;
 $("test").onclick=()=>runTest(S.level==14);
 $("replay").onclick=()=>runTest(S.level==14);
 setup();
-if(S.level==0&&!S.replay)showModal(`<h2> 造橋老闆</h2><p>你係建橋老闆，幫島上村莊起橋。預算內起好，慳到嘅錢入你袋。</p><p>撳兩個節點拉構件，揀材料，撳「試車」睇車過唔過到。應力綠色安全、黃色注意、紅色危險。</p><p>村民成日嚟探你，同佢哋傾偈啦。</p><button class="primary" onclick="hideModal()">開始起橋</button>`);
+if(!S.player)showModal(`<h2>造橋老闆</h2><p>你係建橋老闆，幫島上村莊起橋。預算內起好，慳到嘅錢入你袋。</p><p>第1關空白教學：由左岸紅色錨點逐段拉橋板去右岸，再加支撐，撳「試車」。</p><label>你個名 <input id="pname" placeholder="例如：阿軒" style="font-size:16px;padding:8px"></label><br><br><label>公司名 <input id="cname" placeholder="例如：軒記工程" style="font-size:16px;padding:8px"></label><br><br><button class="primary" onclick="startGame()">開始起橋</button>`);
+window.startGame=()=>{S.player=($("pname").value||"老闆").trim();S.company=($("cname").value||"無名工程").trim();save();hideModal();showMsg(S.company+" "+S.player+"，第1關：空白兩岸，自己起橋。")};
 window.hideModal=hideModal;
 </script></body></html>
