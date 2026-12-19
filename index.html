@@ -33,7 +33,7 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 .menu button.primary{background:#c62828;border-color:#ff8a80}
 .menu button small{display:block;font-size:13px;font-weight:700;color:#ffd23f;margin-top:3px}
 .menu button:active{filter:brightness(1.35)}
-#dropCard{position:absolute;left:50%;transform:translateX(-50%);bottom:168px;z-index:8;display:none;align-items:center;gap:10px;background:#000d;border:2px solid #fff;border-radius:14px;padding:9px 12px;max-width:92vw;box-shadow:0 4px 18px #000}
+#dropCard{position:absolute;left:50%;transform:translateX(-50%);bottom:190px;z-index:30;display:none;align-items:center;gap:10px;background:#000d;border:2px solid #fff;border-radius:14px;padding:9px 12px;max-width:92vw;box-shadow:0 4px 18px #000}
 #dropCard.dn{font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dropCard button{border:0;border-radius:10px;background:#ffd23f;color:#111;font-weight:900;padding:9px 16px;font-size:16px;flex:none}
 #bag{position:fixed;inset:0;height:100dvh;max-height:100dvh;z-index:20;background:#0b0e17f8;display:none;flex-direction:column;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
@@ -118,7 +118,7 @@ body.dungeon #monLvBar{display:none!important}
 <div class="btn" id="joy"><div id="stick"></div></div>
 <div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div><div class="btn" id="potion">紅藥<br>×3</div>
 <div id="dropCard"><span class="dn" id="dropName"></span><button id="pickBtn">拾取</button></div>
-<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 dungeon-20261219</div>
+<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 dungeon-fix-20261219</div>
 <div class="menu">
 <button id="arenaBtn">百層擂台<small>真人即時對戰・每晚 20:00–21:00</small></button>
 <button id="fieldBtn" class="primary">野外打怪<small>即時動作・打怪跌裝</small></button>
@@ -631,7 +631,7 @@ if(Math.random()<(POTION.drop[e.kind]||0)){const want=e.kind==='boss'?POTION.bos
 if(got>0){S.potions+=got;dmgNum(e.x,e.y-80,'紅藥水 +'+got+'（×'+S.potions+'）','#ff8a80');updatePotionBtn()}
 else dmgNum(e.x,e.y-80,'紅藥水已滿 '+POTION.cap,'#ff8a80')}
 gainXP(xp);
- if(Math.random()<Math.min(1,DROP_CHANCE[e.kind]*dropBonus(mlv)*(mode==='dungeon'?5:1))) // 副本爆率×5{const it=makeItem(e.kind,mlv);drops.push(it);showDrop()} // 越級跌裝率加成，裝備等級=怪物等級
+ if(Math.random()<Math.min(1,DROP_CHANCE[e.kind]*dropBonus(mlv)*(mode==='dungeon'?5:1))){const it=makeItem(mode==='dungeon'?'dungeon':e.kind,mlv);drops.push(it);showDrop();msg('跌咗裝備：'+it.name+'，撳拾取')} // 副本爆率×5；越級跌裝率加成，裝備等級=怪物等級
  save();
 }
 function showDrop(){
@@ -823,9 +823,9 @@ save();renderBag();
 const ROLES={
 warrior:{name:'戰士',color:'#90caf9',hp:1.9,atk:.85,sp:70,range:54,dmgTaken:.55},
 soldier:{name:'士兵',color:'#a5d6a7',hp:1.15,atk:1,sp:105,range:54},
-archer:{name:'弓箭手',color:'#ffcc80',hp:.8,atk:.95,sp:95,range:340},
-mage:{name:'魔法師',color:'#ce93d8',hp:.75,atk:1.15,sp:85,range:280},
-priest:{name:'牧師',color:'#fff59d',hp:.85,atk:.5,sp:90,range:300}};
+archer:{name:'弓箭手',color:'#ffcc80',hp:.8,atk:.95,sp:95,range:430},
+mage:{name:'魔法師',color:'#ce93d8',hp:.75,atk:1.15,sp:85,range:390},
+priest:{name:'牧師',color:'#fff59d',hp:.85,atk:.5,sp:90,range:470}};
 function openDungeon(){
 const grid=document.getElementById('dgGrid');grid.innerHTML='';
 for(let lv=10;lv<=100;lv+=10){const b=document.createElement('button');
@@ -854,11 +854,12 @@ sp:R.sp+Math.min(90,lv*1.2),atkT:0,cd:rnd(.4,1.1),hurtT:0,run:rnd(0,6),
 scale:kind==='boss'?1.8:kind==='elite'?1.25:1,kb:0,dmgTaken:R.dmgTaken||1,
 castT:rnd(1,2.2),healT:rnd(1.2,2.4)})}
 function dungeonWave(){
-dungeon.wave++;const lv=dungeon.lv,off=[-520,-340,-190,210,380,560];
+dungeon.wave++;const lv=dungeon.lv;
+const side=dungeon.wave===2?-1:1,form={warrior:230,soldier:320,archer:560,mage:680,priest:800};
 if(dungeon.wave<=2){const roles=['warrior','soldier','archer','mage','priest'];
-roles.forEach((r,i)=>spawnDungeonEnemy(r,'normal',lv,off[i]+ (dungeon.wave===2?60:0)));
-msg('副本 Lv.'+lv+'・第 '+dungeon.wave+' 波：敵人小隊（戰士／士兵／弓箭手／魔法師／牧師）')}
-else if(dungeon.wave===3){['warrior','mage','priest'].forEach((r,i)=>spawnDungeonEnemy(r,'elite',lv,off[i+1]));
+roles.forEach(r=>spawnDungeonEnemy(r,'normal',lv,side*form[r]));
+msg('副本 Lv.'+lv+'・第 '+dungeon.wave+' 波：前排戰士士兵，後排弓箭魔法牧師')}
+else if(dungeon.wave===3){['warrior','mage','priest'].forEach(r=>spawnDungeonEnemy(r,'elite',lv,form[r]));
 msg('副本 Lv.'+lv+'・精英小隊！先殺牧師，唔好俾佢回血')}
 else if(dungeon.wave===4){spawnDungeonEnemy('warrior','boss',lv,420);
 msg('⚠ 超級 Boss 出現！');shake=Math.max(shake,9)}
@@ -878,9 +879,12 @@ if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}}
 function dungeonClear(){
 if(dungeon.finished)return;dungeon.finished=true;running=false;
 const coins=Math.round(200*lvPow(dungeon.lv)/10)+dungeon.lv*20;
-S.coins+=coins;save();msg('🏆 副本 Lv.'+dungeon.lv+' 通關！金幣 +'+coins);
+const reward=makeItem('dungeon',dungeon.lv);
+const collected=drops.length;drops.forEach(it=>S.bag.push(it));drops=[];showDrop();
+S.bag.push(reward);S.coins+=coins;save();
+msg('🏆 通關！必得 '+reward.name+' 已入背包');
 setTimeout(()=>{document.getElementById('desc').innerHTML=
-'🏆 副本 Lv.'+dungeon.lv+' 通關！金幣 +'+coins+'<br>用咗紅藥水 '+dungeon.potionsUsed+'/3 支・爆率×5，記得拾取掉落裝備';goHome()},1400)}
+'🏆 副本 Lv.'+dungeon.lv+' 通關！金幣 +'+coins+'<br>通關必得稀有以上：<b>'+reward.name+' Lv.'+reward.lv+'</b>（已入背包）'+(collected?'<br>未拾取掉落 '+collected+' 件已自動入背包':'')+'<br>用咗紅藥水 '+dungeon.potionsUsed+'/3 支';goHome()},2200)}
 function dungeonEnemyTick(e,dt){
 const R=ROLES[e.role]||ROLES.soldier,dx=P.x-e.x,ad=Math.abs(dx);
 e.face=Math.sign(dx)||1;
