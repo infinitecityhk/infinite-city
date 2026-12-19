@@ -126,8 +126,8 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 <div class="row"><button id="refreshBoardBtn">刷新排行榜</button><button id="copyRulesBtn">複製 Firestore Rules</button></div>
 <h3 style="color:#ffd23f;margin:8px 0 0">排行榜（前 100）</h3>
 <ol id="arenaList"><li>載入中…</li></ol>
-<details><summary>即時對戰需要嘅 Firestore Rules（管理員設定）</summary>
-<p>現有 Rules 只准 leaderboard／players／arena 文件有 name／floor／wins／updatedAt 四個欄位，同步位置／血量／出招會被拒絕（403）。要真人即時對戰，管理員要喺 Firebase Console 將 arena 集合改用下面規則。改之前配對會顯示錯誤，唔會用電腦對手冒充真人。</p>
+<details><summary>管理員：Firestore Rules</summary>
+<p>真人對戰同步需要下面規則（已包含 lv 等級欄位）。如配對顯示 403，管理員喺 Firebase Console → Firestore → Rules 貼上並發布即可。</p>
 <pre id="rulesText"></pre></details>
 </div>
 </div>
@@ -993,10 +993,7 @@ document.getElementById('testQueueBtn').disabled=false;
 if(!keepPanel&&mode==='arena')mode='field';
 }
 function rulesError(e){
-arenaStatus('⚠ <b>配對到真人，但 Firestore Rules 拒絕同步（'+(e.status||'')+' '+(e.code||'')+'）。</b><br>'+
-'現有 Rules 只准 name／floor／wins／updatedAt，位置／血量／出招寫唔入，所以即時對戰未打得。<br>'+
-'管理員要去 Firebase Console → Firestore → Rules，貼上下面「即時對戰需要嘅 Rules」先得。'+
-'喺改好之前，唔會用電腦對手冒充真人。');
+arenaStatus('⚠ 配對到真人，但同步被拒絕（403）。管理員需要重新發布下面嘅 Firestore Rules（包含 lv 欄位）先打到。');
 }
 async function joinQueue(official){
 if(arena.queue)return;
