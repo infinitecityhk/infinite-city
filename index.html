@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e17;font-family:sy
 #atk{right:22px;bottom:34px;width:86px;height:86px;font-size:18px;background:#e334}
 #dodge{right:122px;bottom:22px;width:68px;height:68px;font-size:15px;background:#48f4}
 #ult{right:36px;bottom:136px;width:68px;height:68px;font-size:15px;background:#fa04}
+#potion{right:124px;bottom:112px;width:64px;height:64px;font-size:13px;line-height:1.15;background:#c6282888;border-color:#ff8a80}
 .cd{opacity:.45}
 #bagBtn{position:absolute;top:44px;right:12px;z-index:7;border:2px solid #ffd23f88;background:#000a;color:#ffd23f;font-weight:900;border-radius:12px;padding:8px 12px;font-size:14px}
 #homeBtn{position:absolute;top:88px;right:12px;z-index:7;border:2px solid #ffffff55;background:#000a;color:#fff;font-weight:900;border-radius:12px;padding:8px 12px;font-size:14px}
@@ -45,7 +46,7 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 .eqSlot{background:#ffffff12;border:1px solid #ffffff33;border-radius:11px;padding:7px;font-size:11px;line-height:1.45;min-height:64px}
 .eqSlot b{font-size:12px}
 #bagList{flex:0 0 auto;min-height:0;overflow:visible;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:block;padding-bottom:24px}
-#bag,#bag *,#arena,#arena *,#start,#start *{touch-action:pan-y!important}
+#bag,#bag *,#arena,#arena *,#start,#start *,#shop,#shop *{touch-action:pan-y!important}
 #bag>*{flex:0 0 auto}#bagTop{position:sticky;top:-14px;z-index:3;background:#0b0e17;padding:14px 0 8px}.item{margin-bottom:8px}
 .item{background:#ffffff10;border:2px solid #fff;border-radius:13px;padding:9px 11px;font-size:13px;line-height:1.5}
 .item.nm{font-weight:900;font-size:16px}
@@ -81,6 +82,13 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 #arenaList{font-size:14px;line-height:1.7;color:#e8ecff;padding-left:26px}
 #arena details{font-size:13px;color:#cdd6f4;line-height:1.6}
 #arena pre{white-space:pre-wrap;background:#0008;border-radius:10px;padding:10px;font-size:11px;overflow-x:auto}
+#shop{position:fixed;inset:0;height:100dvh;max-height:100dvh;z-index:20;background:#0b0e17f8;display:none;flex-direction:column;align-items:center;padding:18px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+#shop h2{margin:4px 0 14px;text-align:center;color:#ffd23f;letter-spacing:4px;font-size:30px}
+.shopCard{width:min(90vw,380px);background:#1c2440;border:2px solid #ff8a80;border-radius:18px;padding:20px;text-align:center;box-shadow:0 8px 30px #000}
+.shopCard .icon{font-size:58px;line-height:1.1}.shopCard h3{margin:6px 0;font-size:25px;color:#ff8a80}.shopCard p{color:#cdd6f4;line-height:1.65;margin:8px 0}
+.shopCard .stock{font-size:17px;font-weight:900;color:#fff}.shopBtns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:15px}
+.shopBtns button{border:0;border-radius:12px;padding:12px 16px;font-weight:900;font-size:16px;background:#c62828;color:#fff}.shopBtns button.alt{background:#37474f}.shopBtns button:disabled{opacity:.4}
+#shopMsg{min-height:24px;font-weight:900;color:#9f9;margin-top:13px;line-height:1.5}
 #giftRow{display:flex;gap:8px;width:min(86vw,340px)}
 #giftCode{flex:1;min-width:0;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid #ffd23f88;background:#1c2440;color:#fff;text-transform:uppercase;user-select:text;-webkit-user-select:text;touch-action:manipulation}
 #giftCode::placeholder{color:#8b96b8;text-transform:none}
@@ -96,22 +104,32 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 <div id="monLvBar">怪物<button id="monMinus">−</button><span id="monLvVal">Lv.1</span><button id="monPlus">＋</button><button id="monFollow">跟我</button></div>
 <button id="bagBtn">背包</button><button id="homeBtn">主畫面</button>
 <div class="btn" id="joy"><div id="stick"></div></div>
-<div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div>
+<div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div><div class="btn" id="potion">紅藥<br>×3</div>
 <div id="dropCard"><span class="dn" id="dropName"></span><button id="pickBtn">拾取</button></div>
-<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 hp-fix-20261219-2</div>
+<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 shop-potion-20261219</div>
 <div class="menu">
 <button id="arenaBtn">百層擂台<small>真人即時對戰・每晚 20:00–21:00</small></button>
 <button id="fieldBtn" class="primary">野外打怪<small>即時動作・打怪跌裝</small></button>
 <button id="questBtn">隱藏任務<small>即將開放</small></button>
 <button id="menuBagBtn">背包／裝備</button>
+<button id="shopBtn">商店<small>用金幣買紅藥水回血</small></button>
 </div>
 <div id="giftRow"><input id="giftCode" maxlength="32" placeholder="輸入禮包碼" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="giftBtn">兌換</button></div>
 <p id="giftMsg" role="status"></p>
-<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、B 背包、F 拾取</p></div>
+<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵<br>紅藥水回 40% 血、冷卻 8 秒（野外撳紅藥掣／H）：商店買，怪物都會跌（普通 6%・精英 30%・Boss 必跌 2 支）<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、H 飲紅藥、B 背包、F 拾取</p></div>
 <div id="smeltFx"><div class="flame">🔥</div></div>
 <div id="bag">
 <div id="bagTop"><div class="res" id="res"></div><h2>背包</h2><button id="closeBag">關閉</button></div>
 <div id="stats"></div><div id="eqRow"></div><div id="bagBar"></div><div id="bagList"></div>
+</div>
+<div id="shop">
+<h2>商店</h2>
+<div class="shopCard"><div class="icon">🧪</div><h3>紅藥水</h3>
+<p>飲用即回 <b>40% 最大血量</b><br>野外使用冷卻 8 秒，擂台唔可以用<br>價錢跟你等級調整</p>
+<div class="stock" id="shopStock"></div>
+<div class="shopBtns"><button id="buyPotion1"></button><button id="buyPotion5"></button><button id="usePotionShop" class="alt">飲一支</button></div>
+<div id="shopMsg" role="status"></div></div>
+<div class="shopBtns"><button id="closeShop" class="alt">返回主畫面</button></div>
 </div>
 <div id="arena">
 <h2>百層擂台</h2>
@@ -194,13 +212,14 @@ let uid=1;
 const SAVE_KEY='infinite-city-v2';
 const SAVE_KEYS=[SAVE_KEY,'infinite-city-v1','infinite-city'];
 function defaultSave(){return{lv:1,xp:0,coins:0,stones:0,bag:[],eq:{weapon:null,armor:null,shoes:null,accessory:null},
-pityRare:0,pityLegend:0,normalSinceBoss:0,kills:0,name:'',floor:1,wins:0,pid:'',savedAt:0,monLv:0,redeemed:[],balanceV:2,hp:null}} // hp=當前血量（null=舊存檔未記錄，當滿血）；返主選單再入野外唔回血
+potions:3,pityRare:0,pityLegend:0,normalSinceBoss:0,kills:0,name:'',floor:1,wins:0,pid:'',savedAt:0,monLv:0,redeemed:[],balanceV:2,hp:null}} // hp=當前血量（null=舊存檔未記錄，當滿血）；返主選單再入野外唔回血
 let S=defaultSave(),saveLoaded=false,saveOK=true;
 function sanitizeSave(d){
 const s=Object.assign(defaultSave(),d||{});
 s.lv=Math.max(1,Math.floor(+s.lv)||1);s.xp=Math.max(0,+s.xp||0);
 s.coins=Math.max(0,Math.floor(+s.coins)||0);s.stones=Math.max(0,Math.floor(+s.stones)||0);
 s.kills=Math.max(0,Math.floor(+s.kills)||0);
+s.potions=s.potions==null?3:Math.min(99,Math.max(0,Math.floor(+s.potions)||0)); // 紅藥水數量；舊存檔送3支
 s.floor=Math.max(1,Math.floor(+s.floor)||1);s.wins=Math.max(0,Math.floor(+s.wins)||0);
 s.monLv=Math.min(999,Math.max(0,Math.floor(+s.monLv)||0)); // 0 = 跟玩家等級
 s.hp=(s.hp==null||!isFinite(+s.hp))?null:Math.max(0,+s.hp); // 當前血量跟存檔；0=已死亡，入野外先復活回滿
@@ -306,7 +325,7 @@ return out.join('・')}
 function subText(it){return it.subs.map(s=>{const p=SUB_POOL.find(x=>x.k===s.k);const v=(s.k==='hp'||s.k==='speed'||s.k==='critDmg')?Math.round(s.v):+s.v.toFixed(1);return s.label+' '+(p?p.fmt(v):v)}).join('・')}
 
 /* ===== 角色數值（等級 + 裝備，強化每級+5%） ===== */
-const P={x:0,y:0,vx:0,vy:0,face:1,lockFace:1,hp:100,atkT:0,atkCD:0,dodgeT:0,dodgeCD:0,ultCD:0,hurtT:0,onGround:true,run:0,kb:0,kbT:0};
+const P={x:0,y:0,vx:0,vy:0,face:1,lockFace:1,hp:100,atkT:0,atkCD:0,dodgeT:0,dodgeCD:0,ultCD:0,potCD:0,hurtT:0,onGround:true,run:0,kb:0,kbT:0};
 let ST={};
 function calcStats(){
 const lv=S.lv;
@@ -333,6 +352,46 @@ P.hp=S.hp==null?Infinity:S.hp;calcStats();if(S.hp==null)P.hp=ST.maxhp; // 載入
 try{updateMenuHp()}catch(e){}
 if(save())setSaveState((saveLoaded?'✓ 已載入存檔':'✓ 新存檔已建立')+' Lv.'+S.lv+'・背包 '+S.bag.length+' 件・第 '+S.floor+' 層');
 
+/* ===== 紅藥水 / 商店 ===== */
+const POTION={healPct:.4,cd:8,cap:99,drop:{normal:.06,elite:.30,boss:1},bossCount:2};
+const POTION_PRICE=()=>Math.max(30,Math.round((20+S.lv*4)/5)*5); // 跟等級：Lv.1 30金、Lv.20 100金、Lv.30 140金，約打10隻怪買到
+function potionPrice(n){return POTION_PRICE()*(n||1)}
+function updatePotionBtn(){const el=document.getElementById('potion');if(!el)return;
+el.innerHTML=P.potCD>0?'紅藥<br>'+Math.ceil(P.potCD)+'秒':'紅藥<br>×'+S.potions;
+el.classList.toggle('cd',P.potCD>0||S.potions<=0||mode==='arena')}
+function renderShop(){calcStats();const cur=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));
+document.getElementById('shopStock').innerHTML='金幣 '+S.coins+'　紅藥水 ×'+S.potions+'／'+POTION.cap+'<br>HP '+Math.ceil(cur)+'／'+ST.maxhp+'　飲一支回 '+Math.ceil(ST.maxhp*POTION.healPct)+' 血';
+const b1=document.getElementById('buyPotion1'),b5=document.getElementById('buyPotion5'),bu=document.getElementById('usePotionShop');
+b1.textContent='買 1 支・'+potionPrice(1)+'金幣';b5.textContent='買 5 支・'+potionPrice(5)+'金幣';
+b1.disabled=S.coins<potionPrice(1)||S.potions>=POTION.cap;
+b5.disabled=S.coins<potionPrice(5)||S.potions+5>POTION.cap;
+bu.disabled=S.potions<=0||cur>=ST.maxhp||cur<=0;updatePotionBtn()}
+function shopFeedback(t,bad){const el=document.getElementById('shopMsg');if(el){el.textContent=t;el.style.color=bad?'#f88':'#9f9'}msg(t)}
+function buyPotion(n){n=Math.max(1,Math.floor(n)||1);const cost=potionPrice(n);
+if(S.potions+n>POTION.cap){shopFeedback('紅藥水最多帶 '+POTION.cap+' 支',true);return false}
+if(S.coins<cost){shopFeedback('金幣不足：買 '+n+' 支要 '+cost+' 金幣（你有 '+S.coins+'）',true);return false}
+S.coins-=cost;S.potions+=n;save();renderShop();updateMenuHp();
+shopFeedback('買咗紅藥水 ×'+n+'，而家有 '+S.potions+' 支');return true}
+function usePotion(fromShop){
+if(mode==='arena'&&running){msg('擂台唔可以用紅藥水');return false}
+calcStats();
+if(S.potions<=0){fromShop?shopFeedback('冇紅藥水，去商店買或者打怪跌',true):msg('冇紅藥水');return false}
+if(running&&mode==='field'&&P.potCD>0){msg('紅藥水冷卻中 '+Math.ceil(P.potCD)+' 秒');return false}
+const inField=running&&mode==='field';
+const cur=inField?P.hp:(S.hp==null?ST.maxhp:S.hp);
+if(cur<=0){fromShop?shopFeedback('已死亡，入野外復活先',true):msg('已死亡');return false}
+if(cur>=ST.maxhp){fromShop?shopFeedback('血量已滿，唔使飲',true):msg('血量已滿');return false}
+const heal=Math.min(ST.maxhp-cur,Math.ceil(ST.maxhp*POTION.healPct));
+S.potions--;
+if(inField){P.hp+=heal;S.hp=P.hp;P.potCD=POTION.cd;dmgNum(P.x,P.y-132,'+'+Math.ceil(heal)+' 紅藥','#ff8a80');burst(P.x,P.y-60,'#f66',18)}
+else{S.hp=cur+heal;P.hp=S.hp}
+save();updatePotionBtn();updateMenuHp();
+if(fromShop){renderShop();shopFeedback('飲咗紅藥水，回 '+Math.ceil(heal)+' 血，剩 '+S.potions+' 支')}
+else msg('紅藥水 +'+Math.ceil(heal)+' 血（剩 '+S.potions+' 支）');
+return true}
+function openShop(){renderShop();document.getElementById('shopMsg').textContent='';document.getElementById('shop').style.display='flex'}
+function closeShopFn(){document.getElementById('shop').style.display='none';updateMenuHp()}
+
 /* ===== 畫面 / 輸入 ===== */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let W,H;function rs(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
@@ -356,8 +415,8 @@ joyEl.addEventListener('pointerdown',e=>{joy.id=e.pointerId;try{joyEl.setPointer
 joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyPos(e)});
 const joyEnd=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;stick.style.left='36px';stick.style.top='36px'}};
 joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
-let press={atk:0,dodge:0,ult:0};
-for(const id of['atk','dodge','ult']){const el=document.getElementById(id);
+let press={atk:0,dodge:0,ult:0,potion:0};
+for(const id of['atk','dodge','ult','potion']){const el=document.getElementById(id);
 el.addEventListener('pointerdown',e=>{e.preventDefault();press[id]=1});
 el.addEventListener('pointerup',()=>press[id]=0);el.addEventListener('pointercancel',()=>press[id]=0);
 el.addEventListener('pointerleave',()=>press[id]=0)}
@@ -366,13 +425,13 @@ function msg(t){const m=document.getElementById('msg');m.textContent=t;
 clearTimeout(msgTimer);msgTimer=setTimeout(()=>{if(m.textContent===t)m.textContent=''},1600)}
 
 /* ===== 主畫面三掣 ===== */
-function updateMenuHp(){calcStats();const cur=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));const el=document.getElementById('menuHp');if(el)el.textContent='Lv.'+S.lv+'　HP '+Math.ceil(cur)+'/'+ST.maxhp}
+function updateMenuHp(){calcStats();const cur=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));const el=document.getElementById('menuHp');if(el)el.textContent='Lv.'+S.lv+'　HP '+Math.ceil(cur)+'/'+ST.maxhp+'　金幣 '+S.coins+'　紅藥 ×'+S.potions}
 function restoreFieldHp(){calcStats();P.hp=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));return P.hp}
-function startField(){mode='field';document.body.classList.remove('menu');document.getElementById('start').style.display='none';closeBagFn();
+function startField(){mode='field';document.body.classList.remove('menu');document.getElementById('start').style.display='none';closeBagFn();closeShopFn();
 const savedHp=S.hp;calcStats();P.x=WORLD_W/2;P.y=GROUND();P.vx=P.vy=0;
 P.hp=(savedHp==null||savedHp<=0)?ST.maxhp:Math.min(ST.maxhp,savedHp);S.hp=P.hp;
 camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
-P.atkT=P.atkCD=P.dodgeT=P.dodgeCD=P.ultCD=0;enemies=[];nums=[];parts=[];
+P.atkT=P.atkCD=P.dodgeT=P.dodgeCD=P.ultCD=P.potCD=0;updatePotionBtn();enemies=[];nums=[];parts=[];
 for(let i=0;i<4;i++)spawn();save();
 if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}}
 function goHome(){syncHpToSave();running=false;save();updateMenuHp();const wasArena=mode==='arena';if(wasArena)leaveArena(false);mode='field';
@@ -384,6 +443,11 @@ document.getElementById('questBtn').onclick=()=>msg('隱藏任務・即將開放
 document.getElementById('homeBtn').onclick=goHome;
 document.getElementById('bagBtn').onclick=()=>toggleBag();
 document.getElementById('menuBagBtn').onclick=()=>toggleBag();
+document.getElementById('shopBtn').onclick=openShop;
+document.getElementById('closeShop').onclick=closeShopFn;
+document.getElementById('buyPotion1').onclick=()=>buyPotion(1);
+document.getElementById('buyPotion5').onclick=()=>buyPotion(5);
+document.getElementById('usePotionShop').onclick=()=>usePotion(true);
 
 /* ===== 禮包碼（主畫面兌換；每個存檔每個碼只可兌換一次）=====
    注意：純前端遊戲，碼寫喺程式入面，玩家睇原始碼就搵到，唔係秘密。
@@ -531,6 +595,9 @@ S.coins+=coins;
 dmgNum(e.x,e.y-120,'+'+xp+' 經驗'+(diff>0?'（越'+diff+'級×'+bonus.toFixed(1)+'）':''),'#4cf');
 dmgNum(e.x,e.y-100,'+'+coins+' 金幣','#ffd23f');
 burst(e.x,e.y-50,e.kind==='boss'?'#ffd23f':e.kind==='elite'?'#c6f':'#9f9',e.kind==='boss'?42:18);
+if(Math.random()<(POTION.drop[e.kind]||0)){const want=e.kind==='boss'?POTION.bossCount:1,got=Math.min(want,POTION.cap-S.potions);
+if(got>0){S.potions+=got;dmgNum(e.x,e.y-80,'紅藥水 +'+got+'（×'+S.potions+'）','#ff8a80');updatePotionBtn()}
+else dmgNum(e.x,e.y-80,'紅藥水已滿 '+POTION.cap,'#ff8a80')}
 gainXP(xp);
  if(Math.random()<Math.min(1,DROP_CHANCE[e.kind]*dropBonus(mlv))){const it=makeItem(e.kind,mlv);drops.push(it);showDrop()} // 越級跌裝率加成，裝備等級=怪物等級
  save();
@@ -566,14 +633,14 @@ mainText(it)+(it.subs.length?'<br><span style="color:#9fd8ff">'+subText(it)+'</s
 }
 function renderBag(){
 calcStats();try{updateMenuHp()}catch(e){}
-document.getElementById('res').textContent='金幣 '+S.coins+'・強化石 '+S.stones;
+document.getElementById('res').textContent='金幣 '+S.coins+'・強化石 '+S.stones+'・紅藥 ×'+S.potions;
 document.getElementById('stats').innerHTML=
 'Lv.'+S.lv+'　攻擊 '+ST.atk+'　血量 '+ST.maxhp+'　防禦 '+ST.def+
 '　暴擊 '+ST.crit.toFixed(1)+'%／'+Math.round(ST.critDmg)+'%<br>'+
 '移速 '+Math.round(ST.speed)+'　攻速 ×'+ST.atkSpd.toFixed(2)+'　範圍 '+ST.range+
 '　閃避冷卻 '+ST.dodgeCDMax.toFixed(2)+'秒　大招冷卻 '+ST.ultCDMax.toFixed(2)+'秒<br>'+
 '<span style="color:#aab">裝備屬性跟裝備等級（每級×1.06），唔可以著高過自己等級嘅裝；越級打怪傷害受壓制、受傷加重，但經驗／金幣／跌裝有獎勵（越10級：經驗金幣×2.5、跌裝×3）<br>'+'保底：稀有 '+S.pityRare+'/10・傳說 '+S.pityLegend+'/50・Boss '+S.normalSinceBoss+'/1000<br>'+
-'金幣可以升裝備等級（同強化 + 分開，成本跟裝備等級同品質陡升，唔可以超過你嘅等級）；當前血量跟存檔，返主選單再入野外唔回血，只有升級／死亡復活先回滿。<br>'+
+'金幣可以升裝備等級（同強化 + 分開，成本跟裝備等級同品質陡升，唔可以超過你嘅等級）；當前血量跟存檔，返主選單再入野外唔回血；升級／死亡復活回滿，或者飲紅藥水回40%（冷卻8秒，商店買／打怪跌）。<br>'+
 '存檔只存在呢個瀏覽器＋呢個網址；換 app／瀏覽器開會係新存檔，用「匯出／匯入存檔」搬進度。固定用同一條連結玩。</span>';
 document.getElementById('eqRow').innerHTML=SLOT_KEYS.map(k=>{
 const it=S.eq[k];
@@ -722,7 +789,7 @@ function update(dt){
 time+=dt;
 if(P.atkT>0){P.atkT-=dt;if(P.atkT<=0){P.atkT=0;P.atkCD=0.15/ST.atkSpd}} // 動畫播完先入0.15秒冷卻
 else if(P.atkCD>0)P.atkCD-=dt;
-P.dodgeT-=dt;P.dodgeCD-=dt;P.ultCD-=dt;P.hurtT-=dt;
+P.dodgeT-=dt;P.dodgeCD-=dt;P.ultCD-=dt;P.potCD-=dt;P.hurtT-=dt;
 let mx=joy.x;if(keys['a']||keys['arrowleft'])mx=-1;if(keys['d']||keys['arrowright'])mx=1;
 const jump=joy.y<-.55||keys['w']||keys[' ']||keys['arrowup'];
 if(P.kbT>0){P.kbT-=dt;P.vx=P.kb;P.kb*=Math.pow(.001,dt)}
@@ -734,7 +801,7 @@ if(P.y>=GROUND()){P.y=GROUND();P.vy=0;P.onGround=true}
 P.x=Math.max(24,Math.min((mode==='arena'?W:WORLD_W)-24,P.x));
 if(mode!=='arena'){const ct=Math.max(0,Math.min(Math.max(0,WORLD_W-W),P.x-W/2));camX+=(ct-camX)*Math.min(1,dt*8)}else camX=0;
 P.run+=Math.abs(P.vx)*dt*.055;
-if(press.atk||keys['j'])doAtk();if(press.dodge||keys['k'])doDodge();if(press.ult||keys['l'])doUlt();
+if(press.atk||keys['j'])doAtk();if(press.dodge||keys['k'])doDodge();if(press.ult||keys['l'])doUlt();if(press.potion||keys['h']){press.potion=0;keys['h']=0;usePotion(false)}
 if(mode==='arena')arenaTick(dt);
 else{
 spawnT-=dt;
@@ -772,12 +839,13 @@ const need=Math.round(100*Math.pow(S.lv,1.35));
 document.getElementById('xpfill').style.width=(S.xp/need*100)+'%';
 document.getElementById('info').innerHTML='Lv.'+S.lv+'　HP '+Math.ceil(P.hp)+'/'+ST.maxhp+
 (mode==='arena'?'<br>擂台第 '+S.floor+' 層・對手 '+(arena.opp?arena.opp.name+' Lv.'+(arena.opp.lv||'?'):'…')
-:'<br>擊殺 '+S.kills+'　金幣 '+S.coins+'　石 '+S.stones);
+:'<br>擊殺 '+S.kills+'　金幣 '+S.coins+'　石 '+S.stones+'　紅藥 ×'+S.potions);
 const atkEl=document.getElementById('atk');
 atkEl.classList.toggle('cd',P.atkT>0||P.atkCD>0);
 document.getElementById('dodge').classList.toggle('cd',P.dodgeCD>0);
 document.getElementById('ult').classList.toggle('cd',P.ultCD>0);
 document.getElementById('ult').textContent=P.ultCD>0?'大招 '+Math.ceil(P.ultCD):'大招';
+updatePotionBtn();
 }
 
 /* ===== 繪圖 ===== */
@@ -1115,5 +1183,5 @@ document.getElementById('copyRulesBtn').onclick=async()=>{
 try{await navigator.clipboard.writeText(ARENA_RULES);arenaStatus('✓ Rules 已複製，貼去 Firebase Console → Firestore → Rules → 發布。')}
 catch(e){prompt('複製呢段 Rules：',ARENA_RULES)}};
 
-window.__ic={lvPow,levelDiff,dealtFactor,takenFactor,overBonus,dropBonus,WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,myArenaState,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,unequip,enhanceEquipped,enhanceItem,renderBag,EQ_LV_COST,raiseItemLevel,raiseEquippedLevel,goHome,restoreFieldHp};
+window.__ic={lvPow,levelDiff,dealtFactor,takenFactor,overBonus,dropBonus,WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,myArenaState,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,unequip,enhanceEquipped,enhanceItem,renderBag,EQ_LV_COST,raiseItemLevel,raiseEquippedLevel,goHome,restoreFieldHp,POTION,POTION_PRICE,potionPrice,buyPotion,usePotion,renderShop,openShop};
 </script></body></html>
