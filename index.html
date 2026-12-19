@@ -89,6 +89,18 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 .shopCard .stock{font-size:17px;font-weight:900;color:#fff}.shopBtns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:15px}
 .shopBtns button{border:0;border-radius:12px;padding:12px 16px;font-weight:900;font-size:16px;background:#c62828;color:#fff}.shopBtns button.alt{background:#37474f}.shopBtns button:disabled{opacity:.4}
 #shopMsg{min-height:24px;font-weight:900;color:#9f9;margin-top:13px;line-height:1.5}
+#dungeon{position:fixed;inset:0;height:100dvh;max-height:100dvh;z-index:20;background:#0b0e17f8;display:none;flex-direction:column;align-items:center;padding:18px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;text-align:center}
+#dungeon,#dungeon *{touch-action:pan-y!important}
+#dungeon h2{margin:4px 0 8px;color:#ffd23f;letter-spacing:6px;font-size:34px}
+#dungeon p{color:#cdd6f4;line-height:1.65;margin:6px 0;max-width:520px}
+.dgGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;width:min(92vw,460px);margin:12px 0}
+.dgGrid button{border:2px solid #ffffff44;border-radius:13px;padding:14px 4px;font-weight:900;font-size:17px;background:#1c2440;color:#fff}
+.dgGrid button:active{filter:brightness(1.4)}
+.dgCustom{display:flex;gap:8px;width:min(92vw,460px);margin:6px 0}
+.dgCustom input{flex:1;min-width:0;font-size:16px;padding:12px;border-radius:12px;border:2px solid #ffffff55;background:#1c2440;color:#fff;text-align:center;user-select:text;-webkit-user-select:text}
+.dgCustom button,.dgClose{border:0;border-radius:12px;padding:12px 18px;font-weight:900;font-size:16px;background:#c62828;color:#fff}
+.dgCustom button:disabled{opacity:.4}.dgClose{background:#37474f;margin-top:14px}
+body.dungeon #monLvBar{display:none!important}
 #giftRow{display:flex;gap:8px;width:min(86vw,340px)}
 #giftCode{flex:1;min-width:0;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid #ffd23f88;background:#1c2440;color:#fff;text-transform:uppercase;user-select:text;-webkit-user-select:text;touch-action:manipulation}
 #giftCode::placeholder{color:#8b96b8;text-transform:none}
@@ -106,17 +118,17 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 <div class="btn" id="joy"><div id="stick"></div></div>
 <div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div><div class="btn" id="potion">紅藥<br>×3</div>
 <div id="dropCard"><span class="dn" id="dropName"></span><button id="pickBtn">拾取</button></div>
-<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 city100-removed-20261219</div>
+<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 dungeon-20261219</div>
 <div class="menu">
 <button id="arenaBtn">百層擂台<small>真人即時對戰・每晚 20:00–21:00</small></button>
 <button id="fieldBtn" class="primary">野外打怪<small>即時動作・打怪跌裝</small></button>
-<button id="questBtn">隱藏任務<small>即將開放</small></button>
+<button id="questBtn">副本<small>10級一層・團隊敵人・爆率×5</small></button>
 <button id="menuBagBtn">背包／裝備</button>
 <button id="shopBtn">商店<small>用金幣買紅藥水回血</small></button>
 </div>
 <div id="giftRow"><input id="giftCode" maxlength="32" placeholder="輸入禮包碼" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="giftBtn">兌換</button></div>
 <p id="giftMsg" role="status"></p>
-<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵<br>城內右邊有城門：Lv.100 先出得城外，城外怪物 Lv.100+、精英同 Boss 更多<br>紅藥水回 40% 血、冷卻 8 秒（野外撳紅藥掣／H）：商店買，怪物都會跌（普通 6%・精英 30%・Boss 必跌 2 支）<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、H 飲紅藥、B 背包、F 拾取</p></div>
+<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵<br>城內右邊有城門：Lv.100 先出得城外，城外怪物 Lv.100+、精英同 Boss 更多<br>副本：10／20／…／100 級（出城後可自訂更高），敵人五種職業配合，10 普通＋3 精英＋超級 Boss，最多飲 3 支紅藥，爆率×5<br>紅藥水回 40% 血、冷卻 8 秒（野外撳紅藥掣／H）：商店買，怪物都會跌（普通 6%・精英 30%・Boss 必跌 2 支）<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、H 飲紅藥、B 背包、F 拾取</p></div>
 <div id="smeltFx"><div class="flame">🔥</div></div>
 <div id="bag">
 <div id="bagTop"><div class="res" id="res"></div><h2>背包</h2><button id="closeBag">關閉</button></div>
@@ -130,6 +142,17 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 <div class="shopBtns"><button id="buyPotion1"></button><button id="buyPotion5"></button><button id="usePotionShop" class="alt">飲一支</button></div>
 <div id="shopMsg" role="status"></div></div>
 <div class="shopBtns"><button id="closeShop" class="alt">返回主畫面</button></div>
+</div>
+<div id="dungeon">
+<h2>副本</h2>
+<p>揀副本等級（10 嘅倍數）：敵人係一隊人配合攻擊——<br>
+戰士坦前排、士兵近身、弓箭手遠射、魔法師範圍技、牧師幫隊友回血<br>
+全副本約 10 隻普通＋3 隻精英，最後一隻超級 Boss<br>
+<b style="color:#ffd23f">最多飲 3 支紅藥水・裝備爆率 ×5</b></p>
+<div class="dgGrid" id="dgGrid"></div>
+<p id="dgCustomHint"></p>
+<div class="dgCustom"><input id="dgCustomLv" type="number" min="110" step="10" placeholder="自訂等級（出城後開放）"><button id="dgCustomBtn">挑戰</button></div>
+<button class="dgClose" id="closeDungeon">返回主畫面</button>
 </div>
 <div id="arena">
 <h2>百層擂台</h2>
@@ -153,19 +176,19 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 'use strict';
 /* ===== 防連撳放大（iOS 雙擊 zoom） ===== */
 ['touchstart','touchmove','touchend'].forEach(t=>document.addEventListener(t,e=>{
-if(e.target.closest&&e.target.closest('#bag,#bagList,#arena,#start,button,input,label'))return;
+if(e.target.closest&&e.target.closest('#bag,#bagList,#arena,#start,#dungeon,button,input,label'))return;
 if(e.cancelable)e.preventDefault()},{passive:false}));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
 let lastTouchEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();
-if(!(e.target.closest&&e.target.closest('button,input,#arena,#bag,#start'))&&n-lastTouchEnd<350)e.preventDefault();lastTouchEnd=n},{passive:false});
+if(!(e.target.closest&&e.target.closest('button,input,#arena,#bag,#start,#dungeon'))&&n-lastTouchEnd<350)e.preventDefault();lastTouchEnd=n},{passive:false});
 
 /* ===== 掉落率（%）：[普通白, 稀有藍, 史詩紫, 傳說金, 神話紅] ===== */
 const DROP_RATES={
 normal:[85,12,2.5,0.5,0],
 elite:[40,40,15,4.5,0.5],
 boss:[0,30,45,20,5], // Boss 永遠唔跌白裝
-hidden:[0,40,40,15,5], // 隱藏任務（即將開放）：稀有以上
+dungeon:[0,40,40,15,5], // 副本：稀有以上品質表（爆率另×5）
 arenaWin:[0,40,35,18,7] // 擂台贏（即將開放）
 };
 const QUALITY=[
@@ -252,7 +275,7 @@ if(raw){const d=JSON.parse(raw);if(d&&typeof d==='object'){S=sanitizeSave(d);sav
 if(!S.pid)S.pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function setSaveState(t,bad){const el=document.getElementById('saveState');
 if(el){el.textContent=t;el.classList.toggle('bad',!!bad)}}
-function syncHpToSave(){try{if(typeof mode==='undefined'||mode!=='field'||typeof running==='undefined'||!running)return; // 只喺野外進行中先同步，menu/擂台/載入唔覆寫存檔血量
+function syncHpToSave(){try{if(typeof mode==='undefined'||(mode!=='field'&&mode!=='dungeon')||typeof running==='undefined'||!running)return; // 只喺野外進行中先同步，menu/擂台/載入唔覆寫存檔血量
 if(P&&ST.maxhp&&isFinite(P.hp))S.hp=Math.max(0,Math.min(ST.maxhp,P.hp))}catch(e){}}
 function save(){
 syncHpToSave();
@@ -357,8 +380,8 @@ const POTION={healPct:.4,cd:8,cap:9999,drop:{normal:.06,elite:.30,boss:1},bossCo
 const POTION_PRICE=()=>Math.max(30,Math.round((20+S.lv*4)/5)*5); // 跟等級：Lv.1 30金、Lv.20 100金、Lv.30 140金，約打10隻怪買到
 function potionPrice(n){return POTION_PRICE()*(n||1)}
 function updatePotionBtn(){const el=document.getElementById('potion');if(!el)return;
-el.innerHTML=P.potCD>0?'紅藥<br>'+Math.ceil(P.potCD)+'秒':'紅藥<br>×'+S.potions;
-el.classList.toggle('cd',P.potCD>0||S.potions<=0||mode==='arena')}
+el.innerHTML=P.potCD>0?'紅藥<br>'+Math.ceil(P.potCD)+'秒':(mode==='dungeon'?'紅藥<br>剩'+Math.max(0,3-dungeon.potionsUsed)+'/3':'紅藥<br>×'+S.potions);
+el.classList.toggle('cd',P.potCD>0||S.potions<=0||mode==='arena'||(mode==='dungeon'&&dungeon.potionsUsed>=3))}
 function renderShop(){calcStats();const cur=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));
 document.getElementById('shopStock').innerHTML='金幣 '+S.coins+'　紅藥水 ×'+S.potions+'／'+POTION.cap+'<br>HP '+Math.ceil(cur)+'／'+ST.maxhp+'　飲一支回 '+Math.ceil(ST.maxhp*POTION.healPct)+' 血';
 const b1=document.getElementById('buyPotion1'),b5=document.getElementById('buyPotion5'),bu=document.getElementById('usePotionShop');
@@ -376,14 +399,15 @@ function usePotion(fromShop){
 if(mode==='arena'&&running){msg('擂台唔可以用紅藥水');return false}
 calcStats();
 if(S.potions<=0){fromShop?shopFeedback('冇紅藥水，去商店買或者打怪跌',true):msg('冇紅藥水');return false}
-if(running&&mode==='field'&&P.potCD>0){msg('紅藥水冷卻中 '+Math.ceil(P.potCD)+' 秒');return false}
-const inField=running&&mode==='field';
+if(running&&(mode==='field'||mode==='dungeon')&&P.potCD>0){msg('紅藥水冷卻中 '+Math.ceil(P.potCD)+' 秒');return false}
+const inField=running&&(mode==='field'||mode==='dungeon');
+if(mode==='dungeon'&&running&&dungeon.potionsUsed>=3){msg('副本最多飲 3 支紅藥水，已用晒');return false}
 const cur=inField?P.hp:(S.hp==null?ST.maxhp:S.hp);
 if(cur<=0){fromShop?shopFeedback('已死亡，入野外復活先',true):msg('已死亡');return false}
 if(cur>=ST.maxhp){fromShop?shopFeedback('血量已滿，唔使飲',true):msg('血量已滿');return false}
 const heal=Math.min(ST.maxhp-cur,Math.ceil(ST.maxhp*POTION.healPct));
 S.potions--;
-if(inField){P.hp+=heal;S.hp=P.hp;P.potCD=POTION.cd;dmgNum(P.x,P.y-132,'+'+Math.ceil(heal)+' 紅藥','#ff8a80');burst(P.x,P.y-60,'#f66',18)}
+if(inField){if(mode==='dungeon')dungeon.potionsUsed++;P.hp+=heal;S.hp=P.hp;P.potCD=POTION.cd;dmgNum(P.x,P.y-132,'+'+Math.ceil(heal)+' 紅藥','#ff8a80');burst(P.x,P.y-60,'#f66',18)}
 else{S.hp=cur+heal;P.hp=S.hp}
 save();updatePotionBtn();updateMenuHp();
 if(fromShop){renderShop();shopFeedback('飲咗紅藥水，回 '+Math.ceil(heal)+' 血，剩 '+S.potions+' 支')}
@@ -398,7 +422,8 @@ let W,H;function rs(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=inn
 cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}addEventListener('resize',rs);rs();
 const GROUND=()=>H-92;
 let running=false,paused=false,last=0,time=0,shake=0,spawnT=0,mode='field';
-let enemies=[],nums=[],parts=[],drops=[];
+let enemies=[],nums=[],parts=[],drops=[],projectiles=[],zones=[];
+const dungeon={lv:10,wave:0,potionsUsed:0,active:false,finished:false};
 const WORLD_W=3600;let camX=0; // 野外大地圖：3600px 橫向捲動，鏡頭跟玩家
 let zone='city',gateMsgT=0;const GATE_X=3380,OUT_GATE_X=220,GATE_LV=100; // 城門喺城內右邊；Lv.100先出得城外
 const keys={};addEventListener('keydown',e=>{
@@ -428,19 +453,19 @@ clearTimeout(msgTimer);msgTimer=setTimeout(()=>{if(m.textContent===t)m.textConte
 /* ===== 主畫面三掣 ===== */
 function updateMenuHp(){calcStats();const cur=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));const el=document.getElementById('menuHp');if(el)el.textContent='Lv.'+S.lv+'　HP '+Math.ceil(cur)+'/'+ST.maxhp+'　金幣 '+S.coins+'　紅藥 ×'+S.potions}
 function restoreFieldHp(){calcStats();P.hp=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));return P.hp}
-function startField(){mode='field';zone='city';document.body.classList.remove('menu');document.getElementById('start').style.display='none';closeBagFn();closeShopFn();
+function startField(){mode='field';zone='city';dungeon.active=false;document.body.classList.remove('dungeon');projectiles=[];zones=[];document.body.classList.remove('menu');document.getElementById('start').style.display='none';closeBagFn();closeShopFn();
 const savedHp=S.hp;calcStats();P.x=WORLD_W/2;P.y=GROUND();P.vx=P.vy=0;
 P.hp=(savedHp==null||savedHp<=0)?ST.maxhp:Math.min(ST.maxhp,savedHp);S.hp=P.hp;
 camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
 P.atkT=P.atkCD=P.dodgeT=P.dodgeCD=P.ultCD=P.potCD=0;updatePotionBtn();enemies=[];nums=[];parts=[];
 for(let i=0;i<4;i++)spawn();save();
 if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}}
-function goHome(){syncHpToSave();running=false;save();updateMenuHp();const wasArena=mode==='arena';if(wasArena)leaveArena(false);mode='field';
+function goHome(){syncHpToSave();dungeon.active=false;document.body.classList.remove('dungeon');projectiles=[];zones=[];running=false;save();updateMenuHp();const wasArena=mode==='arena';if(wasArena)leaveArena(false);mode='field';
 if(wasArena)restoreFieldHp(); // 擂台血量唔帶返野外，野外血量照存檔
 save();running=false;updateMenuHp();document.body.classList.add('menu');document.getElementById('start').style.display='flex';draw()}
 document.getElementById('fieldBtn').onclick=startField;
 document.getElementById('arenaBtn').onclick=openArena;
-document.getElementById('questBtn').onclick=()=>msg('隱藏任務・即將開放');
+document.getElementById('questBtn').onclick=openDungeon;
 document.getElementById('homeBtn').onclick=goHome;
 document.getElementById('bagBtn').onclick=()=>toggleBag();
 document.getElementById('menuBagBtn').onclick=()=>toggleBag();
@@ -549,7 +574,7 @@ arenaHit(d,crit,false);hit=true}}
 for(const e of enemies){const dx=e.x-P.x;
 if(Math.sign(dx)===P.lockFace&&Math.abs(dx)<ST.range+18*e.scale&&Math.abs(e.y-P.y)<76){
 const crit=Math.random()*100<ST.crit;
-const d=Math.max(1,Math.round(ST.atk*(crit?ST.critDmg/100:1)*rnd(.9,1.1)*dealtFactor(e.lv)));
+const d=Math.max(1,Math.round(ST.atk*(crit?ST.critDmg/100:1)*rnd(.9,1.1)*dealtFactor(e.lv)*(e.dmgTaken||1)));
 e.hp-=d;e.hurtT=.18;
 // 擊退：獨立速度唔受怪物移速上限影響；Boss 抗擊退，精英退少啲
 e.kb=P.lockFace*(e.kind==='boss'?70:e.kind==='elite'?240:380)*(crit?1.35:1);e.vx=e.kb;
@@ -563,7 +588,7 @@ function doUlt(){if(P.ultCD>0)return;P.ultCD=ST.ultCDMax;shake=9;msg('大招・�
 if(mode==='arena'&&arena.opp&&Math.abs(arena.opp.sx-P.x)<235&&Math.abs(arena.opp.sy-P.y)<90)
 arenaHit(Math.max(1,Math.round(ST.atk*3.2*dealtFactor(arena.opp.lv))),false,true); // 大招同樣受等級壓制
 for(const e of enemies){if(Math.abs(e.x-P.x)<235){
-const d=Math.max(1,Math.round(ST.atk*3.2*dealtFactor(e.lv)));e.hp-=d;e.hurtT=.25;
+const d=Math.max(1,Math.round(ST.atk*3.2*dealtFactor(e.lv)*(e.dmgTaken||1)));e.hp-=d;e.hurtT=.25;
 e.kb=Math.sign(e.x-P.x||1)*(e.kind==='boss'?130:e.kind==='elite'?420:620);
 e.vx=e.kb;e.vy=e.kind==='boss'?0:-270;
 dmgNum(e.x,e.y-110,d,'#fa0');burst(e.x,e.y-55,'#fa0',16)}}}
@@ -583,7 +608,7 @@ if(P.hp<=0){P.hp=0;
 if(mode==='arena'){arenaLose('你被擊敗');return}
 running=false;
 const pen=applyDeathPenalty();P.hp=0;save();
-msg(pen.dropped?'你死了… Lv.'+pen.before.lv+' → Lv.'+pen.after.lv:'你死了… Lv.1 唔再扣級');
+msg((mode==='dungeon'?'副本失敗！':'')+(pen.dropped?'你死了… Lv.'+pen.before.lv+' → Lv.'+pen.after.lv:'你死了… Lv.1 唔再扣級'));
 setTimeout(()=>{document.getElementById('desc').innerHTML=
 '擊殺 '+S.kills+' 隻・裝備同背包保留<br>'+
 (pen.dropped?'死亡扣 1 級：Lv.'+pen.before.lv+' → Lv.'+pen.after.lv+
@@ -606,7 +631,7 @@ if(Math.random()<(POTION.drop[e.kind]||0)){const want=e.kind==='boss'?POTION.bos
 if(got>0){S.potions+=got;dmgNum(e.x,e.y-80,'紅藥水 +'+got+'（×'+S.potions+'）','#ff8a80');updatePotionBtn()}
 else dmgNum(e.x,e.y-80,'紅藥水已滿 '+POTION.cap,'#ff8a80')}
 gainXP(xp);
- if(Math.random()<Math.min(1,DROP_CHANCE[e.kind]*dropBonus(mlv))){const it=makeItem(e.kind,mlv);drops.push(it);showDrop()} // 越級跌裝率加成，裝備等級=怪物等級
+ if(Math.random()<Math.min(1,DROP_CHANCE[e.kind]*dropBonus(mlv)*(mode==='dungeon'?5:1))) // 副本爆率×5{const it=makeItem(e.kind,mlv);drops.push(it);showDrop()} // 越級跌裝率加成，裝備等級=怪物等級
  save();
 }
 function showDrop(){
@@ -791,13 +816,108 @@ if(act==='lock'){it.locked=!it.locked;msg(it.locked?'已鎖定 '+it.name:'已解
 save();renderBag();
 }
 
+
+/* ===== 副本：10級倍數關卡（出城 Lv.100 後自訂），五職業團隊配合 =====
+   戰士坦前排（減傷）、士兵近身、弓箭手遠射、魔法師範圍技、牧師回血；
+   全副本 10 普通（2波×5職業）+3 精英+1 超級Boss，最多3支紅藥，爆率×5。 */
+const ROLES={
+warrior:{name:'戰士',color:'#90caf9',hp:1.9,atk:.85,sp:70,range:54,dmgTaken:.55},
+soldier:{name:'士兵',color:'#a5d6a7',hp:1.15,atk:1,sp:105,range:54},
+archer:{name:'弓箭手',color:'#ffcc80',hp:.8,atk:.95,sp:95,range:340},
+mage:{name:'魔法師',color:'#ce93d8',hp:.75,atk:1.15,sp:85,range:280},
+priest:{name:'牧師',color:'#fff59d',hp:.85,atk:.5,sp:90,range:300}};
+function openDungeon(){
+const grid=document.getElementById('dgGrid');grid.innerHTML='';
+for(let lv=10;lv<=100;lv+=10){const b=document.createElement('button');
+b.textContent='Lv.'+lv;b.onclick=()=>startDungeon(lv);grid.appendChild(b)}
+const unlocked=S.lv>=GATE_LV;
+document.getElementById('dgCustomHint').innerHTML=unlocked?
+'你已出城（Lv.'+S.lv+'），可以自訂副本等級（110 起）：':
+'自訂等級要 Lv.100 出城後先開放（你 Lv.'+S.lv+'）';
+document.getElementById('dgCustomLv').disabled=!unlocked;
+document.getElementById('dgCustomBtn').disabled=!unlocked;
+document.getElementById('dungeon').style.display='flex'}
+function closeDungeonFn(){document.getElementById('dungeon').style.display='none'}
+document.getElementById('closeDungeon').onclick=closeDungeonFn;
+document.getElementById('dgCustomBtn').onclick=()=>{
+const v=Math.floor(+document.getElementById('dgCustomLv').value);
+if(S.lv<GATE_LV){msg('要 Lv.100 出城後先可以自訂副本等級');return}
+if(!v||v<110){msg('自訂副本等級最少 Lv.110');return}
+startDungeon(Math.min(999,v))};
+function spawnDungeonEnemy(role,kind,lv,offset){
+const R=ROLES[role],mul=kind==='boss'?18:kind==='elite'?3.2:1;
+const hp=Math.round(140*lvPow(lv)*mul*R.hp);
+const x=Math.max(60,Math.min(WORLD_W-60,P.x+offset));
+enemies.push({kind,role,lv,x,y:GROUND(),vx:0,vy:0,face:x<P.x?1:-1,hp,maxhp:hp,
+atk:16*lvPow(lv)*(kind==='boss'?3.1:kind==='elite'?1.7:1)*R.atk,
+sp:R.sp+Math.min(90,lv*1.2),atkT:0,cd:rnd(.4,1.1),hurtT:0,run:rnd(0,6),
+scale:kind==='boss'?1.8:kind==='elite'?1.25:1,kb:0,dmgTaken:R.dmgTaken||1,
+castT:rnd(1,2.2),healT:rnd(1.2,2.4)})}
+function dungeonWave(){
+dungeon.wave++;const lv=dungeon.lv,off=[-520,-340,-190,210,380,560];
+if(dungeon.wave<=2){const roles=['warrior','soldier','archer','mage','priest'];
+roles.forEach((r,i)=>spawnDungeonEnemy(r,'normal',lv,off[i]+ (dungeon.wave===2?60:0)));
+msg('副本 Lv.'+lv+'・第 '+dungeon.wave+' 波：敵人小隊（戰士／士兵／弓箭手／魔法師／牧師）')}
+else if(dungeon.wave===3){['warrior','mage','priest'].forEach((r,i)=>spawnDungeonEnemy(r,'elite',lv,off[i+1]));
+msg('副本 Lv.'+lv+'・精英小隊！先殺牧師，唔好俾佢回血')}
+else if(dungeon.wave===4){spawnDungeonEnemy('warrior','boss',lv,420);
+msg('⚠ 超級 Boss 出現！');shake=Math.max(shake,9)}
+}
+function startDungeon(lv){
+closeDungeonFn();mode='dungeon';zone='dungeon';dungeon.lv=lv;dungeon.wave=0;
+dungeon.potionsUsed=0;dungeon.active=true;dungeon.finished=false;
+document.body.classList.remove('menu');document.body.classList.add('dungeon');
+document.getElementById('start').style.display='none';closeBagFn();closeShopFn();
+const savedHp=S.hp;calcStats();P.x=WORLD_W/2;P.y=GROUND();P.vx=P.vy=0;P.face=1;
+P.hp=(savedHp==null||savedHp<=0)?ST.maxhp:Math.min(ST.maxhp,savedHp);S.hp=P.hp;
+camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
+P.atkT=P.atkCD=P.dodgeT=P.dodgeCD=P.ultCD=P.potCD=0;
+enemies=[];nums=[];parts=[];projectiles=[];zones=[];updatePotionBtn();
+dungeonWave();save();
+if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}}
+function dungeonClear(){
+if(dungeon.finished)return;dungeon.finished=true;running=false;
+const coins=Math.round(200*lvPow(dungeon.lv)/10)+dungeon.lv*20;
+S.coins+=coins;save();msg('🏆 副本 Lv.'+dungeon.lv+' 通關！金幣 +'+coins);
+setTimeout(()=>{document.getElementById('desc').innerHTML=
+'🏆 副本 Lv.'+dungeon.lv+' 通關！金幣 +'+coins+'<br>用咗紅藥水 '+dungeon.potionsUsed+'/3 支・爆率×5，記得拾取掉落裝備';goHome()},1400)}
+function dungeonEnemyTick(e,dt){
+const R=ROLES[e.role]||ROLES.soldier,dx=P.x-e.x,ad=Math.abs(dx);
+e.face=Math.sign(dx)||1;
+if(e.role==='priest'){e.healT-=dt;
+if(e.healT<=0){e.healT=2.6;
+let target=null;for(const a of enemies){if(a.hp>0&&a.hp<a.maxhp&&(!target||a.hp/a.maxhp<target.hp/target.maxhp))target=a}
+if(target){const heal=Math.round(target.maxhp*.09);target.hp=Math.min(target.maxhp,target.hp+heal);
+dmgNum(target.x,target.y-125*e.scale,'牧師回血 +'+heal,'#9f9');burst(target.x,target.y-60,'#9f9',10)}}}
+if(e.role==='archer'){e.castT-=dt;
+if(e.castT<=0&&ad<560&&Math.abs(e.y-P.y)<130){e.castT=1.9;e.atkT=.3;
+projectiles.push({x:e.x,y:e.y-72*e.scale,vx:e.face*540,vy:-40,dmg:e.atk*.95,lv:e.lv,color:'#ffcc80',r:4,life:1.6})}}
+if(e.role==='mage'){e.castT-=dt;
+if(e.castT<=0&&ad<620){e.castT=3.1;e.atkT=.4;
+zones.push({x:P.x,t:.75,r:105,dmg:e.atk*1.25,lv:e.lv});msg('魔法師放範圍技，快閃開！')}}
+const desired=R.range;
+let tx;
+if(desired>100){ // 遠程職業保持距離，唔會貼身
+tx=ad<desired-50?e.x-Math.sign(dx)*220:ad>desired+70?P.x-Math.sign(dx)*desired:e.x}
+else{const slot=(e.role==='warrior'?0:(enemies.indexOf(e)%2?1:-1)*44)*e.scale;tx=P.x+slot}
+if(e.kb&&Math.abs(e.kb)>12){e.x+=e.kb*dt;e.kb*=Math.pow(.0005,dt);e.vx=e.kb;if(Math.abs(e.kb)<=12)e.kb=0}
+else{if(e.atkT<=0&&Math.abs(tx-e.x)>8)e.vx+=Math.sign(tx-e.x)*1000*dt;
+e.vx*=Math.pow(.002,dt);if(Math.abs(e.vx)>e.sp&&e.atkT<=0)e.vx=Math.sign(e.vx)*e.sp;e.x+=e.vx*dt}
+e.vy+=1500*dt;e.y+=e.vy*dt;e.x=Math.max(20,Math.min(WORLD_W-20,e.x));
+if(e.y>=GROUND()){e.y=GROUND();e.vy=0}
+e.run+=Math.abs(e.vx)*dt*.06;
+if(desired<=100&&ad<54*e.scale&&Math.abs(e.y-P.y)<66&&e.cd<=0){e.atkT=.34;e.cd=.95+Math.random()*.5;
+const atk=e.atk,elv=e.lv,reach=72*e.scale;
+setTimeout(()=>{if(running&&!paused&&Math.abs(P.x-e.x)<reach&&Math.abs(P.y-e.y)<76)hurtPlayer(atk,elv)},170)}
+}
+
 /* ===== 城門 / 城外 ===== */
 function enterOutside(){zone='outside';P.x=OUT_GATE_X+90;P.vx=0;enemies=[];nums=[];camX=0;
 for(let i=0;i<5;i++)spawn();msg('出咗城門！城外怪物 Lv.100+，精英同 Boss 更多');shake=Math.max(shake,4)}
 function enterCity(){zone='city';P.x=GATE_X-90;P.vx=0;enemies=[];nums=[];
 camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
 for(let i=0;i<4;i++)spawn();msg('返入城內')}
-function gateTick(dt){gateMsgT-=dt;if(mode==='arena')return;
+function gateTick(dt){gateMsgT-=dt;if(mode!=='field')return;
 if(zone==='city'&&P.x>=GATE_X){
 if(S.lv<GATE_LV){P.x=GATE_X;if(P.vx>0)P.vx=0;
 if(gateMsgT<=0){msg('城門守衛：要 Lv.100 先出得城外（你 Lv.'+S.lv+'）');gateMsgT=2}}
@@ -824,6 +944,20 @@ gateTick(dt);
 P.run+=Math.abs(P.vx)*dt*.055;
 if(press.atk||keys['j'])doAtk();if(press.dodge||keys['k'])doDodge();if(press.ult||keys['l'])doUlt();if(press.potion||keys['h']){press.potion=0;keys['h']=0;usePotion(false)}
 if(mode==='arena')arenaTick(dt);
+else if(mode==='dungeon'){
+enemies.forEach(e=>{e.hurtT-=dt;e.cd-=dt;e.atkT-=dt;dungeonEnemyTick(e,dt)});
+for(const e of enemies.filter(e=>e.hp<=0))onKill(e);
+enemies=enemies.filter(e=>e.hp>0);
+if(dungeon.active&&!dungeon.finished&&enemies.length===0){
+if(dungeon.wave<4)dungeonWave();else dungeonClear()}
+for(const pr of projectiles){pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;pr.vy+=260*dt;pr.life-=dt;
+if(pr.life>0&&Math.abs(pr.x-P.x)<26&&Math.abs(pr.y-(P.y-55))<58){hurtPlayer(pr.dmg,pr.lv);pr.life=0}}
+projectiles=projectiles.filter(pr=>pr.life>0);
+for(const z of zones){z.t-=dt;
+if(z.t<=0&&!z.done){z.done=true;burst(z.x,GROUND()-30,'#ce93d8',26);shake=Math.max(shake,5);
+if(Math.abs(P.x-z.x)<z.r&&P.onGround)hurtPlayer(z.dmg,z.lv)}}
+zones=zones.filter(z=>!z.done);
+}
 else{
 spawnT-=dt;
 const hasBoss=enemies.some(e=>e.kind==='boss');
@@ -860,6 +994,7 @@ const need=Math.round(100*Math.pow(S.lv,1.35));
 document.getElementById('xpfill').style.width=(S.xp/need*100)+'%';
 document.getElementById('info').innerHTML='Lv.'+S.lv+'　HP '+Math.ceil(P.hp)+'/'+ST.maxhp+
 (mode==='arena'?'<br>擂台第 '+S.floor+' 層・對手 '+(arena.opp?arena.opp.name+' Lv.'+(arena.opp.lv||'?'):'…')
+:mode==='dungeon'?'<br>副本 Lv.'+dungeon.lv+'・第 '+dungeon.wave+'/4 波・剩怪 '+enemies.length+'・紅藥 '+Math.max(0,3-dungeon.potionsUsed)+'/3・金幣 '+S.coins
 :'<br>'+(zone==='outside'?'城外 Lv.100+・':'城內・')+'擊殺 '+S.kills+'　金幣 '+S.coins+'　石 '+S.stones+'　紅藥 ×'+S.potions);
 const atkEl=document.getElementById('atk');
 atkEl.classList.toggle('cd',P.atkT>0||P.atkCD>0);
@@ -899,7 +1034,7 @@ ctx.restore();
 function draw(){
 ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
 const sky=ctx.createLinearGradient(0,0,0,H);
-if(zone==='outside'&&mode!=='arena'){sky.addColorStop(0,'#170b12');sky.addColorStop(.7,'#33182a');sky.addColorStop(1,'#44232a')}else{sky.addColorStop(0,'#0b0e17');sky.addColorStop(.7,'#1a2138');sky.addColorStop(1,'#232a44')}
+if(zone==='dungeon'&&mode!=='arena'){sky.addColorStop(0,'#12081f');sky.addColorStop(.7,'#2a1545');sky.addColorStop(1,'#3a1e4d')}else if(zone==='outside'&&mode!=='arena'){sky.addColorStop(0,'#170b12');sky.addColorStop(.7,'#33182a');sky.addColorStop(1,'#44232a')}else{sky.addColorStop(0,'#0b0e17');sky.addColorStop(.7,'#1a2138');sky.addColorStop(1,'#232a44')}
 ctx.fillStyle=sky;ctx.fillRect(-20,-20,W+40,H+40);
 ctx.fillStyle='#f5eeda';ctx.beginPath();ctx.arc(W*.82-camX*.05,74,26,0,7);ctx.fill();
 ctx.fillStyle='rgba(255,255,255,.6)';
@@ -928,7 +1063,7 @@ ctx.fillStyle='#ffd23f';ctx.fillRect(bx-20,GROUND()-242,40,14);
 ctx.font='900 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';
 ctx.fillText('邊界',bx,GROUND()-252)}}
 // 城門：城內右邊出城（Lv.100），城外左邊返城
-if(mode!=='arena'){const gx=(zone==='city'?GATE_X:OUT_GATE_X)-camX;
+if(mode==='field'){const gx=(zone==='city'?GATE_X:OUT_GATE_X)-camX;
 if(gx>-180&&gx<W+180){const gy=GROUND();
 ctx.fillStyle='#3a4468';ctx.fillRect(gx-78,gy-250,28,250);ctx.fillRect(gx+50,gy-250,28,250);
 ctx.fillStyle='#ffd23f';ctx.fillRect(gx-88,gy-272,176,24);
@@ -951,7 +1086,12 @@ ctx.fillStyle='#e55';for(const e of enemies)ctx.fillRect(mx+e.x/WORLD_W*mw-2,my+
 ctx.fillStyle='#7df';ctx.beginPath();ctx.arc(mx+P.x/WORLD_W*mw,my+5,4,0,7);ctx.fill();
 ctx.fillStyle='#aab';ctx.font='700 10px system-ui';ctx.textAlign='center';
 ctx.fillStyle='#ffd23f';ctx.fillRect(mx+(zone==='city'?GATE_X:OUT_GATE_X)/WORLD_W*mw-1,my,3,10);
-ctx.fillStyle='#aab';ctx.fillText(zone==='outside'?'城外（Lv.100+）':'城內・右邊城門',W/2,my+24)}
+ctx.fillStyle='#aab';ctx.fillText(mode==='dungeon'?'副本 Lv.'+dungeon.lv+'・第 '+dungeon.wave+'/4 波':zone==='outside'?'城外（Lv.100+）':'城內・右邊城門',W/2,my+24)}
+for(const z of zones){ctx.fillStyle='rgba(206,147,216,.28)';ctx.beginPath();ctx.ellipse(z.x-camX,GROUND()-4,z.r,16,0,0,7);ctx.fill();
+ctx.strokeStyle='#ce93d8';ctx.lineWidth=2;ctx.stroke()}
+for(const pr of projectiles){ctx.strokeStyle=pr.color;ctx.lineWidth=3;ctx.beginPath();
+ctx.moveTo(pr.x-camX,pr.y);ctx.lineTo(pr.x-camX-Math.sign(pr.vx)*20,pr.y-pr.vy*.03);ctx.stroke();
+ctx.fillStyle=pr.color;ctx.beginPath();ctx.arc(pr.x-camX,pr.y,pr.r,0,7);ctx.fill()}
 ctx.fillStyle='rgba(0,0,0,.5)';
 for(const e of enemies){ctx.beginPath();ctx.ellipse(e.x-camX,GROUND()+8,24*e.scale,6,0,0,7);ctx.fill()}
 ctx.beginPath();ctx.ellipse(P.x-(mode==='arena'?0:camX),GROUND()+8,24,6,0,0,7);ctx.fill();
@@ -961,10 +1101,10 @@ drawFigure(e.x-camX,e.y,e.face,e.run,e.atkT,e.hurtT,e.kind,e.scale,null);
 const bw=(e.kind==='boss'?92:48)*e.scale,bh=e.kind==='boss'?11:7,by=e.y-122*e.scale;
 ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(e.x-camX-bw/2-1,by-1,bw+2,bh+2);
 ctx.fillStyle=BAR[e.kind];ctx.fillRect(e.x-camX-bw/2,by,bw*Math.max(0,e.hp/e.maxhp),bh);
-{ctx.fillStyle=e.kind==='normal'?'#fff':BAR[e.kind];
+{ctx.fillStyle=e.role&&ROLES[e.role]?ROLES[e.role].color:(e.kind==='normal'?'#fff':BAR[e.kind]);
 ctx.font='900 '+(e.kind==='boss'?17:13)+'px system-ui';
 ctx.textAlign='center';ctx.strokeStyle='#000';ctx.lineWidth=3;
-const label='Lv.'+(e.lv||1)+(e.kind==='boss'?' BOSS':e.kind==='elite'?' 精英':'');
+const label='Lv.'+(e.lv||1)+(e.role?' '+(ROLES[e.role]?ROLES[e.role].name:e.role):'')+(e.kind==='boss'?' 超級BOSS':e.kind==='elite'?' 精英':'');
 ctx.strokeText(label,e.x-camX,by-6);ctx.fillText(label,e.x-camX,by-6)}}
 const wq=S.eq.weapon?S.eq.weapon.q:null;
 if(mode==='arena'&&arena.opp){const o=arena.opp;
@@ -1221,5 +1361,5 @@ document.getElementById('copyRulesBtn').onclick=async()=>{
 try{await navigator.clipboard.writeText(ARENA_RULES);arenaStatus('✓ Rules 已複製，貼去 Firebase Console → Firestore → Rules → 發布。')}
 catch(e){prompt('複製呢段 Rules：',ARENA_RULES)}};
 
-window.__ic={lvPow,levelDiff,dealtFactor,takenFactor,overBonus,dropBonus,WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,myArenaState,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,unequip,enhanceEquipped,enhanceItem,renderBag,EQ_LV_COST,raiseItemLevel,raiseEquippedLevel,goHome,restoreFieldHp,POTION,POTION_PRICE,potionPrice,buyPotion,usePotion,renderShop,openShop,zone:()=>zone,enterOutside,enterCity,gateTick,GATE_X,OUT_GATE_X,GATE_LV};
+window.__ic={update,draw,lvPow,levelDiff,dealtFactor,takenFactor,overBonus,dropBonus,WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,myArenaState,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,unequip,enhanceEquipped,enhanceItem,renderBag,EQ_LV_COST,raiseItemLevel,raiseEquippedLevel,goHome,restoreFieldHp,POTION,POTION_PRICE,potionPrice,buyPotion,usePotion,renderShop,openShop,zone:()=>zone,dungeon,ROLES,startDungeon,openDungeon,projectiles:()=>projectiles,zones:()=>zones,enterOutside,enterCity,gateTick,GATE_X,OUT_GATE_X,GATE_LV};
 </script></body></html>
