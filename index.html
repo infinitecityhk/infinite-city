@@ -118,7 +118,7 @@ body.dungeon #monLvBar{display:none!important}
 <div class="btn" id="joy"><div id="stick"></div></div>
 <div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div><div class="btn" id="potion">紅藥<br>×3</div>
 <div id="dropCard"><span class="dn" id="dropName"></span><button id="pickBtn">拾取</button></div>
-<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 freeze-fix-20261219</div>
+<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 field-mage-20261219</div>
 <div class="menu">
 <button id="arenaBtn">百層擂台<small>真人即時對戰・每晚 20:00–21:00</small></button>
 <button id="fieldBtn" class="primary">野外打怪<small>即時動作・打怪跌裝</small></button>
@@ -128,7 +128,7 @@ body.dungeon #monLvBar{display:none!important}
 </div>
 <div id="giftRow"><input id="giftCode" maxlength="32" placeholder="輸入禮包碼" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="giftBtn">兌換</button></div>
 <p id="giftMsg" role="status"></p>
-<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵<br>城內右邊有城門：Lv.100 先出得城外，城外怪物 Lv.100+、精英同 Boss 更多<br>副本：10／20／…／100 級（出城後可自訂更高），敵人五種職業配合，10 普通＋3 精英＋超級 Boss，最多飲 3 支紅藥，爆率×5<br>紅藥水回 40% 血、冷卻 8 秒（野外撳紅藥掣／H）：商店買，怪物都會跌（普通 6%・精英 30%・Boss 必跌 2 支）<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、H 飲紅藥、B 背包、F 拾取</p></div>
+<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵<br>城內右邊有城門：Lv.100 先出得城外，城外怪物 Lv.100+、精英同 Boss 更多<br>副本：10／20／…／100 級（出城後可自訂更高），敵人五種職業配合，10 普通＋3 精英＋超級 Boss，最多飲 3 支紅藥，爆率×5<br>野外普通怪會混入魔法師（紫色，遠程範圍技睇紫圈閃）<br>紅藥水回 40% 血、冷卻 8 秒（野外撳紅藥掣／H）：商店買，怪物都會跌（普通 6%・精英 30%・Boss 必跌 2 支）<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、H 飲紅藥、B 背包、F 拾取</p></div>
 <div id="smeltFx"><div class="flame">🔥</div></div>
 <div id="bag">
 <div id="bagTop"><div class="res" id="res"></div><h2>背包</h2><button id="closeBag">關閉</button></div>
@@ -547,11 +547,14 @@ if(Math.abs(side-P.x)<W*.45)side=Math.max(50,Math.min(WORLD_W-50,P.x+(P.x<WORLD_
 // 玩家揀嘅怪物等級（0=跟玩家），每隻 ±2 級浮動；血量／攻擊／經驗跟怪物等級
 const target=S.monLv>0?S.monLv:S.lv;const lv=zone==='outside'?Math.max(100,target+ri(-2,5)):Math.min(99,Math.max(1,target+ri(-2,2))); // 100級以上怪只喺城外
 const mul=kind==='boss'?10:kind==='elite'?3:1;
-const hp=Math.round(140*lvPow(lv)*mul); // 怪物好強：同級白裝約7下先殺到
-enemies.push({kind,role:kind==='boss'?'mage':undefined,lv,x:side,y:GROUND(),vx:0,vy:0,face:side<P.x?1:-1,hp,maxhp:hp,
-atk:16*lvPow(lv)*(kind==='boss'?2.6:kind==='elite'?1.7:1),
-sp:(kind==='boss'?62:75+Math.random()*55)+Math.min(120,lv*2),atkT:0,cd:rnd(.2,.8),hurtT:0,run:rnd(0,6),
-scale:kind==='boss'?1.55:kind==='elite'?1.2:1,kb:0});
+// 普通怪混合法師：約25%，場上未有法師時保底出1隻（最多2隻），遠程放範圍技
+const mageCount=enemies.filter(e=>e.role==='mage'&&e.kind==='normal').length;
+const isMage=kind==='boss'||(kind==='normal'&&mageCount<2&&(Math.random()<0.25||(enemies.length>=2&&mageCount===0)));
+const hp=Math.round(140*lvPow(lv)*mul*(isMage&&kind==='normal'?.75:1)); // 法師血較少
+enemies.push({kind,role:isMage?'mage':undefined,lv,x:side,y:GROUND(),vx:0,vy:0,face:side<P.x?1:-1,hp,maxhp:hp,
+atk:16*lvPow(lv)*(kind==='boss'?2.6:kind==='elite'?1.7:isMage?1.15:1),
+sp:(kind==='boss'?62:isMage?85:75+Math.random()*55)+Math.min(120,lv*2),atkT:0,cd:rnd(.2,.8),hurtT:0,run:rnd(0,6),
+scale:kind==='boss'?1.55:kind==='elite'?1.2:1,kb:0,castT:rnd(1.2,2.4),healT:0});
 if(kind==='boss'){S.normalSinceBoss=0;msg('⚠ 魔法師 Boss 出現！睇預警閃技能');shake=Math.max(shake,7)}
 }
 function dmgNum(x,y,t,c){nums.push({x,y,t,c,life:.85})}
@@ -1011,7 +1014,7 @@ const hasBoss=enemies.some(e=>e.kind==='boss');
 if(enemies.length<3&&spawnT<=0){spawn();spawnT=.7}
 if(!hasBoss&&enemies.length<5&&Math.random()<dt*.3)spawn();
 enemies.forEach((e,i)=>{
-e.hurtT-=dt;e.cd-=dt;e.atkT-=dt;if(e.kind==='boss'){bossTick(e,dt);return}
+e.hurtT-=dt;e.cd-=dt;e.atkT-=dt;if(e.kind==='boss'){bossTick(e,dt);return}if(e.role==='mage'){dungeonEnemyTick(e,dt);return} // 野外普通法師：保持距離+紫圈範圍技預警
 const dx=P.x-e.x,ad=Math.abs(dx);e.face=Math.sign(dx)||1;
 const slot=(i%2?1:-1)*(36+(i%3)*18)*e.scale,tx=P.x+slot;
 if(e.kb&&Math.abs(e.kb)>12){ // 擊退中：飛退，唔追擊、唔受移速上限
