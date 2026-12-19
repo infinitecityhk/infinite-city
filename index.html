@@ -58,7 +58,9 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 .item label.sel{display:inline-flex;gap:5px;align-items:center;font-size:13px;color:#cdd6f4;margin-right:8px}
 .item input[type=checkbox]{width:19px;height:19px;accent-color:#ff9800}
 .item button.smelt{background:#e65100}.item button.lock{background:#455a64}
-.eqSlot button{border:0;border-radius:7px;padding:5px 8px;font-weight:900;font-size:11px;background:#e65100;color:#fff;margin-top:5px}
+.eqSlot button{border:0;border-radius:7px;padding:5px 8px;font-weight:900;font-size:11px;background:#e65100;color:#fff;margin:5px 4px 0 0}
+.eqSlot button.unequip{background:#37474f}.eqSlot button.enh{background:#6a4bc4}
+.eqSlot button:disabled{opacity:.4}
 #smeltFx{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,#ff980055,transparent 65%)}
 #smeltFx .flame{font-size:74px;animation:smeltPop .9s ease-out forwards;text-shadow:0 0 34px #ff9800}
 @keyframes smeltPop{0%{transform:scale(.4) rotate(-8deg);opacity:0}35%{transform:scale(1.25) rotate(4deg);opacity:1}100%{transform:scale(1.7) translateY(-46px);opacity:0}}
@@ -529,10 +531,15 @@ document.getElementById('stats').innerHTML=
 document.getElementById('eqRow').innerHTML=SLOT_KEYS.map(k=>{
 const it=S.eq[k];
 if(!it)return '<div class="eqSlot"><b>'+SLOTS[k].name+'</b><br><span style="color:#888">未裝備</span></div>';
-const q=QUALITY[it.q];
+const q=QUALITY[it.q],target=it.enh+1;
 return '<div class="eqSlot" style="border-color:'+q.color+'"><b>'+SLOTS[k].name+'</b><br>'+
    '<span style="color:'+q.color+';font-weight:800">'+it.name+(it.enh?' +'+it.enh:'')+(it.locked?' 🔒':'')+'</span><br>'+mainText(it)+
-   '<br><button data-eqsmelt="'+k+'">熔煉 +'+smeltValue(it)+'石</button></div>'}).join('');
+   '<br><button class="unequip" data-equnequip="'+k+'">卸下</button>'+
+   '<button class="enh" data-eqenh="'+k+'" '+(it.enh>=20?'disabled':'')+'>'+
+   (it.enh>=20?'已滿 +20':'強化 +'+target+'（'+ENH_COST(target)+'石・成功'+ENH_SUCCESS(target)+'%）')+'</button>'+
+   '<button data-eqsmelt="'+k+'">熔煉 +'+smeltValue(it)+'石</button></div>'}).join('');
+ document.querySelectorAll('[data-equnequip]').forEach(b=>b.onclick=()=>unequip(b.dataset.equnequip));
+ document.querySelectorAll('[data-eqenh]').forEach(b=>b.onclick=()=>enhanceEquipped(b.dataset.eqenh));
  document.querySelectorAll('[data-eqsmelt]').forEach(b=>b.onclick=()=>smeltEquipped(b.dataset.eqsmelt));
 const selItems=S.bag.filter(it=>selected.has(it.id));
  const selStones=selItems.reduce((a,it)=>a+smeltValue(it),0);
@@ -585,6 +592,28 @@ function smeltSelected(){
  S.bag=S.bag.filter(it=>!selected.has(it.id));selected.clear();S.stones+=gain;
  smeltFx();msg('批量熔煉 '+items.length+' 件，得強化石 +'+gain);save();renderBag();
 }
+function unequip(slot){
+ const it=S.eq[slot];if(!it)return false;
+ S.eq[slot]=null;S.bag.unshift(it); // 卸下返背包，保留強化等級同鎖定
+ calcStats(); // 屬性即時更新（血量上限跌咗會夾返當前血量）
+ msg('已卸下 '+it.name+'，放返背包');save();renderBag();return true;
+}
+function enhanceItem(it){ // 背包同已裝備共用；成功/失敗都更新屬性
+ if(!it||it.enh>=20)return false;
+ const target=it.enh+1,cost=ENH_COST(target),rate=ENH_SUCCESS(target);
+ if(S.stones<cost){msg('強化石不足（要 '+cost+' 石，熔煉裝備可得）');return false}
+ S.stones-=cost; // 失敗都消耗，唔爆裝、唔跌級
+ const ok=Math.random()*100<rate;
+ if(ok){it.enh=target;playTone(880,.18,'sine');msg(it.name+' 強化成功 +'+target+'！')}
+ else{playTone(160,.25,'sawtooth');msg('強化失敗…消耗 '+cost+' 石，裝備無損')}
+ calcStats();return ok;
+}
+function enhanceEquipped(slot){
+ const it=S.eq[slot];if(!it||it.enh>=20)return false;
+ const before=S.stones;enhanceItem(it);
+ if(S.stones===before)return false; // 石不足，冇消耗
+ save();renderBag();return true;
+}
 function smeltEquipped(slot){
  const it=S.eq[slot];if(!it)return;
  if(!confirm('「'+it.name+'」正裝備中'+(it.locked?'，而且已鎖定':'')+'，確定熔煉？'))return;
@@ -604,11 +633,8 @@ S.eq[it.slot]=it;calcStats();
 if(act==='lock'){it.locked=!it.locked;msg(it.locked?'已鎖定 '+it.name:'已解鎖 '+it.name)}
  if(act==='enh'){
   if(it.enh>=20)return;
-  const target=it.enh+1,cost=ENH_COST(target),rate=ENH_SUCCESS(target);
-  if(S.stones<cost){msg('強化石不足（要 '+cost+' 石，熔煉裝備可得）');return}
-  S.stones-=cost; // 失敗都消耗，唔爆裝、唔跌級
-  if(Math.random()*100<rate){it.enh=target;playTone(880,.18,'sine');msg(it.name+' 強化成功 +'+target+'！')}
-  else{playTone(160,.25,'sawtooth');msg('強化失敗…消耗 '+cost+' 石，裝備無損')}
+  const before=S.stones;enhanceItem(it);
+  if(S.stones===before)return; // 石不足，冇消耗
  }
  if(act==='smelt'){
   if(it.locked&&!confirm('「'+it.name+'」已鎖定，確定熔煉？'))return;
@@ -1018,5 +1044,5 @@ document.getElementById('copyRulesBtn').onclick=async()=>{
 try{await navigator.clipboard.writeText(ARENA_RULES);arenaStatus('✓ Rules 已複製，貼去 Firebase Console → Firestore → Rules → 發布。')}
 catch(e){prompt('複製呢段 Rules：',ARENA_RULES)}};
 
-window.__ic={WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode};
+window.__ic={WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,unequip,enhanceEquipped,enhanceItem,renderBag};
 </script></body></html>
