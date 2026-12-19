@@ -77,7 +77,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e17;font-family:sy
 <button id="questBtn">隱藏任務<small>即將開放</small></button>
 <button id="menuBagBtn">背包／裝備</button>
 </div>
-<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>跌裝機率：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、B 背包、F 拾取</p></div>
+<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、B 背包、F 拾取</p></div>
 <div id="smeltFx"><div class="flame">🔥</div></div>
 <div id="bag">
 <div id="bagTop"><div class="res" id="res"></div><h2>背包</h2><button id="closeBag">關閉</button></div>
@@ -287,13 +287,26 @@ for(const e of enemies){if(Math.abs(e.x-P.x)<235){
 const d=Math.round(ST.atk*3.2);e.hp-=d;e.hurtT=.25;
 e.vx=Math.sign(e.x-P.x||1)*(e.kind==='boss'?90:430);e.vy=e.kind==='boss'?0:-270;
 dmgNum(e.x,e.y-110,d,'#fa0');burst(e.x,e.y-55,'#fa0',16)}}}
+/* ===== 死亡懲罰：扣 1 級，屬性按新等級重算；Lv.1 唔再扣 ===== */
+function applyDeathPenalty(){
+const before={lv:S.lv,atk:ST.atk,maxhp:ST.maxhp};
+if(S.lv>1){S.lv--;S.xp=0} // 跌級後經驗由新等級重新計；Lv.1 維持等級同經驗，唔再減
+calcStats(); // 基礎血量／攻擊跟新等級減少，裝備加成保留
+return{before,after:{lv:S.lv,atk:ST.atk,maxhp:ST.maxhp},dropped:before.lv>S.lv};
+}
 function hurtPlayer(raw){if(P.dodgeT>0||P.hp<=0)return;
 const d=Math.max(1,raw*100/(100+ST.def));
 P.hp-=d;P.hurtT=.25;shake=Math.max(shake,5);
 dmgNum(P.x,P.y-112,'-'+Math.round(d),'#f44');burst(P.x,P.y-60,'#f44',8);
-if(P.hp<=0){P.hp=0;running=false;msg('你死了…');save();
+if(P.hp<=0){P.hp=0;running=false;
+const pen=applyDeathPenalty();P.hp=0;save();
+msg(pen.dropped?'你死了… Lv.'+pen.before.lv+' → Lv.'+pen.after.lv:'你死了… Lv.1 唔再扣級');
 setTimeout(()=>{document.getElementById('desc').innerHTML=
-'擊殺 '+S.kills+' 隻・Lv.'+S.lv+'・裝備同背包保留<br>記得閃避，同埋去背包換好裝備！';
+'擊殺 '+S.kills+' 隻・裝備同背包保留<br>'+
+(pen.dropped?'死亡扣 1 級：Lv.'+pen.before.lv+' → Lv.'+pen.after.lv+
+'，攻擊 '+pen.before.atk+' → '+pen.after.atk+'，血量 '+pen.before.maxhp+' → '+pen.after.maxhp
+:'Lv.1 死亡唔扣級，屬性唔再減少')+
+'<br>記得閃避，同埋去背包換好裝備！';
 goHome()},1000)}}
 
 /* ===== 掉落 / 拾取 ===== */
