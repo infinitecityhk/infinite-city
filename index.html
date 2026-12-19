@@ -118,7 +118,7 @@ body.dungeon #monLvBar{display:none!important}
 <div class="btn" id="joy"><div id="stick"></div></div>
 <div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div><div class="btn" id="potion">紅藥<br>×3</div>
 <div id="dropCard"><span class="dn" id="dropName"></span><button id="pickBtn">拾取</button></div>
-<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 dungeon-fix-20261219</div>
+<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 boss-mage-20261219</div>
 <div class="menu">
 <button id="arenaBtn">百層擂台<small>真人即時對戰・每晚 20:00–21:00</small></button>
 <button id="fieldBtn" class="primary">野外打怪<small>即時動作・打怪跌裝</small></button>
@@ -548,11 +548,11 @@ if(Math.abs(side-P.x)<W*.45)side=Math.max(50,Math.min(WORLD_W-50,P.x+(P.x<WORLD_
 const target=S.monLv>0?S.monLv:S.lv;const lv=zone==='outside'?Math.max(100,target+ri(-2,5)):Math.min(99,Math.max(1,target+ri(-2,2))); // 100級以上怪只喺城外
 const mul=kind==='boss'?10:kind==='elite'?3:1;
 const hp=Math.round(140*lvPow(lv)*mul); // 怪物好強：同級白裝約7下先殺到
-enemies.push({kind,lv,x:side,y:GROUND(),vx:0,vy:0,face:side<P.x?1:-1,hp,maxhp:hp,
+enemies.push({kind,role:kind==='boss'?'mage':undefined,lv,x:side,y:GROUND(),vx:0,vy:0,face:side<P.x?1:-1,hp,maxhp:hp,
 atk:16*lvPow(lv)*(kind==='boss'?2.6:kind==='elite'?1.7:1),
 sp:(kind==='boss'?62:75+Math.random()*55)+Math.min(120,lv*2),atkT:0,cd:rnd(.2,.8),hurtT:0,run:rnd(0,6),
 scale:kind==='boss'?1.55:kind==='elite'?1.2:1,kb:0});
-if(kind==='boss'){S.normalSinceBoss=0;msg('⚠ Boss 出現！');shake=Math.max(shake,7)}
+if(kind==='boss'){S.normalSinceBoss=0;msg('⚠ 魔法師 Boss 出現！睇預警閃技能');shake=Math.max(shake,7)}
 }
 function dmgNum(x,y,t,c){nums.push({x,y,t,c,life:.85})}
 function burst(x,y,c,n){for(let i=0;i<(n||10);i++)parts.push({x,y,vx:rnd(-130,130),vy:-rnd(0,220),life:.5,c})}
@@ -861,8 +861,8 @@ roles.forEach(r=>spawnDungeonEnemy(r,'normal',lv,side*form[r]));
 msg('副本 Lv.'+lv+'・第 '+dungeon.wave+' 波：前排戰士士兵，後排弓箭魔法牧師')}
 else if(dungeon.wave===3){['warrior','mage','priest'].forEach(r=>spawnDungeonEnemy(r,'elite',lv,form[r]));
 msg('副本 Lv.'+lv+'・精英小隊！先殺牧師，唔好俾佢回血')}
-else if(dungeon.wave===4){spawnDungeonEnemy('warrior','boss',lv,420);
-msg('⚠ 超級 Boss 出現！');shake=Math.max(shake,9)}
+else if(dungeon.wave===4){spawnDungeonEnemy('mage','boss',lv,560);
+msg('⚠ 超級魔法師 Boss 出現！睇預警閃技能');shake=Math.max(shake,9)}
 }
 function startDungeon(lv){
 closeDungeonFn();mode='dungeon';zone='dungeon';dungeon.lv=lv;dungeon.wave=0;
@@ -885,7 +885,41 @@ S.bag.push(reward);S.coins+=coins;save();
 msg('🏆 通關！必得 '+reward.name+' 已入背包');
 setTimeout(()=>{document.getElementById('desc').innerHTML=
 '🏆 副本 Lv.'+dungeon.lv+' 通關！金幣 +'+coins+'<br>通關必得稀有以上：<b>'+reward.name+' Lv.'+reward.lv+'</b>（已入背包）'+(collected?'<br>未拾取掉落 '+collected+' 件已自動入背包':'')+'<br>用咗紅藥水 '+dungeon.potionsUsed+'/3 支';goHome()},2200)}
+
+/* Boss 全部係魔法師：多技能，大部分有預警可閃，必中技長冷卻 */
+function bossTick(e,dt){
+if(!e.boss)e.boss={bolt:1.2,aoe:3.5,meteor:8,drain:20,tele:5,castName:'',castT:0};
+const B=e.boss,dx=P.x-e.x,ad=Math.abs(dx);e.face=Math.sign(dx)||1;
+for(const k of['bolt','aoe','meteor','drain','tele'])B[k]-=dt;
+if(B.castT>0){B.castT-=dt;e.atkT=.3;
+ if(B.castT<=0){const name=B.castName;B.castName='';
+  if(name==='bolt'){projectiles.push({x:e.x,y:e.y-80*e.scale,vx:e.face*620,vy:-30,dmg:e.atk*.9,lv:e.lv,color:'#ce93d8',r:7,life:1.8})}
+  if(name==='drain'){hurtPlayer(e.atk*1.15,e.lv);burst(P.x,P.y-70,'#b388ff',26);msg('靈魂汲取命中！下次用閃避無敵幀避')}
+ }}
+else if(ad<760){
+ if(B.drain<=0){B.drain=25;B.castName='drain';B.castT=1.6;msg('⚠ Boss 必中技「靈魂汲取」蓄力中，準備閃避！')}
+ else if(B.meteor<=0){B.meteor=10;e.atkT=.5;msg('⚠ 流星雨！睇地面紫圈閃開');
+  for(let i=-2;i<=2;i++)zones.push({x:P.x+i*170,t:1.15,r:92,dmg:e.atk*1.15,lv:e.lv})}
+ else if(B.aoe<=0){B.aoe=5.5;e.atkT=.45;msg('⚠ Boss 範圍技！離開紫圈');
+  [-150,0,150].forEach(o=>zones.push({x:P.x+o,t:.95,r:105,dmg:e.atk*1.2,lv:e.lv}))}
+ else if(B.bolt<=0){B.bolt=2.4;B.castName='bolt';B.castT=.55;dmgNum(e.x,e.y-150*e.scale,'魔法彈蓄力','#ce93d8')}
+}
+if(B.tele<=0&&ad<210){B.tele=6;burst(e.x,e.y-70,'#ce93d8',24);
+ e.x=Math.max(80,Math.min(WORLD_W-80,P.x+(P.x<WORLD_W/2?1:-1)*460));burst(e.x,e.y-70,'#ce93d8',24);msg('Boss 瞬移拉開距離！')}
+const desired=400,tx=ad<desired-60?e.x-Math.sign(dx)*240:ad>desired+90?P.x-Math.sign(dx)*desired:e.x;
+if(e.kb&&Math.abs(e.kb)>12){e.x+=e.kb*dt;e.kb*=Math.pow(.0005,dt);e.vx=e.kb;if(Math.abs(e.kb)<=12)e.kb=0}
+else{if(B.castT<=0&&Math.abs(tx-e.x)>8)e.vx+=Math.sign(tx-e.x)*900*dt;
+ e.vx*=Math.pow(.002,dt);if(Math.abs(e.vx)>e.sp)e.vx=Math.sign(e.vx)*e.sp;e.x+=e.vx*dt}
+e.vy+=1500*dt;e.y+=e.vy*dt;e.x=Math.max(20,Math.min(WORLD_W-20,e.x));
+if(e.y>=GROUND()){e.y=GROUND();e.vy=0}
+e.run+=Math.abs(e.vx)*dt*.06;
+if(B.castName)dmgNum(e.x,e.y-165*e.scale,B.castName==='drain'?'⚠ 靈魂汲取':'蓄力中','#ff8a80');
+}
+function updateProjectilesZones(dt){
+updateProjectilesZones(dt);
+}
 function dungeonEnemyTick(e,dt){
+if(e.kind==='boss'){bossTick(e,dt);return}
 const R=ROLES[e.role]||ROLES.soldier,dx=P.x-e.x,ad=Math.abs(dx);
 e.face=Math.sign(dx)||1;
 if(e.role==='priest'){e.healT-=dt;
@@ -968,7 +1002,7 @@ const hasBoss=enemies.some(e=>e.kind==='boss');
 if(enemies.length<3&&spawnT<=0){spawn();spawnT=.7}
 if(!hasBoss&&enemies.length<5&&Math.random()<dt*.3)spawn();
 enemies.forEach((e,i)=>{
-e.hurtT-=dt;e.cd-=dt;e.atkT-=dt;
+e.hurtT-=dt;e.cd-=dt;e.atkT-=dt;if(e.kind==='boss'){bossTick(e,dt);return}
 const dx=P.x-e.x,ad=Math.abs(dx);e.face=Math.sign(dx)||1;
 const slot=(i%2?1:-1)*(36+(i%3)*18)*e.scale,tx=P.x+slot;
 if(e.kb&&Math.abs(e.kb)>12){ // 擊退中：飛退，唔追擊、唔受移速上限
@@ -989,6 +1023,7 @@ const atk=e.atk,elv=e.lv,reach=72*e.scale;
 setTimeout(()=>{if(running&&!paused&&Math.abs(P.x-e.x)<reach&&Math.abs(P.y-e.y)<76)hurtPlayer(atk,elv)},170)}});
 for(const e of enemies.filter(e=>e.hp<=0))onKill(e);
 enemies=enemies.filter(e=>e.hp>0);
+updateProjectilesZones(dt);
 }
 for(const n of nums){n.y-=46*dt;n.life-=dt}nums=nums.filter(n=>n.life>0);
 for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=700*dt;p.life-=dt}parts=parts.filter(p=>p.life>0);
