@@ -106,7 +106,7 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 <div class="btn" id="joy"><div id="stick"></div></div>
 <div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div><div class="btn" id="potion">紅藥<br>×3</div>
 <div id="dropCard"><span class="dn" id="dropName"></span><button id="pickBtn">拾取</button></div>
-<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 shop-potion-20261219</div>
+<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 city-gate-20261219</div>
 <div class="menu">
 <button id="arenaBtn">百層擂台<small>真人即時對戰・每晚 20:00–21:00</small></button>
 <button id="fieldBtn" class="primary">野外打怪<small>即時動作・打怪跌裝</small></button>
@@ -116,7 +116,7 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 </div>
 <div id="giftRow"><input id="giftCode" maxlength="32" placeholder="輸入禮包碼" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="giftBtn">兌換</button></div>
 <p id="giftMsg" role="status"></p>
-<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵<br>紅藥水回 40% 血、冷卻 8 秒（野外撳紅藥掣／H）：商店買，怪物都會跌（普通 6%・精英 30%・Boss 必跌 2 支）<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、H 飲紅藥、B 背包、F 拾取</p></div>
+<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵<br>城內右邊有城門：Lv.100 先出得城外，城外怪物 Lv.100+、精英同 Boss 更多<br>紅藥水回 40% 血、冷卻 8 秒（野外撳紅藥掣／H）：商店買，怪物都會跌（普通 6%・精英 30%・Boss 必跌 2 支）<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、H 飲紅藥、B 背包、F 拾取</p></div>
 <div id="smeltFx"><div class="flame">🔥</div></div>
 <div id="bag">
 <div id="bagTop"><div class="res" id="res"></div><h2>背包</h2><button id="closeBag">關閉</button></div>
@@ -400,6 +400,7 @@ const GROUND=()=>H-92;
 let running=false,paused=false,last=0,time=0,shake=0,spawnT=0,mode='field';
 let enemies=[],nums=[],parts=[],drops=[];
 const WORLD_W=3600;let camX=0; // 野外大地圖：3600px 橫向捲動，鏡頭跟玩家
+let zone='city',gateMsgT=0;const GATE_X=3380,OUT_GATE_X=220,GATE_LV=100; // 城門喺城內右邊；Lv.100先出得城外
 const keys={};addEventListener('keydown',e=>{
 if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return; // 打字入禮包碼／名字時唔觸發遊戲按鍵
 const k=e.key.toLowerCase();keys[k]=1;
@@ -427,7 +428,7 @@ clearTimeout(msgTimer);msgTimer=setTimeout(()=>{if(m.textContent===t)m.textConte
 /* ===== 主畫面三掣 ===== */
 function updateMenuHp(){calcStats();const cur=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));const el=document.getElementById('menuHp');if(el)el.textContent='Lv.'+S.lv+'　HP '+Math.ceil(cur)+'/'+ST.maxhp+'　金幣 '+S.coins+'　紅藥 ×'+S.potions}
 function restoreFieldHp(){calcStats();P.hp=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));return P.hp}
-function startField(){mode='field';document.body.classList.remove('menu');document.getElementById('start').style.display='none';closeBagFn();closeShopFn();
+function startField(){mode='field';zone='city';document.body.classList.remove('menu');document.getElementById('start').style.display='none';closeBagFn();closeShopFn();
 const savedHp=S.hp;calcStats();P.x=WORLD_W/2;P.y=GROUND();P.vx=P.vy=0;
 P.hp=(savedHp==null||savedHp<=0)?ST.maxhp:Math.min(ST.maxhp,savedHp);S.hp=P.hp;
 camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
@@ -506,14 +507,15 @@ refreshMonLv();
 /* ===== 怪物：精英1%・Boss為精英嘅10%／1000隻普通保底 ===== */
 function spawn(){
 let kind='normal';
-if(S.normalSinceBoss>=1000)kind='boss';
+if(zone==='outside'){const r=Math.random();kind=r<0.03?'boss':r<0.15?'elite':'normal'} // 城外精英12%・Boss3%，多好多
+else if(S.normalSinceBoss>=1000)kind='boss';
 else if(Math.random()<0.01)kind=Math.random()<0.10?'boss':'elite';
 // 怪物喺大地圖唔同位置出現：玩家左右畫面外至遠處，唔會貼身刷
 let side=P.x+(Math.random()<.5?-1:1)*rnd(W*.55,W*.55+700);
 side=Math.max(50,Math.min(WORLD_W-50,side));
 if(Math.abs(side-P.x)<W*.45)side=Math.max(50,Math.min(WORLD_W-50,P.x+(P.x<WORLD_W/2?1:-1)*rnd(W*.55,W*.55+700)));
 // 玩家揀嘅怪物等級（0=跟玩家），每隻 ±2 級浮動；血量／攻擊／經驗跟怪物等級
-const target=S.monLv>0?S.monLv:S.lv,lv=Math.max(1,target+ri(-2,2));
+const target=S.monLv>0?S.monLv:S.lv;const lv=zone==='outside'?Math.max(100,target+ri(-2,5)):Math.min(99,Math.max(1,target+ri(-2,2))); // 100級以上怪只喺城外
 const mul=kind==='boss'?10:kind==='elite'?3:1;
 const hp=Math.round(140*lvPow(lv)*mul); // 怪物好強：同級白裝約7下先殺到
 enemies.push({kind,lv,x:side,y:GROUND(),vx:0,vy:0,face:side<P.x?1:-1,hp,maxhp:hp,
@@ -784,6 +786,19 @@ if(act==='lock'){it.locked=!it.locked;msg(it.locked?'已鎖定 '+it.name:'已解
 save();renderBag();
 }
 
+/* ===== 城門 / 城外 ===== */
+function enterOutside(){zone='outside';P.x=OUT_GATE_X+90;P.vx=0;enemies=[];nums=[];camX=0;
+for(let i=0;i<5;i++)spawn();msg('出咗城門！城外怪物 Lv.100+，精英同 Boss 更多');shake=Math.max(shake,4)}
+function enterCity(){zone='city';P.x=GATE_X-90;P.vx=0;enemies=[];nums=[];
+camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
+for(let i=0;i<4;i++)spawn();msg('返入城內')}
+function gateTick(dt){gateMsgT-=dt;if(mode==='arena')return;
+if(zone==='city'&&P.x>=GATE_X){
+if(S.lv<GATE_LV){P.x=GATE_X;if(P.vx>0)P.vx=0;
+if(gateMsgT<=0){msg('城門守衛：要 Lv.100 先出得城外（你 Lv.'+S.lv+'）');gateMsgT=2}}
+else enterOutside()}
+else if(zone==='outside'&&P.x<=OUT_GATE_X)enterCity()}
+
 /* ===== 更新 ===== */
 function update(dt){
 time+=dt;
@@ -800,6 +815,7 @@ P.vy+=1500*dt;P.x+=P.vx*dt;P.y+=P.vy*dt;
 if(P.y>=GROUND()){P.y=GROUND();P.vy=0;P.onGround=true}
 P.x=Math.max(24,Math.min((mode==='arena'?W:WORLD_W)-24,P.x));
 if(mode!=='arena'){const ct=Math.max(0,Math.min(Math.max(0,WORLD_W-W),P.x-W/2));camX+=(ct-camX)*Math.min(1,dt*8)}else camX=0;
+gateTick(dt);
 P.run+=Math.abs(P.vx)*dt*.055;
 if(press.atk||keys['j'])doAtk();if(press.dodge||keys['k'])doDodge();if(press.ult||keys['l'])doUlt();if(press.potion||keys['h']){press.potion=0;keys['h']=0;usePotion(false)}
 if(mode==='arena')arenaTick(dt);
@@ -839,7 +855,7 @@ const need=Math.round(100*Math.pow(S.lv,1.35));
 document.getElementById('xpfill').style.width=(S.xp/need*100)+'%';
 document.getElementById('info').innerHTML='Lv.'+S.lv+'　HP '+Math.ceil(P.hp)+'/'+ST.maxhp+
 (mode==='arena'?'<br>擂台第 '+S.floor+' 層・對手 '+(arena.opp?arena.opp.name+' Lv.'+(arena.opp.lv||'?'):'…')
-:'<br>擊殺 '+S.kills+'　金幣 '+S.coins+'　石 '+S.stones+'　紅藥 ×'+S.potions);
+:'<br>'+(zone==='outside'?'城外 Lv.100+・':'城內・')+'擊殺 '+S.kills+'　金幣 '+S.coins+'　石 '+S.stones+'　紅藥 ×'+S.potions);
 const atkEl=document.getElementById('atk');
 atkEl.classList.toggle('cd',P.atkT>0||P.atkCD>0);
 document.getElementById('dodge').classList.toggle('cd',P.dodgeCD>0);
@@ -878,7 +894,7 @@ ctx.restore();
 function draw(){
 ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
 const sky=ctx.createLinearGradient(0,0,0,H);
-sky.addColorStop(0,'#0b0e17');sky.addColorStop(.7,'#1a2138');sky.addColorStop(1,'#232a44');
+if(zone==='outside'&&mode!=='arena'){sky.addColorStop(0,'#170b12');sky.addColorStop(.7,'#33182a');sky.addColorStop(1,'#44232a')}else{sky.addColorStop(0,'#0b0e17');sky.addColorStop(.7,'#1a2138');sky.addColorStop(1,'#232a44')}
 ctx.fillStyle=sky;ctx.fillRect(-20,-20,W+40,H+40);
 ctx.fillStyle='#f5eeda';ctx.beginPath();ctx.arc(W*.82-camX*.05,74,26,0,7);ctx.fill();
 ctx.fillStyle='rgba(255,255,255,.6)';
@@ -906,6 +922,22 @@ ctx.fillStyle='#3a4468';ctx.fillRect(bx-16,GROUND()-230,32,230);
 ctx.fillStyle='#ffd23f';ctx.fillRect(bx-20,GROUND()-242,40,14);
 ctx.font='900 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';
 ctx.fillText('邊界',bx,GROUND()-252)}}
+// 城門：城內右邊出城（Lv.100），城外左邊返城
+if(mode!=='arena'){const gx=(zone==='city'?GATE_X:OUT_GATE_X)-camX;
+if(gx>-180&&gx<W+180){const gy=GROUND();
+ctx.fillStyle='#3a4468';ctx.fillRect(gx-78,gy-250,28,250);ctx.fillRect(gx+50,gy-250,28,250);
+ctx.fillStyle='#ffd23f';ctx.fillRect(gx-88,gy-272,176,24);
+ctx.fillStyle=zone==='city'&&S.lv<100?'rgba(20,10,10,.88)':'rgba(10,30,20,.55)';
+ctx.fillRect(gx-50,gy-248,100,248);
+ctx.strokeStyle=zone==='city'&&S.lv<100?'#e55':'#7f7';ctx.lineWidth=3;ctx.strokeRect(gx-50,gy-248,100,248);
+if(zone==='city'&&S.lv<100){ctx.strokeStyle='#888';ctx.lineWidth=5;
+for(let bx=gx-36;bx<=gx+36;bx+=18){ctx.beginPath();ctx.moveTo(bx,gy-248);ctx.lineTo(bx,gy);ctx.stroke()}}
+ctx.font='900 20px system-ui';ctx.textAlign='center';ctx.fillStyle='#111';
+ctx.fillText(zone==='city'?'城門':'返城',gx,gy-255);
+ctx.font='900 15px system-ui';ctx.fillStyle=zone==='city'?(S.lv>=100?'#7f7':'#f88'):'#7df';
+ctx.strokeStyle='#000';ctx.lineWidth=3;
+const gt=zone==='city'?(S.lv>=100?'行入去出城 →':'Lv.100 先出得'):'← 行入去返城';
+ctx.strokeText(gt,gx,gy-286);ctx.fillText(gt,gx,gy-286)}}
 // 小地圖：玩家同怪物喺大地圖嘅位置
 {const mw=Math.min(300,W*.55),mx=(W-mw)/2,my=52;
 ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(mx,my,mw,10);
@@ -913,7 +945,8 @@ ctx.strokeStyle='#4a587f';ctx.lineWidth=1;ctx.strokeRect(mx,my,mw,10);
 ctx.fillStyle='#e55';for(const e of enemies)ctx.fillRect(mx+e.x/WORLD_W*mw-2,my+2,4,6);
 ctx.fillStyle='#7df';ctx.beginPath();ctx.arc(mx+P.x/WORLD_W*mw,my+5,4,0,7);ctx.fill();
 ctx.fillStyle='#aab';ctx.font='700 10px system-ui';ctx.textAlign='center';
-ctx.fillText('野外地圖',W/2,my+24)}
+ctx.fillStyle='#ffd23f';ctx.fillRect(mx+(zone==='city'?GATE_X:OUT_GATE_X)/WORLD_W*mw-1,my,3,10);
+ctx.fillStyle='#aab';ctx.fillText(zone==='outside'?'城外（Lv.100+）':'城內・右邊城門',W/2,my+24)}
 ctx.fillStyle='rgba(0,0,0,.5)';
 for(const e of enemies){ctx.beginPath();ctx.ellipse(e.x-camX,GROUND()+8,24*e.scale,6,0,0,7);ctx.fill()}
 ctx.beginPath();ctx.ellipse(P.x-(mode==='arena'?0:camX),GROUND()+8,24,6,0,0,7);ctx.fill();
@@ -1183,5 +1216,5 @@ document.getElementById('copyRulesBtn').onclick=async()=>{
 try{await navigator.clipboard.writeText(ARENA_RULES);arenaStatus('✓ Rules 已複製，貼去 Firebase Console → Firestore → Rules → 發布。')}
 catch(e){prompt('複製呢段 Rules：',ARENA_RULES)}};
 
-window.__ic={lvPow,levelDiff,dealtFactor,takenFactor,overBonus,dropBonus,WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,myArenaState,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,unequip,enhanceEquipped,enhanceItem,renderBag,EQ_LV_COST,raiseItemLevel,raiseEquippedLevel,goHome,restoreFieldHp,POTION,POTION_PRICE,potionPrice,buyPotion,usePotion,renderShop,openShop};
+window.__ic={lvPow,levelDiff,dealtFactor,takenFactor,overBonus,dropBonus,WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,myArenaState,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,unequip,enhanceEquipped,enhanceItem,renderBag,EQ_LV_COST,raiseItemLevel,raiseEquippedLevel,goHome,restoreFieldHp,POTION,POTION_PRICE,potionPrice,buyPotion,usePotion,renderShop,openShop,zone:()=>zone,enterOutside,enterCity,gateTick,GATE_X,OUT_GATE_X,GATE_LV};
 </script></body></html>
