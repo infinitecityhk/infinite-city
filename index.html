@@ -118,7 +118,7 @@ body.dungeon #monLvBar{display:none!important}
 <div class="btn" id="joy"><div id="stick"></div></div>
 <div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div><div class="btn" id="potion">紅藥<br>×3</div>
 <div id="dropCard"><span class="dn" id="dropName"></span><button id="pickBtn">拾取</button></div>
-<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 manual-pickup-20261219</div>
+<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 freeze-fix-20261219</div>
 <div class="menu">
 <button id="arenaBtn">百層擂台<small>真人即時對戰・每晚 20:00–21:00</small></button>
 <button id="fieldBtn" class="primary">野外打怪<small>即時動作・打怪跌裝</small></button>
@@ -917,7 +917,15 @@ e.run+=Math.abs(e.vx)*dt*.06;
 if(B.castName)dmgNum(e.x,e.y-165*e.scale,B.castName==='drain'?'⚠ 靈魂汲取':'蓄力中','#ff8a80');
 }
 function updateProjectilesZones(dt){
-updateProjectilesZones(dt);
+for(const pr of projectiles){pr.x+=pr.vx*dt;pr.y+=pr.vy*dt;pr.vy+=260*dt;pr.life-=dt;
+if(pr.life>0&&Math.abs(pr.x-P.x)<26&&Math.abs(pr.y-(P.y-55))<58){hurtPlayer(pr.dmg,pr.lv);pr.life=0}}
+projectiles=projectiles.filter(pr=>pr.life>0);
+for(const z of zones){z.t-=dt;
+if(z.t<=0&&!z.done){z.done=true;burst(z.x,GROUND()-30,'#ce93d8',26);shake=Math.max(shake,5);
+if(Math.abs(P.x-z.x)<z.r&&P.onGround)hurtPlayer(z.dmg,z.lv)}}
+zones=zones.filter(z=>!z.done);
+if(projectiles.length>120)projectiles=projectiles.slice(-120);
+if(zones.length>60)zones=zones.slice(-60);
 }
 function dungeonEnemyTick(e,dt){
 if(e.kind==='boss'){bossTick(e,dt);return}
@@ -1165,12 +1173,23 @@ for(const n of nums){ctx.globalAlpha=Math.min(1,n.life*2);ctx.fillStyle=n.c;
 ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeText(n.t,n.x-(mode==='arena'?0:camX),n.y);ctx.fillText(n.t,n.x-(mode==='arena'?0:camX),n.y)}
 ctx.globalAlpha=1;ctx.restore();
 }
+let loopErrors=0,lastFrameAt=0;
 function loop(ts){
 if(!running)return;
-const dt=Math.min(.033,(ts-last)/1000);last=ts;
-if(!paused){update(dt);draw()}
-requestAnimationFrame(loop);
+requestAnimationFrame(loop); // 先排下一幀：就算今幀出錯都唔會死機停畫面
+const raw=(ts-last)/1000;last=ts;lastFrameAt=ts;
+const dt=isFinite(raw)?Math.max(0,Math.min(.033,raw)):0.016;
+if(!paused){try{update(dt);draw();loopErrors=0}catch(err){
+loopErrors++;console.error('frame error',err);
+// 錯誤恢復：清走可能損壞嘅彈道／範圍技／粒子，保留玩家同怪物進度
+projectiles=[];zones=[];parts=[];nums=[];
+if(loopErrors===1)msg('畫面已自動恢復，繼續玩得');
+if(loopErrors>30){enemies=[];loopErrors=0;msg('怪物已重置，繼續玩得')}
+}}
 }
+// Watchdog：畫面停超過2秒而遊戲應該運行中就重啟迴圈
+setInterval(()=>{if(running&&!paused&&lastFrameAt&&performance.now()-lastFrameAt>2000){
+last=performance.now();lastFrameAt=last;requestAnimationFrame(loop)}},1000);
 P.x=innerWidth/2;P.y=GROUND();draw();showDrop();
 
 /* ===== 百層擂台：真人即時 PvP（Firestore 同步，唔係電腦／快照對手） =====
