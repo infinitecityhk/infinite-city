@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e17;font-family:sy
 #bagBtn{position:absolute;top:44px;right:12px;z-index:7;border:2px solid #ffd23f88;background:#000a;color:#ffd23f;font-weight:900;border-radius:12px;padding:8px 12px;font-size:14px}
 #homeBtn{position:absolute;top:88px;right:12px;z-index:7;border:2px solid #ffffff55;background:#000a;color:#fff;font-weight:900;border-radius:12px;padding:8px 12px;font-size:14px}
 #start{position:fixed;inset:0;height:100dvh;max-height:100dvh;overscroll-behavior:contain;background:linear-gradient(#0b0e17f2,#0b0e17fa);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;text-align:center;padding:24px 20px;z-index:10;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.menu #bagBtn,body.menu #homeBtn,body.menu .btn,body.menu #dropCard{display:none!important}
+body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.menu #bagBtn,body.menu #homeBtn,body.menu .btn{display:none!important}
 #start h1{font-size:52px;margin:0;letter-spacing:8px;color:#ffd23f;text-shadow:0 3px 12px #000}
 #start p{margin:0;color:#cdd6f4;line-height:1.6;font-size:14px}
 .menu{display:flex;flex-direction:column;gap:12px;width:min(86vw,340px)}
@@ -33,9 +33,9 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 .menu button.primary{background:#c62828;border-color:#ff8a80}
 .menu button small{display:block;font-size:13px;font-weight:700;color:#ffd23f;margin-top:3px}
 .menu button:active{filter:brightness(1.35)}
-#dropCard{position:absolute;left:50%;transform:translateX(-50%);bottom:190px;z-index:30;display:none;align-items:center;gap:10px;background:#000d;border:2px solid #fff;border-radius:14px;padding:9px 12px;max-width:92vw;box-shadow:0 4px 18px #000}
-#dropCard.dn{font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dropCard button{border:0;border-radius:10px;background:#ffd23f;color:#111;font-weight:900;padding:9px 16px;font-size:16px;flex:none}
+#dropCard{position:fixed;left:50%;transform:translateX(-50%);bottom:210px;z-index:200;display:none;align-items:center;gap:14px;background:#111827f5;border:4px solid #fff;border-radius:20px;padding:16px 18px;width:min(94vw,560px);box-shadow:0 8px 32px #000;touch-action:manipulation}
+#dropName{font-weight:900;font-size:22px;line-height:1.35;flex:1}
+#dropCard button{border:0;border-radius:16px;background:#ffd23f;color:#111;font-weight:900;padding:18px 28px;font-size:24px;flex:none;touch-action:manipulation}
 #bag{position:fixed;inset:0;height:100dvh;max-height:100dvh;z-index:20;background:#0b0e17f8;display:none;flex-direction:column;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
 #bag h2{margin:0;text-align:center;color:#ffd23f;letter-spacing:4px;font-size:26px}
 #bagTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -118,7 +118,7 @@ body.dungeon #monLvBar{display:none!important}
 <div class="btn" id="joy"><div id="stick"></div></div>
 <div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div><div class="btn" id="potion">紅藥<br>×3</div>
 <div id="dropCard"><span class="dn" id="dropName"></span><button id="pickBtn">拾取</button></div>
-<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 boss-drop-autobag-20261219</div>
+<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 manual-pickup-20261219</div>
 <div class="menu">
 <button id="arenaBtn">百層擂台<small>真人即時對戰・每晚 20:00–21:00</small></button>
 <button id="fieldBtn" class="primary">野外打怪<small>即時動作・打怪跌裝</small></button>
@@ -235,7 +235,7 @@ let uid=1;
 const SAVE_KEY='infinite-city-v2';
 const SAVE_KEYS=[SAVE_KEY,'infinite-city-v2-backup','infinite-city-v1','infinite-city'];
 function defaultSave(){return{lv:1,xp:0,coins:0,stones:0,bag:[],eq:{weapon:null,armor:null,shoes:null,accessory:null},
-potions:3,pityRare:0,pityLegend:0,normalSinceBoss:0,kills:0,name:'',floor:1,wins:0,pid:'',savedAt:0,monLv:0,redeemed:[],balanceV:2,hp:null}} // hp=當前血量（null=舊存檔未記錄，當滿血）；返主選單再入野外唔回血
+potions:3,drops:[],pityRare:0,pityLegend:0,normalSinceBoss:0,kills:0,name:'',floor:1,wins:0,pid:'',savedAt:0,monLv:0,redeemed:[],balanceV:2,hp:null}} // hp=當前血量（null=舊存檔未記錄，當滿血）；返主選單再入野外唔回血
 let S=defaultSave(),saveLoaded=false,saveOK=true;
 function sanitizeSave(d){
 const s=Object.assign(defaultSave(),d||{});
@@ -266,6 +266,7 @@ const migrateItem=it=>{
    else if(sub.k==='def')sub.v=+Math.max(.1,sub.v*0.3*P).toFixed(1)}}
  return it};
 s.bag=s.bag.filter(it=>it&&typeof it==='object'&&SLOTS[it.slot]).map(migrateItem);
+s.drops=Array.isArray(s.drops)?s.drops.filter(it=>it&&typeof it==='object'&&SLOTS[it.slot]).map(migrateItem):[];
 for(const k in s.eq)if(s.eq[k])s.eq[k]=migrateItem(s.eq[k]);
 s.balanceV=2;
 return s;
@@ -277,7 +278,7 @@ if(el){el.textContent=t;el.classList.toggle('bad',!!bad)}}
 function syncHpToSave(){try{if(typeof mode==='undefined'||(mode!=='field'&&mode!=='dungeon')||typeof running==='undefined'||!running)return; // 只喺野外進行中先同步，menu/擂台/載入唔覆寫存檔血量
 if(P&&ST.maxhp&&isFinite(P.hp))S.hp=Math.max(0,Math.min(ST.maxhp,P.hp))}catch(e){}}
 function save(){
-syncHpToSave();
+syncHpToSave();try{if(typeof drops!=='undefined')S.drops=drops}catch(e){}
 S.savedAt=Date.now();
 try{const raw=JSON.stringify(S);localStorage.setItem(SAVE_KEY,raw);try{localStorage.setItem('infinite-city-v2-backup',raw)}catch(e){}
 if(localStorage.getItem(SAVE_KEY)!==raw)throw new Error('read-back mismatch');
@@ -421,7 +422,7 @@ let W,H;function rs(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=inn
 cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}addEventListener('resize',rs);rs();
 const GROUND=()=>H-92;
 let running=false,paused=false,last=0,time=0,shake=0,spawnT=0,mode='field';
-let enemies=[],nums=[],parts=[],drops=[],projectiles=[],zones=[];
+let enemies=[],nums=[],parts=[],drops=Array.isArray(S.drops)?S.drops:[],projectiles=[],zones=[];
 const dungeon={lv:10,wave:0,potionsUsed:0,active:false,finished:false};
 const WORLD_W=3600;let camX=0; // 野外大地圖：3600px 橫向捲動，鏡頭跟玩家
 let zone='city',gateMsgT=0;const GATE_X=3380,OUT_GATE_X=220,GATE_LV=100; // 城門喺城內右邊；Lv.100先出得城外
@@ -459,7 +460,7 @@ camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
 P.atkT=P.atkCD=P.dodgeT=P.dodgeCD=P.ultCD=P.potCD=0;updatePotionBtn();enemies=[];nums=[];parts=[];
 for(let i=0;i<4;i++)spawn();save();
 if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}}
-function goHome(){syncHpToSave();if(drops.length){drops.forEach(it=>S.bag.push(it));drops=[];showDrop()}dungeon.active=false;document.body.classList.remove('dungeon');projectiles=[];zones=[];running=false;save();updateMenuHp();const wasArena=mode==='arena';if(wasArena)leaveArena(false);mode='field';
+function goHome(){syncHpToSave();showDrop();dungeon.active=false;document.body.classList.remove('dungeon');projectiles=[];zones=[];running=false;save();updateMenuHp();const wasArena=mode==='arena';if(wasArena)leaveArena(false);mode='field';
 if(wasArena)restoreFieldHp(); // 擂台血量唔帶返野外，野外血量照存檔
 save();running=false;updateMenuHp();document.body.classList.add('menu');document.getElementById('start').style.display='flex';draw()}
 document.getElementById('fieldBtn').onclick=startField;
@@ -631,8 +632,7 @@ if(got>0){S.potions+=got;dmgNum(e.x,e.y-80,'紅藥水 +'+got+'（×'+S.potions+'
 else dmgNum(e.x,e.y-80,'紅藥水已滿 '+POTION.cap,'#ff8a80')}
 gainXP(xp);
  if(e.kind==='boss'||Math.random()<Math.min(1,DROP_CHANCE[e.kind]*dropBonus(mlv)*(mode==='dungeon'?5:1))){const it=makeItem(mode==='dungeon'?'dungeon':e.kind,mlv);
- if(e.kind==='boss'){S.bag.push(it);dmgNum(e.x,e.y-160,'Boss裝備已入背包！','#ffd23f');msg('🎁 Boss必跌裝備已自動入背包：Lv.'+it.lv+' '+it.name+'（唔使拾取，去背包睇）')}
- else{drops.push(it);showDrop();msg('跌咗裝備：'+it.name+'，撳拾取')}} // Boss必跌兼自動入背包；副本爆率×5；越級跌裝率加成，裝備等級=怪物等級
+ drops.push(it);S.drops=drops;showDrop();dmgNum(e.x,e.y-160,'跌咗裝備！撳拾取','#ffd23f');msg((e.kind==='boss'?'🎁 Boss必跌裝備：':'跌咗裝備：')+'Lv.'+it.lv+' '+it.name+'，撳下面大掣拾取')} // 手動拾取；未拾取會存檔，離開都唔會消失
  save();
 }
 function showDrop(){
@@ -642,12 +642,12 @@ const it=drops[0],q=QUALITY[it.q];
 card.style.display='flex';card.style.borderColor=q.color;
 card.style.boxShadow='0 0 16px '+q.color+'88';
 const dn=document.getElementById('dropName');
-dn.textContent='Lv.'+it.lv+' '+it.name+(drops.length>1?'（仲有 '+(drops.length-1)+' 件）':'');
+dn.textContent='🎁 跌咗裝備！\nLv.'+it.lv+' '+it.name+(drops.length>1?'（仲有 '+(drops.length-1)+' 件）':'');dn.style.whiteSpace='pre-line';
 dn.style.color=q.color;
 }
 function pickup(){if(!drops.length)return;const it=drops.shift();S.bag.push(it);save();showDrop();
-msg('拾取 '+it.name);if(document.getElementById('bag').style.display==='flex')renderBag()}
-document.getElementById('pickBtn').onclick=pickup;
+S.drops=drops;msg('已拾取入背包：'+it.name);if(document.getElementById('bag').style.display==='flex')renderBag()}
+document.getElementById('pickBtn').onclick=pickup;showDrop(); // 載入時顯示未拾取掉落
 
 /* ===== 背包 ===== */
 const bagEl=document.getElementById('bag');
@@ -708,7 +708,7 @@ const selItems=S.bag.filter(it=>selected.has(it.id));
  if(bc)bc.onclick=()=>{selected.clear();renderBag()};
  if(bs)bs.onclick=smeltSelected;
  const list=document.getElementById('bagList');
- if(!S.bag.length){const eqN=Object.values(S.eq).filter(Boolean).length;list.innerHTML='<div class="empty">背包入面冇未裝備嘅裝備'+(eqN?'<br>你有 '+eqN+' 件已裝備喺上面，唔會重複顯示喺背包':'')+'<br>去野外打怪跌裝啦（普通1%・精英10%・Boss必跌兼自動入背包）</div>';return}
+ if(!S.bag.length){const eqN=Object.values(S.eq).filter(Boolean).length;list.innerHTML='<div class="empty">背包入面冇未裝備嘅裝備'+(eqN?'<br>你有 '+eqN+' 件已裝備喺上面，唔會重複顯示喺背包':'')+'<br>去野外打怪跌裝啦（普通1%・精英10%・Boss必跌，撳拾取入背包）</div>';return}
  list.innerHTML=S.bag.map(it=>{
   const equipped=S.eq[it.slot],target=it.enh+1;
   const ops='<label class="sel"><input type="checkbox" data-sel="'+it.id+'" '+(selected.has(it.id)?'checked':'')+'>選</label>'+
