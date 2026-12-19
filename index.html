@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>無限城</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0e17;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;color:#fff}
 #wrap{position:fixed;inset:0}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;top:0;left:0;right:0;padding:10px 12px;display:flex;gap:10px;pointer-events:none;text-shadow:0 1px 3px #000}
@@ -11,6 +11,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e17;font-family:sy
 #hpbar{width:min(46vw,320px)}#hpfill{height:100%;background:linear-gradient(90deg,#e33,#f66);width:100%}
 #xpbar{width:min(46vw,320px);height:8px;margin-top:4px}#xpfill{height:100%;background:#4cf;width:0}
 #info{font-weight:700;font-size:15px;line-height:1.35}
+#title{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:22px;font-weight:900;letter-spacing:6px;color:#ffd23f;text-shadow:0 2px 6px #000;pointer-events:none;z-index:5}
 #msg{position:absolute;top:18%;left:0;right:0;text-align:center;font-size:28px;font-weight:900;text-shadow:0 2px 8px #000;pointer-events:none}
 .btn{position:absolute;border-radius:50%;background:#ffffff22;border:2px solid #ffffff88;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
 .btn:active{background:#ffffff55}
@@ -26,12 +27,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e17;font-family:sy
 </style></head><body>
 <div id="wrap"><canvas id="cv"></canvas>
 <div id="hud"><div><div class="bar" id="hpbar"><div id="hpfill"></div></div><div class="bar" id="xpbar"><div id="xpfill"></div></div></div><div id="info">Lv.1</div></div>
-<div id="msg"></div>
+<div id="title">無限城</div><div id="msg"></div>
 <div class="btn" id="joy"><div id="stick"></div></div>
 <div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div>
 <div id="start"><h1>無限城</h1><p id="desc">左搖桿移動／推上跳躍<br>右邊：攻擊・閃避（無敵幀）・大招<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招</p><button id="go">開始戰鬥</button></div>
 </div>
 <script>
+// Prevent iOS double-tap / pinch zoom from rapid attack taps
+['touchstart','touchmove','touchend'].forEach(t=>document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('#go'))return;if(e.cancelable)e.preventDefault()},{passive:false}));
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
+let lastTouchEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouchEnd<350)e.preventDefault();lastTouchEnd=n},{passive:false});
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let W,H,DPR;function rs(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',rs);rs();
 const GROUND=()=>H-92;
