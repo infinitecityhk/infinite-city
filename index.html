@@ -3,168 +3,148 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>無限城</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:#0b0e1a;color:#eef1ff}
-header{position:sticky;top:0;background:#141a33;padding:10px 12px;z-index:5;border-bottom:2px solid #7c5cff}
-h1{margin:0;font-size:24px;letter-spacing:4px}h2{font-size:18px;margin:8px 0}button{background:#7c5cff;color:#fff;border:0;border-radius:10px;padding:11px 13px;font-size:15px;margin:4px;cursor:pointer}button:disabled{opacity:.38}button.alt{background:#26315e}button.danger{background:#c0392b}button.gold{background:#b8860b}
-.bar{height:12px;background:#222a4a;border-radius:6px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:#37d67a}.bar.xp i{background:#ffd166}.bar.enemy i{background:#ff5252}
-main{max-width:760px;margin:auto;padding:12px}.card{background:#161d38;border:1px solid #2b3766;border-radius:14px;padding:13px;margin:10px 0}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cat{padding:22px 6px;font-size:19px;border-radius:14px}.small{font-size:13px;color:#aeb8dd;line-height:1.55}
-#log{height:150px;overflow:auto;background:#0d1226;border-radius:10px;padding:9px;font-size:14px;line-height:1.6}
-.monster{text-align:center;font-size:74px;line-height:1.1}.q0{color:#ddd}.q1{color:#57a8ff}.q2{color:#c77dff}.q3{color:#ffd166}.q4{color:#ff5252}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px;border-bottom:1px solid #2b3766;text-align:left}
-input,select{background:#0d1226;color:#fff;border:1px solid #445;padding:9px;border-radius:8px}
-.flash{animation:f .25s}@keyframes f{50%{background:#5a1f2b}}.telegraph{color:#ff5252;font-weight:700}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0e17;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;color:#fff}
+#wrap{position:fixed;inset:0}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;top:0;left:0;right:0;padding:10px 12px;display:flex;gap:10px;pointer-events:none;text-shadow:0 1px 3px #000}
+.bar{height:14px;background:#222a;border:1px solid #fff6;border-radius:8px;overflow:hidden}
+#hpbar{width:min(46vw,320px)}#hpfill{height:100%;background:linear-gradient(90deg,#e33,#f66);width:100%}
+#xpbar{width:min(46vw,320px);height:8px;margin-top:4px}#xpfill{height:100%;background:#4cf;width:0}
+#info{font-weight:700;font-size:15px;line-height:1.35}
+#msg{position:absolute;top:18%;left:0;right:0;text-align:center;font-size:28px;font-weight:900;text-shadow:0 2px 8px #000;pointer-events:none}
+.btn{position:absolute;border-radius:50%;background:#ffffff22;border:2px solid #ffffff88;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.btn:active{background:#ffffff55}
+#joy{left:18px;bottom:24px;width:128px;height:128px}
+#stick{width:56px;height:56px;background:#ffffff44;border-radius:50%;position:absolute;left:36px;top:36px;pointer-events:none}
+#atk{right:22px;bottom:34px;width:86px;height:86px;font-size:18px;background:#e334}
+#dodge{right:122px;bottom:22px;width:68px;height:68px;font-size:15px;background:#48f4}
+#ult{right:36px;bottom:136px;width:68px;height:68px;font-size:15px;background:#fa04}
+.cd{opacity:.45}
+#start{position:absolute;inset:0;background:#0b0e17cc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+#start h1{font-size:44px;margin:0;letter-spacing:6px}#start p{margin:0;color:#cdd6f4;line-height:1.7}
+#go{font-size:22px;font-weight:900;padding:14px 44px;border:0;border-radius:14px;background:#e33;color:#fff}
 </style></head><body>
-<header><h1>無限城</h1><div id="hud"></div><div class="bar"><i id="hpbar"></i></div><div class="bar xp"><i id="xpbar"></i></div></header>
-<main>
-<div class="grid">
-<button class="cat" onclick="show('arena')">擂台</button>
-<button class="cat" onclick="show('field')">野外</button>
-<button class="cat" onclick="show('quest')">隱藏任務</button>
+<div id="wrap"><canvas id="cv"></canvas>
+<div id="hud"><div><div class="bar" id="hpbar"><div id="hpfill"></div></div><div class="bar" id="xpbar"><div id="xpfill"></div></div></div><div id="info">Lv.1</div></div>
+<div id="msg"></div>
+<div class="btn" id="joy"><div id="stick"></div></div>
+<div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div>
+<div id="start"><h1>無限城</h1><p id="desc">左搖桿移動／推上跳躍<br>右邊：攻擊・閃避（無敵幀）・大招<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招</p><button id="go">開始戰鬥</button></div>
 </div>
-<div class="grid"><button class="alt" onclick="show('bag')">裝備</button><button class="alt" onclick="show('char')">角色／巔峰</button><button class="alt" onclick="show('help')">說明</button></div>
-<section id="view"></section>
-<div class="card"><h2>戰鬥記錄</h2><div id="log"></div></div>
-</main>
 <script>
-"use strict";
-/* ===== Firebase 設定（真人擂台／排行榜）=====
-   將 null 換成你 Firebase 專案嘅 web config 先會啟用真人模式，例如：
-   const FIREBASE_CONFIG={apiKey:"...",authDomain:"...",projectId:"...",appId:"..."};
-   未設定時自動用模擬 NPC 對手。設定步驟見 README。 */
-const FIREBASE_CONFIG=null;
-let fbDb=null,fbReady=false,fbRows=null;
-function fbMode(){return FIREBASE_CONFIG?"真人模式（Firebase）":"模擬模式（未設定 Firebase，對手係 NPC）"}
-async function fbInit(){if(!FIREBASE_CONFIG||fbReady)return fbReady;
- try{await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
- await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
- firebase.initializeApp(FIREBASE_CONFIG);fbDb=firebase.firestore();fbReady=true;await fbFetch();await fbSubmit();return true}
- catch(e){console.warn("Firebase init failed",e);return false}}
-function loadScript(src){return new Promise((res,rej)=>{let t=document.createElement("script");t.src=src;t.onload=res;t.onerror=rej;document.head.appendChild(t)})}
-async function fbSubmit(){if(!fbReady)return;try{await fbDb.collection("infiniteCityPlayers").doc(S.name).set({name:S.name,level:S.level,floor:S.floor,score:S.floor*97+S.level*13,atk:stats().atk,hp:stats().hp,updatedAt:Date.now()},{merge:true})}catch(e){console.warn(e)}}
-async function fbFetch(){if(!fbReady)return null;try{let q=await fbDb.collection("infiniteCityPlayers").orderBy("score","desc").limit(100).get();
- fbRows=q.docs.map(d=>d.data());return fbRows}catch(e){console.warn(e);return null}}
-
-const $=id=>document.getElementById(id);
-const QUAL=[["普通",1],[ "稀有",1.5],["史詩",2.2],["傳說",3.2],["神話",4.5]];
-const DROPS={normal:[60,25,10,3,1],elite:[30,40,20,8,2],boss:[0,35,40,20,5],arena:[20,35,30,12,3]};
-const SKILLS=[["重擊",1.8,4],["連斬",2.6,7],["破甲",3.4,10],["星隕",5,15]];
-const MON=["史萊姆","洞窟蝙蝠","骷髏兵","暗影狼","石像鬼","毒沼蛙","烈焰魔","冰霜騎士","虛空獵手","城牆守衛"];
-let S=JSON.parse(localStorage.getItem("infiniteCity")||"null")||{name:"無名勇者",level:1,xp:0,gold:100,potions:5,floor:1,peak:0,peakAlloc:{crit:0,cd:0,dodge:0},equip:{weapon:null,armor:null,acc:null},bag:[],skills:{},pityRare:0,pityLegend:0,arenaCount:0,quest:null,questAt:Date.now()+300000,kills:0,deaths:0,claimedDay:""};
-let hp=null,enemy=null,view="field",invulnUntil=0,dodgeReady=0,counterUntil=0,potionReady=0,potionsUsed=0,skillReady={},enemyTimer=null,telegraph=false;
-function xpNeed(l){return Math.round(100*Math.pow(l,1.35))}
-function baseStats(l){let hpv=100,atk=10,def=5;for(let i=1;i<l;i++){let t=Math.min(1,(i-1)/99);hpv*=1+.065+(.028-.065)*t;atk*=1+.067+(.029-.067)*t;def*=1+.065+(.028-.065)*t}
-return{hp:Math.round(hpv),atk:Math.round(atk),def:Math.round(def),spd:Math.min(250,Math.round(100*Math.pow(1.015,l-1))),crit:Math.min(35,5+Math.floor(l/5)*.3+S.peakAlloc.crit*.2),critDmg:150+Math.floor(l/10)*2}}
-function stats(){let b=baseStats(S.level);for(let k in S.equip){let e=S.equip[k];if(e){let m=QUAL[e.q][1]*(1+e.enh*.05);b.hp+=Math.round(e.hp*m);b.atk+=Math.round(e.atk*m);b.def+=Math.round(e.def*m)}}return b}
-if(hp===null)hp=stats().hp;
-function save(){localStorage.setItem("infiniteCity",JSON.stringify(S))}
-function log(m){$("log").innerHTML="<div>"+m+"</div>"+$("log").innerHTML}
-function fmt(n){return Math.round(n).toLocaleString()}
-function hud(){let st=stats();hp=Math.min(hp,st.hp);$("hud").innerHTML=`<b>${S.name}</b> Lv.${S.level}　HP ${fmt(hp)}/${fmt(st.hp)}　ATK ${st.atk} DEF ${st.def} SPD ${st.spd}<br>經驗 ${fmt(S.xp)}/${fmt(xpNeed(S.level))}　金幣 ${fmt(S.gold)}　藥水 ${S.potions}　擂台 ${S.floor} 層`;
-$("hpbar").style.width=Math.max(0,hp/st.hp*100)+"%";$("xpbar").style.width=Math.min(100,S.xp/xpNeed(S.level)*100)+"%"}
-function show(v){view=v;render()}
-function regionMult(){return Math.min(1.5,1+Math.floor(S.level/10)*.1)}
-function makeEnemy(kind){let lv=Math.max(1,S.level+Math.floor(Math.random()*11)-5);if(kind==="boss")lv=Math.ceil(S.level/10)*10;if(kind==="arena")lv=Math.max(1,S.level+Math.floor(Math.random()*7)-3);
-let st=stats(),mult=kind==="elite"?3:kind==="boss"?10:kind==="arena"?4:1;
-let maxhp=Math.round(st.atk*(3+lv*.05)*mult);
-let rate=kind==="boss"?.055:kind==="elite"?.06:kind==="arena"?.05:.035;let atk=Math.round(st.hp*rate+st.def*.45);
-return{kind,lv,name:kind==="arena"?"擂台對手（模擬NPC）":kind==="boss"?"Boss・"+MON[lv%10]:(kind==="elite"?"精英・":"")+MON[Math.floor(Math.random()*10)],hp:maxhp,maxhp,atk,def:Math.round(lv*.25)}}
-async function start(kind){if(enemy)return;enemy=makeEnemy(kind);
-if(kind==="arena"&&FIREBASE_CONFIG){await fbInit();let pool=(fbRows||[]).filter(r=>r.name!==S.name&&Math.abs((r.floor||1)-S.floor)<=3);
- if(pool.length){let o=pool[Math.floor(Math.random()*pool.length)];enemy.name="真人玩家・"+o.name;enemy.lv=o.level||S.level;enemy.maxhp=enemy.hp=Math.max(50,o.hp||enemy.hp);enemy.atk=Math.max(1,Math.round((o.atk||10)*.55))}}potionsUsed=0;telegraph=false;log(`遭遇 Lv.${enemy.lv} ${enemy.name}！`);clearInterval(enemyTimer);enemyTimer=setInterval(enemyTurn,1700);render()}
-function endEnemy(){enemy=null;clearInterval(enemyTimer);telegraph=false}
-function damagePlayer(raw){if(Date.now()<invulnUntil){counterUntil=Date.now()+2000;log("閃避成功！反擊窗口開啟！");render();return}
-let dmg=Math.max(1,Math.round(raw-stats().def*.45*(0.85+Math.random()*.3)));hp-=dmg;document.body.classList.remove("flash");void document.body.offsetWidth;document.body.classList.add("flash");log(`${enemy.name} 造成 ${dmg} 傷害。`);
-if(hp<=0)die();render()}
-function enemyTurn(){if(!enemy)return;
-if(enemy.kind==="boss"&&!telegraph&&Math.random()<.38){telegraph=true;log("<span class='telegraph'>Boss 讀招中：範圍重擊即將落下，快閃避！</span>");render();return}
-let raw=enemy.atk*(telegraph?2.3:1);telegraph=false;damagePlayer(raw)}
-function die(){let kind=enemy?enemy.kind:"normal";let gp=kind==="boss"?.20:kind==="elite"||kind==="arena"?.12:.08;let xpP=kind==="boss"?.15:kind==="elite"||kind==="arena"?.08:.05;
-let gl=Math.floor(S.gold*gp),xl=Math.floor(S.xp*xpP);S.gold-=gl;S.xp-=xl;S.deaths++;if(kind==="arena"&&S.floor>50)S.floor--;
-log(`你被 ${enemy.name} 擊倒！死亡懲罰：失去 ${gl} 金幣、${xl} 經驗${kind==="boss"?"（Boss 懲罰較重）":""}。回到城內，HP 回復一半。`);
-endEnemy();hp=Math.round(stats().hp/2);save();render()}
-function gainXp(n){S.xp+=n;log(`獲得 ${fmt(n)} 經驗。`);while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;if(S.level>70){S.peak++;log("獲得 1 巔峰點數！")}hp=stats().hp;log(`升級！Lv.${S.level}`)}}
-function rollDrop(source){S.pityRare++;S.pityLegend++;let q;let table=DROPS[source]||DROPS.normal;let r=Math.random()*100,acc=0;q=0;
-for(let i=0;i<5;i++){acc+=table[i];if(r<acc){q=i;break}}
-if(S.pityLegend>=51){q=Math.max(q,3);log("保底觸發：傳說以上！")}else if(S.pityRare>=11&&q<1){q=1;log("保底觸發：稀有以上！")}
-if(q>=1)S.pityRare=0;if(q>=3)S.pityLegend=0;
-let slots=["weapon","armor","acc"],slot=slots[Math.floor(Math.random()*3)];let base=S.level;
-let e={slot,q,enh:0,name:QUAL[q][0]+({weapon:"之刃",armor:"之鎧",acc:"之戒"}[slot]),atk:slot==="weapon"?Math.round(3+base*.8):Math.round(base*.15),def:slot==="armor"?Math.round(2+base*.55):Math.round(base*.1),hp:slot==="acc"?Math.round(15+base*2.2):Math.round(base*.8)};
-S.bag.push(e);log(`掉落 <span class="q${q}">${e.name}</span>！`)}
-function rollSkill(source){let rate={normal:2,elite:8,boss:25,arena:10,quest:30}[source]||2;if(Math.random()*100>=rate)return;
-let s=SKILLS[Math.floor(Math.random()*SKILLS.length)][0];S.skills[s]=(S.skills[s]||0)+1;log(`獲得技能書《${s}》Lv.${S.skills[s]}${S.skills[s]>1?"（重複轉技能經驗）":""}`)}
-function win(){let e=enemy;endEnemy();S.kills++;
-let xp=Math.round(e.lv*10*regionMult()*(e.kind==="elite"?3:e.kind==="boss"?8:e.kind==="arena"?1:1));
-if(e.kind==="arena"){xp=Math.round(xpNeed(S.level)*.15);S.floor=Math.min(100,S.floor+1);S.arenaCount++;fbSubmit().then(fbFetch);S.gold+=S.level*20;if(S.arenaCount%3===0)triggerQuest("擂台隱藏任務")}
-else S.gold+=Math.round(e.lv*3*(e.kind==="boss"?10:e.kind==="elite"?3:1));
-gainXp(xp);rollDrop(e.kind==="arena"?"arena":e.kind);rollSkill(e.kind);
-if(Math.random()<.25){S.potions++;log("獲得藥水 x1")}
-log(`擊敗 ${e.name}！`);save();render()}
-function hit(mult,label){if(!enemy)return;let st=stats();let crit=Math.random()*100<st.crit;let dmg=Math.max(1,Math.round((st.atk*mult-enemy.def*.35)*(.9+Math.random()*.2)*(crit?st.critDmg/100:1)));
-enemy.hp-=dmg;log(`${label} 造成 ${dmg} 傷害${crit?"（暴擊）":""}。`);if(enemy.hp<=0)win();else render()}
-function attack(){hit(1,"普通攻擊")}
-function useSkill(name){let s=SKILLS.find(x=>x[0]===name);let cd=s[2]*(1-S.peakAlloc.cd*.02);if(Date.now()<(skillReady[name]||0))return;skillReady[name]=Date.now()+cd*1000;hit(s[1]*(1+(S.skills[name]-1)*.12),name)}
-function dodge(){if(Date.now()<dodgeReady)return;let cd=1500*(1-S.peakAlloc.dodge*.02);dodgeReady=Date.now()+cd;invulnUntil=Date.now()+800;log("閃避！0.8 秒無敵幀，冷卻 1.5 秒。");render();setTimeout(render,1600)}
-function counter(){if(Date.now()>counterUntil)return;counterUntil=0;hit(2.5,"反擊")}
-function potion(){if(S.potions<=0||Date.now()<potionReady||potionsUsed>=3){log("藥水冷卻中／已達每場上限 3 瓶／冇藥水。");return}
-S.potions--;potionsUsed++;potionReady=Date.now()+8000;hp=Math.min(stats().hp,hp+Math.round(stats().hp*.35));log("飲藥水，回復 35% HP（冷卻 8 秒，每場最多 3 瓶）。");save();render()}
-function flee(){if(!enemy)return;if(Math.random()<.75){log("成功逃跑。");endEnemy()}else{log("逃跑失敗！");damagePlayer(enemy.atk)}render()}
-function triggerQuest(src){if(S.quest)return;S.quest={name:src||"隱藏任務",need:3,done:0};log("觸發隱藏任務：擊敗 3 隻怪物！")}
-function arenaOpen(){let h=parseInt(new Date().toLocaleString("en-GB",{timeZone:"Asia/Hong_Kong",hour:"2-digit",hour12:false}));return h===20}
-function leaderboard(){if(fbReady&&fbRows&&fbRows.length){let rows=fbRows.map(r=>({name:r.name+(r.name===S.name?"（你）":""),floor:r.floor,score:r.score}));if(!rows.some(r=>r.name.includes("（你）")))rows.push({name:S.name+"（你）",floor:S.floor,score:S.floor*97+S.level*13});rows.sort((a,b)=>b.score-a.score);return rows.slice(0,100)}let rows=[];for(let i=0;i<100;i++)rows.push({name:"模擬NPC・"+(i+1),floor:100-i,score:10000-i*73});
-rows.push({name:S.name+"（你）",floor:S.floor,score:S.floor*97+S.level*13});rows.sort((a,b)=>b.score-a.score);return rows.slice(0,100)}
-function claimReward(){let today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Hong_Kong"});if(S.claimedDay===today){log("今日擂台獎勵已領。");return}
-let rank=leaderboard().findIndex(r=>r.name.includes("（你）"))+1;let reward=rank<=10?5000:rank<=50?2000:rank<=100?800:200;S.gold+=reward;S.claimedDay=today;log(`擂台排名第 ${rank}，領取 ${reward} 金幣。`);save();render()}
-function battleHtml(){if(!enemy)return"";
-return `<div class="card"><div class="monster">${enemy.kind==="boss"?"王":enemy.kind==="arena"?"擂":"怪"}</div><h2>${enemy.name} Lv.${enemy.lv}</h2>
-<div class="bar enemy"><i style="width:${Math.max(0,enemy.hp/enemy.maxhp*100)}%"></i></div><p>HP ${fmt(Math.max(0,enemy.hp))}/${fmt(enemy.maxhp)}　攻擊 ${enemy.atk}</p>
-${telegraph?"<p class='telegraph'>Boss 讀招中，快閃避！</p>":""}
-<button onclick="attack()">攻擊</button>
-${Object.keys(S.skills).map(s=>`<button class="alt" onclick="useSkill('${s}')">${s} Lv.${S.skills[s]}</button>`).join("")}
-<button onclick="dodge()" ${Date.now()<dodgeReady?"disabled":""}>閃避（無敵幀）</button>
-<button class="gold" onclick="counter()" ${Date.now()>counterUntil?"disabled":""}>反擊</button>
-<button onclick="potion()">藥水（${S.potions}，本場 ${potionsUsed}/3）</button>
-<button class="danger" onclick="flee()">逃跑</button></div>`}
-function render(){hud();let v=$("view");let b=battleHtml();
-if(view==="field")v.innerHTML=b+`<div class="card"><h2>野外（${Math.floor((S.level-1)/10)*10+1}–${Math.floor((S.level-1)/10)*10+10} 級區域，倍率 x${regionMult().toFixed(1)}）</h2>
-<p class="small">怪物等級跟你 ±5 級，普通怪都打得死你。死亡會扣金幣同經驗，Boss 扣得更重。</p>
-<button onclick="start('normal')" ${enemy?"disabled":""}>打普通怪</button><button onclick="start('elite')" ${enemy?"disabled":""}>打精英怪</button>
-<button class="danger" onclick="start('boss')" ${enemy?"disabled":""}>挑戰 Boss（每10級）</button>
-<button class="alt" onclick="hp=stats().hp;render()">回城休息（免費回滿）</button></div>`;
-else if(view==="arena"){let open=arenaOpen();let rows=leaderboard();
-v.innerHTML=b+`<div class="card"><h2>百層擂台 ${S.floor}/100 層</h2>
-<p class="small">開放時間：每日 20:00–21:00（香港時間）。而家${open?"開放中":"未開放"}。<br>模式：${fbMode()}。${FIREBASE_CONFIG?"對手來自真人玩家快照（非同步擂台，唔係即時連線對戰）。":"設定 Firebase 後會變真人快照擂台，見說明頁。"}配對同層 ±3 層強度，贏升1層，50層以上輸跌1層。</p>
-<button onclick="start('arena')" ${enemy||!open?"disabled":""}>挑戰擂台</button>
-<button class="gold" onclick="claimReward()">領取前100名獎勵</button>
-<h2>排行榜（${FIREBASE_CONFIG?"真人":"模擬"}）</h2><table><tr><th>名次</th><th>玩家</th><th>層數</th></tr>
-${rows.slice(0,20).map((r,i)=>`<tr><td>${i+1}</td><td>${r.name}</td><td>${r.floor}</td></tr>`).join("")}</table>
-<p class="small">獎勵：前10名 5000 金幣／前50名 2000／前100名 800，每日一次。</p></div>`}
-else if(view==="quest"){if(!S.quest&&Date.now()>S.questAt)triggerQuest();
-v.innerHTML=b+`<div class="card"><h2>隱藏任務</h2>${S.quest?`<p>${S.quest.name}：擊敗怪物 ${S.quest.done}/${S.quest.need}（去野外打怪推進）</p>`:`<p class="small">野外每 5–8 分鐘、擂台每 3 場有機會觸發。完成必跌稀有以上裝備，30% 技能書。</p>`}</div>`}
-else if(view==="bag"){v.innerHTML=`<div class="card"><h2>裝備</h2>${["weapon","armor","acc"].map(k=>{let e=S.equip[k];return `<p>${k==="weapon"?"武器":k==="armor"?"防具":"飾品"}：${e?`<span class="q${e.q}">${e.name} +${e.enh}</span> <button onclick="enhance('${k}')">強化（${100*(e.enh+1)}金）</button>`:"無"}</p>`}).join("")}
-<h2>背包</h2>${S.bag.length?S.bag.map((e,i)=>`<p><span class="q${e.q}">${e.name} +${e.enh}</span> ATK${e.atk} DEF${e.def} HP${e.hp} <button onclick="equipItem(${i})">裝備</button> <button class="alt" onclick="sellItem(${i})">賣</button></p>`).join(""):"<p>空</p>"}
-<p class="small">換裝繼承舊裝備 50% 強化等級。保底：10次冇稀有，第11次必出；50次冇傳說，第51次必出。</p></div>`}
-else if(view==="char"){let st=stats();v.innerHTML=`<div class="card"><h2>角色</h2><p>名字 <input id="nm" value="${S.name}"> <button onclick="S.name=document.getElementById('nm').value||S.name;save();render()">改名</button></p>
-<p>HP ${st.hp}／ATK ${st.atk}／DEF ${st.def}／SPD ${st.spd}／暴擊 ${st.crit.toFixed(1)}%／暴傷 ${st.critDmg}%</p>
-<p>擊殺 ${S.kills}／死亡 ${S.deaths}／巔峰點數 ${S.peak}（70級後每級+1）</p>
-<button onclick="alloc('crit')">+暴擊</button><button onclick="alloc('cd')">+技能冷卻</button><button onclick="alloc('dodge')">+閃避冷卻</button>
-<p class="small">已分配：暴擊 ${S.peakAlloc.crit}／冷卻 ${S.peakAlloc.cd}／閃避 ${S.peakAlloc.dodge}</p>
-<button class="danger" onclick="if(confirm('重置存檔？')){localStorage.removeItem('infiniteCity');location.reload()}">重置存檔</button></div>`}
-else v.innerHTML=`<div class="card"><h2>說明</h2><p class="small">
-經驗 = 100 × 等級^1.35，無限級，永遠打怪有經驗。<br>
-閃避：0.8秒無敵幀，冷卻1.5秒；成功閃避開反擊窗口（2.5倍傷害）。<br>
-藥水：回35% HP，冷卻8秒，每場最多3瓶。<br>
-死亡：普通怪扣8%金幣+5%經驗進度；精英／擂台12%+8%；Boss 20%+15%。<br>
-擂台：20:00–21:00 HKT，前100名有獎勵。而家模式：${fbMode()}。<br>
-真人模式設定：1) 去 console.firebase.google.com 開專案 2) 加 Web app，抄 firebaseConfig 3) 開 Firestore Database 4) 將 index.html 入面 FIREBASE_CONFIG=null 換成你嘅 config 5) Firestore Rules 容許 infiniteCityPlayers 讀寫（範例見 README）。<br>
-掉落率、保底、技能書、強化上限+20（每級+5%）跟規格表。</p></div>`;
-save()}
-function equipItem(i){let e=S.bag[i];let old=S.equip[e.slot];if(old)e.enh=Math.max(e.enh,Math.floor(old.enh*.5));S.equip[e.slot]=e;S.bag.splice(i,1);if(old)S.bag.push(old);hp=Math.min(hp,stats().hp);log("已裝備 "+e.name);render()}
-function sellItem(i){let e=S.bag.splice(i,1)[0];S.gold+=50*(e.q+1)*S.level;render()}
-function enhance(k){let e=S.equip[k];if(!e||e.enh>=20)return;let c=100*(e.enh+1);if(S.gold<c){log("金幣唔夠。");return}S.gold-=c;e.enh++;log(e.name+" 強化至 +"+e.enh);render()}
-function alloc(k){if(S.peak<=0){log("冇巔峰點數（70級後先有）。");return}S.peak--;S.peakAlloc[k]++;render()}
-// quest progress hook
-let _win=win;win=function(){let wasQuest=S.quest;_win();if(wasQuest&&S.quest){S.quest.done++;if(S.quest.done>=S.quest.need){log("隱藏任務完成！");S.quest=null;S.questAt=Date.now()+(300+Math.random()*180)*1000;rollDrop("boss");rollSkill("quest");save();render()}}};
-setInterval(()=>{if(view==="arena")render()},30000);
-fbInit().then(()=>render());render();log("歡迎嚟到《無限城》。主畫面三大分類：擂台／野外／隱藏任務。");
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W,H,DPR;function rs(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',rs);rs();
+const GROUND=()=>H-92;
+let running=false,last=0,time=0,kills=0,shake=0;
+const P={x:0,y:0,vx:0,vy:0,face:1,hp:100,maxhp:100,atk:14,lv:1,xp:0,need:100,atkT:0,dodgeT:0,dodgeCD:0,ultCD:0,hurtT:0,onGround:true,run:0};
+let enemies=[],nums=[],parts=[],spawnT=0;
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if([' ','arrowup'].includes(e.key.toLowerCase()))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+let joy={x:0,y:0,id:null};
+const joyEl=document.getElementById('joy'),stick=document.getElementById('stick');
+function joyPos(e){const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),m=44;if(d>m){dx*=m/d;dy*=m/d}joy.x=dx/m;joy.y=dy/m;stick.style.left=(36+dx)+'px';stick.style.top=(36+dy)+'px'}
+joyEl.addEventListener('pointerdown',e=>{joy.id=e.pointerId;joyEl.setPointerCapture(e.pointerId);joyPos(e)});
+joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyPos(e)});
+const joyEnd=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;stick.style.left='36px';stick.style.top='36px'}};
+joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+let press={atk:0,dodge:0,ult:0};
+for(const id of['atk','dodge','ult']){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();press[id]=1});el.addEventListener('pointerup',()=>press[id]=0);el.addEventListener('pointercancel',()=>press[id]=0)}
+function msg(t){const m=document.getElementById('msg');m.textContent=t;setTimeout(()=>{if(m.textContent===t)m.textContent=''},1400)}
+function spawn(){const side=Math.random()<.5?-40:W+40,lv=P.lv,elite=Math.random()<.12;
+ enemies.push({x:side,y:GROUND(),vx:0,vy:0,face:side<0?1:-1,hp:(34+lv*7)*(elite?2.4:1),maxhp:(34+lv*7)*(elite?2.4:1),atk:6+lv*1.4,sp:75+Math.random()*55+lv*2,atkT:0,cd:Math.random()*.6,hurtT:0,run:Math.random()*6,elite})}
+function reset(){P.x=W/2;P.y=GROUND();P.vx=P.vy=0;P.hp=P.maxhp=100;P.atk=14;P.lv=1;P.xp=0;P.need=100;P.atkT=P.dodgeT=P.dodgeCD=P.ultCD=0;kills=0;enemies=[];nums=[];parts=[];for(let i=0;i<4;i++)spawn()}
+document.getElementById('go').onclick=()=>{document.getElementById('start').style.display='none';reset();running=true;last=performance.now();requestAnimationFrame(loop)};
+function dmgNum(x,y,t,c){nums.push({x,y,t,c,life:.8})}
+function burst(x,y,c,n){for(let i=0;i<(n||10);i++)parts.push({x,y,vx:(Math.random()-.5)*260,vy:-Math.random()*220,life:.5,c})}
+function gainXP(v){P.xp+=v;while(P.xp>=P.need){P.xp-=P.need;P.lv++;P.need=Math.round(100*Math.pow(P.lv,1.35));P.maxhp=Math.round(P.maxhp*1.12)+10;P.hp=P.maxhp;P.atk=Math.round(P.atk*1.1)+2;msg('升級！ Lv.'+P.lv);burst(P.x,P.y-60,'#4cf',26)}}
+function doAtk(){if(P.atkT>0)return;P.atkT=.32;let hit=false;
+ for(const e of enemies){const dx=e.x-P.x;if(Math.sign(dx)===P.face&&Math.abs(dx)<88&&Math.abs(e.y-P.y)<72){const crit=Math.random()<.15,d=Math.round(P.atk*(crit?1.8:1)*(.9+Math.random()*.2));e.hp-=d;e.hurtT=.18;e.vx=P.face*200;dmgNum(e.x,e.y-96,(crit?'暴擊 ':'')+d,crit?'#ffd23f':'#fff');burst(e.x,e.y-55,'#f66',7);hit=true}}
+ if(hit)shake=Math.max(shake,3)}
+function doDodge(){if(P.dodgeCD>0)return;P.dodgeT=.3;P.dodgeCD=1.5;P.vx=P.face*560;burst(P.x,P.y-30,'#8cf',8)}
+function doUlt(){if(P.ultCD>0)return;P.ultCD=5;shake=9;msg('大招・城牆斬！');
+ for(const e of enemies){if(Math.abs(e.x-P.x)<235){const d=Math.round(P.atk*3.2);e.hp-=d;e.hurtT=.25;e.vx=Math.sign(e.x-P.x||1)*430;e.vy=-270;dmgNum(e.x,e.y-110,d,'#fa0');burst(e.x,e.y-55,'#fa0',16)}}}
+function hurtPlayer(d){if(P.dodgeT>0||P.hp<=0)return;P.hp-=d;P.hurtT=.25;shake=Math.max(shake,5);dmgNum(P.x,P.y-112,'-'+Math.round(d),'#f44');burst(P.x,P.y-60,'#f44',8);
+ if(P.hp<=0){P.hp=0;running=false;msg('你死了…');setTimeout(()=>{document.getElementById('start').style.display='flex';document.getElementById('desc').innerHTML='擊殺 '+kills+' 隻・到達 Lv.'+P.lv+'<br>再試一次，記得閃避！';document.getElementById('go').textContent='重新開始'},900)}}
+function update(dt){time+=dt;P.atkT-=dt;P.dodgeT-=dt;P.dodgeCD-=dt;P.ultCD-=dt;P.hurtT-=dt;
+ let mx=joy.x;if(keys['a']||keys['arrowleft'])mx=-1;if(keys['d']||keys['arrowright'])mx=1;
+ const jump=joy.y<-.55||keys['w']||keys[' ']||keys['arrowup'];
+ if(P.dodgeT<=0)P.vx=mx*270;if(mx)P.face=Math.sign(mx);
+ if(jump&&P.onGround){P.vy=-570;P.onGround=false}
+ P.vy+=1500*dt;P.x+=P.vx*dt;P.y+=P.vy*dt;
+ if(P.y>=GROUND()){P.y=GROUND();P.vy=0;P.onGround=true}
+ P.x=Math.max(24,Math.min(W-24,P.x));P.run+=Math.abs(P.vx)*dt*.055;
+ if(press.atk||keys['j'])doAtk();if(press.dodge||keys['k'])doDodge();if(press.ult||keys['l'])doUlt();
+ spawnT-=dt;if(enemies.length<3&&spawnT<=0){spawn();spawnT=.7}
+ if(enemies.length<5&&Math.random()<dt*.3)spawn();
+ enemies.forEach((e,i)=>{e.hurtT-=dt;e.cd-=dt;e.atkT-=dt;
+  const dx=P.x-e.x,ad=Math.abs(dx);e.face=Math.sign(dx)||1;
+  const slot=(i%2?1:-1)*(36+(i%3)*18),tx=P.x+slot;
+  if(e.atkT<=0&&Math.abs(tx-e.x)>8)e.vx+=Math.sign(tx-e.x)*1000*dt;
+  e.vx*=Math.pow(.002,dt);
+  if(Math.abs(e.vx)>e.sp&&e.atkT<=0)e.vx=Math.sign(e.vx)*e.sp;
+  e.vy+=1500*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;
+  if(e.y>=GROUND()){e.y=GROUND();e.vy=0}
+  e.run+=Math.abs(e.vx)*dt*.06;
+  if(ad<54&&Math.abs(e.y-P.y)<62&&e.cd<=0){e.atkT=.34;e.cd=.95+Math.random()*.5;
+   setTimeout(()=>{if(running&&Math.abs(P.x-e.x)<68&&Math.abs(P.y-e.y)<72)hurtPlayer(e.atk*(e.elite?1.7:1))},170)}});
+ for(const e of enemies.filter(e=>e.hp<=0)){kills++;const xp=Math.round((12+P.lv*5)*(e.elite?3:1));dmgNum(e.x,e.y-120,'+'+xp+' 經驗','#4cf');burst(e.x,e.y-50,e.elite?'#c6f':'#9f9',18);gainXP(xp)}
+ enemies=enemies.filter(e=>e.hp>0);
+ for(const n of nums){n.y-=46*dt;n.life-=dt}nums=nums.filter(n=>n.life>0);
+ for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=700*dt;p.life-=dt}parts=parts.filter(p=>p.life>0);
+ shake=Math.max(0,shake-40*dt);
+ document.getElementById('hpfill').style.width=(P.hp/P.maxhp*100)+'%';
+ document.getElementById('xpfill').style.width=(P.xp/P.need*100)+'%';
+ document.getElementById('info').innerHTML='Lv.'+P.lv+'　HP '+Math.ceil(P.hp)+'/'+P.maxhp+'<br>擊殺 '+kills;
+ document.getElementById('dodge').classList.toggle('cd',P.dodgeCD>0);
+ document.getElementById('ult').classList.toggle('cd',P.ultCD>0);
+ document.getElementById('ult').textContent=P.ultCD>0?'大招 '+Math.ceil(P.ultCD):'大招'}
+function drawFigure(x,y,face,run,atkT,hurt,enemy,elite){
+ const air=GROUND()-y,leg=Math.sin(run)*(air>2?4:13),arm=Math.sin(run+3)*10;
+ ctx.save();ctx.translate(x,y);ctx.scale(face,1);ctx.lineWidth=5;ctx.lineCap='round';
+ ctx.strokeStyle=hurt>0?'#fff':enemy?(elite?'#c6f':'#e55'):'#7df';
+ ctx.beginPath();ctx.moveTo(0,-42);ctx.lineTo(leg,-20);ctx.lineTo(leg+4,0);ctx.moveTo(0,-42);ctx.lineTo(-leg,-20);ctx.lineTo(-leg-4,0);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(0,-42);ctx.lineTo(3,-74);ctx.stroke();
+ ctx.beginPath();ctx.arc(5,-86,11,0,7);ctx.stroke();
+ if(enemy){ctx.fillStyle='#f22';ctx.beginPath();ctx.arc(9,-88,2.4,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-2,-95);ctx.lineTo(-8,-108);ctx.moveTo(12,-95);ctx.lineTo(18,-108);ctx.stroke()}
+ ctx.beginPath();ctx.moveTo(3,-70);ctx.lineTo(-12,-52+arm*.4);ctx.stroke();
+ let a;if(atkT>0)a=-2.2+(1-atkT/.34)*3.4;else a=.7+arm*.012;
+ const hx=3+Math.cos(a)*24,hy=-70+Math.sin(a)*24;
+ ctx.beginPath();ctx.moveTo(3,-70);ctx.lineTo(hx,hy);ctx.stroke();
+ ctx.strokeStyle=enemy?'#faa':'#e8f4ff';ctx.lineWidth=4;
+ ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+Math.cos(a)*38,hy+Math.sin(a)*38);ctx.stroke();
+ if(atkT>0){ctx.strokeStyle=enemy?'rgba(255,102,102,.4)':'rgba(136,204,255,.5)';ctx.lineWidth=10;ctx.beginPath();ctx.arc(8,-62,52,a-.7,a+.25);ctx.stroke()}
+ ctx.restore()}
+function draw(){ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#0b0e17');sky.addColorStop(.7,'#1a2138');sky.addColorStop(1,'#232a44');
+ ctx.fillStyle=sky;ctx.fillRect(-20,-20,W+40,H+40);
+ ctx.fillStyle='#f5eeda';ctx.beginPath();ctx.arc(W*.82,74,26,0,7);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<60;i++)ctx.fillRect((i*173)%W,(i*97)%(H*.45),2,2);
+ const wy=GROUND()-190;ctx.fillStyle='#2a3049';ctx.fillRect(0,wy,W,190);
+ ctx.fillStyle='#343d5c';for(let x=0;x<W;x+=64)ctx.fillRect(x,wy-26,42,26);
+ ctx.strokeStyle='#1c2238';ctx.lineWidth=2;
+ for(let y=wy+28;y<GROUND();y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ for(let x=0;x<W;x+=86){ctx.beginPath();ctx.moveTo(x,wy);ctx.lineTo(x,GROUND());ctx.stroke()}
+ for(let x=70;x<W;x+=190){const fl=4+Math.sin(time*11+x)*2;ctx.fillStyle='#5a3a1a';ctx.fillRect(x-2,wy+52,4,26);
+  const gr=ctx.createRadialGradient(x,wy+46,2,x,wy+46,44);gr.addColorStop(0,'rgba(255,179,71,.8)');gr.addColorStop(1,'rgba(255,179,71,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,wy+46,44,0,7);ctx.fill();
+  ctx.fillStyle='#ffcf6e';ctx.beginPath();ctx.ellipse(x,wy+46,5,9+fl,0,0,7);ctx.fill()}
+ ctx.fillStyle='#141a2c';ctx.fillRect(W/2-55,GROUND()-118,110,118);
+ ctx.strokeStyle='#4a587f';ctx.lineWidth=4;ctx.strokeRect(W/2-55,GROUND()-118,110,118);
+ ctx.fillStyle='#20263e';ctx.fillRect(0,GROUND(),W,H-GROUND());
+ ctx.strokeStyle='#39436b';ctx.beginPath();ctx.moveTo(0,GROUND());ctx.lineTo(W,GROUND());ctx.stroke();
+ ctx.fillStyle='#2c3557';for(let x=10;x<W;x+=54)ctx.fillRect(x,GROUND()+18+(x%3)*12,30,5);
+ ctx.fillStyle='rgba(0,0,0,.5)';
+ for(const e of enemies){ctx.beginPath();ctx.ellipse(e.x,GROUND()+8,24,6,0,0,7);ctx.fill()}
+ ctx.beginPath();ctx.ellipse(P.x,GROUND()+8,24,6,0,0,7);ctx.fill();
+ for(const e of enemies){drawFigure(e.x,e.y,e.face,e.run,e.atkT,e.hurtT,true,e.elite);
+  ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(e.x-24,e.y-122,48,7);ctx.fillStyle=e.elite?'#c6f':'#e33';ctx.fillRect(e.x-24,e.y-122,48*Math.max(0,e.hp/e.maxhp),7)}
+ if(P.dodgeT>0){ctx.globalAlpha=.35;drawFigure(P.x-P.face*34,P.y,P.face,P.run,0,0,false,false);ctx.globalAlpha=1}
+ drawFigure(P.x,P.y,P.face,P.run,P.atkT,P.hurtT,false,false);
+ ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(P.x-28,P.y-128,56,8);ctx.fillStyle='#e33';ctx.fillRect(P.x-28,P.y-128,56*P.hp/P.maxhp,8);
+ for(const p of parts){ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle=p.c;ctx.fillRect(p.x-3,p.y-3,6,6)}
+ ctx.globalAlpha=1;ctx.textAlign='center';ctx.font='900 19px system-ui';
+ for(const n of nums){ctx.globalAlpha=Math.min(1,n.life*2);ctx.fillStyle=n.c;ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeText(n.t,n.x,n.y);ctx.fillText(n.t,n.x,n.y)}
+ ctx.globalAlpha=1;ctx.restore()}
+function loop(ts){if(!running)return;const dt=Math.min(.033,(ts-last)/1000);last=ts;update(dt);draw();requestAnimationFrame(loop)}
+reset();draw();
 </script></body></html>
