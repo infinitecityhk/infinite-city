@@ -76,7 +76,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e17;font-family:sy
 #arenaList{font-size:14px;line-height:1.7;color:#e8ecff;padding-left:26px}
 #arena details{font-size:13px;color:#cdd6f4;line-height:1.6}
 #arena pre{white-space:pre-wrap;background:#0008;border-radius:10px;padding:10px;font-size:11px;overflow-x:auto}
-@media(max-height:560px){#start h1{font-size:38px}.menu button{padding:11px;font-size:19px}#start p{display:none}}
+#giftRow{display:flex;gap:8px;width:min(86vw,340px)}
+#giftCode{flex:1;min-width:0;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid #ffd23f88;background:#1c2440;color:#fff;text-transform:uppercase;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#giftCode::placeholder{color:#8b96b8;text-transform:none}
+#giftBtn{flex:none;border:0;border-radius:14px;background:#ffd23f;color:#111;font-weight:900;font-size:16px;padding:12px 18px}
+#giftBtn:active{filter:brightness(1.15)}
+#giftMsg{margin:0;min-height:20px;font-size:14px;font-weight:800;line-height:1.45;max-width:min(92vw,420px)}
+#giftMsg.ok{color:#9f9}#giftMsg.bad{color:#f88}
+@media(max-height:560px){#start h1{font-size:38px}.menu button{padding:11px;font-size:19px}#start p{display:none}#giftCode{padding:9px 12px}#giftBtn{padding:9px 16px}}
 </style></head><body>
 <div id="wrap"><canvas id="cv"></canvas>
 <div id="hud"><div><div class="bar" id="hpbar"><div id="hpfill"></div></div><div class="bar" id="xpbar"><div id="xpfill"></div></div></div><div id="info">Lv.1</div></div>
@@ -93,6 +100,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e17;font-family:sy
 <button id="questBtn">隱藏任務<small>即將開放</small></button>
 <button id="menuBagBtn">背包／裝備</button>
 </div>
+<div id="giftRow"><input id="giftCode" maxlength="32" placeholder="輸入禮包碼" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="giftBtn">兌換</button></div>
+<p id="giftMsg" role="status"></p>
 <p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、B 背包、F 拾取</p></div>
 <div id="smeltFx"><div class="flame">🔥</div></div>
 <div id="bag">
@@ -169,7 +178,7 @@ let uid=1;
 const SAVE_KEY='infinite-city-v2';
 const SAVE_KEYS=[SAVE_KEY,'infinite-city-v1','infinite-city'];
 function defaultSave(){return{lv:1,xp:0,coins:0,stones:0,bag:[],eq:{weapon:null,armor:null,shoes:null,accessory:null},
-pityRare:0,pityLegend:0,normalSinceBoss:0,kills:0,name:'',floor:1,wins:0,pid:'',savedAt:0,monLv:0}}
+pityRare:0,pityLegend:0,normalSinceBoss:0,kills:0,name:'',floor:1,wins:0,pid:'',savedAt:0,monLv:0,redeemed:[]}}
 let S=defaultSave(),saveLoaded=false,saveOK=true;
 function sanitizeSave(d){
 const s=Object.assign(defaultSave(),d||{});
@@ -182,6 +191,7 @@ if(!Array.isArray(s.bag))s.bag=[];
 const eq={weapon:null,armor:null,shoes:null,accessory:null};
 if(s.eq&&typeof s.eq==='object')for(const k in eq)if(s.eq[k]&&typeof s.eq[k]==='object')eq[k]=s.eq[k];
 s.eq=eq;if(typeof s.name!=='string')s.name='';if(typeof s.pid!=='string')s.pid='';
+s.redeemed=Array.isArray(s.redeemed)?[...new Set(s.redeemed.filter(x=>typeof x==='string').map(x=>x.toUpperCase()))]:[];
 return s;
 }
 try{for(const k of SAVE_KEYS){const raw=localStorage.getItem(k);
@@ -231,9 +241,9 @@ S.pityRare=q>=1?0:S.pityRare+1;
 S.pityLegend=q>=3?0:S.pityLegend+1;
 return q;
 }
-function makeItem(kind,itemLv){
-const q=rollQuality(kind),m=QUALITY[q].mult,lv=Math.max(1,itemLv||S.lv);
-const slot=SLOT_KEYS[ri(0,3)],base=8+lv*2.2;
+function makeItem(kind,itemLv,forceQ,forceSlot){
+const q=forceQ==null?rollQuality(kind):Math.min(4,Math.max(0,forceQ)),m=QUALITY[q].mult,lv=Math.max(1,itemLv||S.lv);
+const slot=SLOTS[forceSlot]?forceSlot:SLOT_KEYS[ri(0,3)],base=8+lv*2.2;
 const it={id:Date.now()+'-'+(uid++),slot,q,enh:0,lv,
 name:QUALITY[q].name+'・'+SLOTS[slot].names[Math.min(q+ (Math.random()<.3?1:0),4)],main:{},subs:[]};
 if(slot==='weapon'){it.main={atk:Math.round(base*m),atkSpd:+(rnd(.02,.09)*m).toFixed(3),range:Math.round(rnd(4,14)*m)}}
@@ -289,7 +299,9 @@ const GROUND=()=>H-92;
 let running=false,paused=false,last=0,time=0,shake=0,spawnT=0,mode='field';
 let enemies=[],nums=[],parts=[],drops=[];
 const WORLD_W=3600;let camX=0; // 野外大地圖：3600px 橫向捲動，鏡頭跟玩家
-const keys={};addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;
+const keys={};addEventListener('keydown',e=>{
+if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return; // 打字入禮包碼／名字時唔觸發遊戲按鍵
+const k=e.key.toLowerCase();keys[k]=1;
 if(k==='b')toggleBag();if(k==='f')pickup();if(k==='escape')closeBagFn();
 if([' ','arrowup'].includes(k))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
@@ -325,6 +337,77 @@ document.getElementById('questBtn').onclick=()=>msg('隱藏任務・即將開放
 document.getElementById('homeBtn').onclick=goHome;
 document.getElementById('bagBtn').onclick=()=>toggleBag();
 document.getElementById('menuBagBtn').onclick=()=>toggleBag();
+
+/* ===== 禮包碼（主畫面兌換；每個存檔每個碼只可兌換一次）=====
+   注意：純前端遊戲，碼寫喺程式入面，玩家睇原始碼就搵到，唔係秘密。
+   itemQ = 裝備品質（1藍 2紫 3金 4紅），itemSlot 指定部位，唔寫就隨機部位；
+   裝備等級跟玩家當時等級。
+   globalOnce（s234）：全球只可兌換一次。用 Firestore createDocument 原子建立
+   players/giftclaim_<碼> 文件搶名額（文件已存在會回 409，唔會覆寫），
+   欄位跟現有 Rules 嘅 boardDoc（name/floor/wins/updatedAt），updatedAt 用
+   1970 年令佢唔會當擂台在線玩家。搶唔到／連唔到伺服器就唔派獎。
+   限制：公開 Rules 下任何人都可以直接建立呢份文件搶先霸佔名額，改客戶端
+   程式／存檔亦可以繞過——呢個只防正常玩家重複兌換，唔係防作弊。 */
+const GIFT_CODES={
+S234:{mythicSet:true,globalOnce:true},
+WELCOME2026:{coins:1000,stones:10,xp:200},
+INFINITE:{coins:500,stones:20,itemQ:2},
+CASTLE777:{coins:777,stones:7,itemQ:1,itemSlot:'weapon'},
+LEVELUP:{xp:500,coins:200},
+LEGEND2026:{stones:30,itemQ:3}
+};
+function giftMsg(t,ok){const el=document.getElementById('giftMsg');
+el.textContent=t;el.className=ok?'ok':'bad'}
+let giftPending=false;
+async function claimGlobalGift(code){
+await fbReq('players?documentId='+encodeURIComponent('giftclaim_'+code),'POST',
+{fields:fbFields({name:('GIFT:'+code+':'+S.pid).slice(0,30),floor:0,wins:0,
+updatedAt:new Date(0)})});
+}
+async function redeemGiftCode(raw){
+if(giftPending)return{ok:false,reason:'pending'};
+const code=String(raw||'').trim().toUpperCase().replace(/[\s-]/g,'');
+if(!code){giftMsg('請輸入禮包碼',false);return{ok:false,reason:'empty'}}
+const gift=GIFT_CODES[code];
+if(!gift){giftMsg('禮包碼唔正確，檢查下有冇打錯',false);return{ok:false,reason:'invalid',code}}
+if(!Array.isArray(S.redeemed))S.redeemed=[];
+if(S.redeemed.includes(code)){giftMsg('呢個禮包碼已經兌換過（每個存檔只可兌換一次）',false);
+return{ok:false,reason:'used',code}}
+if(gift.globalOnce){
+giftPending=true;document.getElementById('giftBtn').disabled=true;
+giftMsg('驗證緊全球兌換名額…',true);
+try{await claimGlobalGift(code)}
+catch(e){
+if(e.status===409||e.code==='ALREADY_EXISTS'){
+giftMsg('呢個禮包碼已經俾人兌換咗（全球只可兌換一次）',false);
+return{ok:false,reason:'used-global',code}}
+giftMsg('連唔到伺服器驗證名額，未兌換。檢查網絡後再試',false);
+return{ok:false,reason:'claim-failed',code}}
+finally{giftPending=false;document.getElementById('giftBtn').disabled=false}
+}
+const rewards=[],items=[];
+if(gift.coins){S.coins+=gift.coins;rewards.push('金幣 +'+gift.coins)}
+if(gift.stones){S.stones+=gift.stones;rewards.push('強化石 +'+gift.stones)}
+if(gift.mythicSet){for(const slot of SLOT_KEYS){
+const it=makeItem('boss',S.lv,4,slot);items.push(it);S.bag.push(it)}
+rewards.push('神話全套入背包：'+items.map(it=>SLOTS[it.slot].name+'「'+it.name+'」').join('、'))}
+else if(gift.itemQ!=null){const it=makeItem('boss',S.lv,gift.itemQ,gift.itemSlot);
+items.push(it);S.bag.push(it);rewards.push('裝備「'+it.name+'」入背包')}
+S.redeemed.push(code); // 先標記已兌換，先至加經驗（gainXP 會儲存）
+if(gift.xp){rewards.push('經驗 +'+gift.xp);gainXP(gift.xp)}
+calcStats();save();
+const text='兌換成功！'+rewards.join('・');
+giftMsg(text,true);msg('禮包兌換成功！');
+return{ok:true,code,rewards,item:items[0]||null,items};
+}
+async function submitGiftCode(){
+const input=document.getElementById('giftCode'),r=await redeemGiftCode(input.value);
+if(r.ok)input.value='';
+return r;
+}
+document.getElementById('giftBtn').onclick=submitGiftCode;
+document.getElementById('giftCode').addEventListener('keydown',e=>{
+if(e.key==='Enter'){e.preventDefault();submitGiftCode()}});
 /* 怪物等級選擇：主畫面同野外打緊都可以改，新出嘅怪即時跟新等級 */
 function refreshMonLv(){document.getElementById('monLvVal').textContent=
 S.monLv>0?'Lv.'+S.monLv:'Lv.'+S.lv+'（跟我）'}
@@ -960,5 +1043,5 @@ document.getElementById('copyRulesBtn').onclick=async()=>{
 try{await navigator.clipboard.writeText(ARENA_RULES);arenaStatus('✓ Rules 已複製，貼去 Firebase Console → Firestore → Rules → 發布。')}
 catch(e){prompt('複製呢段 Rules：',ARENA_RULES)}};
 
-window.__ic={WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,fbFields,fbParse,sanitizeSave};
+window.__ic={WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,claimGlobalGift};
 </script></body></html>
