@@ -1,272 +1,220 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>港島巴士調度王</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>世紀大橋工程公司</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:#0e1a26;color:#eef4f8}
-header{background:linear-gradient(135deg,#b3001b,#e63946 55%,#f4a261);padding:20px 16px 16px;text-align:center}
-header h1{margin:0;font-size:32px;letter-spacing:2px;text-shadow:0 2px 8px #0008}
-header p{margin:6px 0 0;opacity:.95;font-size:14px}
-main{max-width:920px;margin:0 auto;padding:14px}
-.card{background:#16283a;border:1px solid #2a435c;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px #0006}
-h2{margin:0 0 12px;font-size:19px}
-.routes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.route{border:2px solid #2a435c;background:#1b324a;color:#eef4f8;border-radius:12px;padding:12px;text-align:left;cursor:pointer;font:inherit}
-.route b{font-size:24px;color:#ffd166}
-.route span{display:block;font-size:13px;margin-top:3px;line-height:1.45}
-.route small{color:#9fc3dd}
-.route.sel{border-color:#ffd166;background:#27435f;box-shadow:0 0 0 2px #ffd16655}
-.ctl{margin:16px 0}
-.ctl label{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
-.ctl output{color:#ffd166;font-size:20px}
-input[type=range]{width:100%;height:34px;accent-color:#e63946}
-.hint{font-size:13px;color:#9fc3dd;line-height:1.5}
-#run{width:100%;border:0;border-radius:14px;padding:17px;font-size:22px;font-weight:900;background:linear-gradient(135deg,#ffd166,#f4a261);color:#40260a;cursor:pointer;box-shadow:0 6px 20px #0007}
-#run:disabled{opacity:.55}
-#ticker{display:none;text-align:center;font-size:17px;padding:14px;line-height:1.7}
-.bar{height:14px;background:#0e1a26;border-radius:8px;overflow:hidden;margin-top:10px}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2a9d8f,#ffd166,#e63946);transition:width .35s}
-#result{display:none}
-.rank{text-align:center;padding:8px 0}
-.rank .big{font-size:34px;font-weight:900;color:#ffd166;line-height:1.25}
-.rank .roast{font-size:19px;margin-top:8px;color:#ffb4a2}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
-.stat{background:#0e1a26;border-radius:12px;padding:12px;text-align:center}
-.stat small{color:#9fc3dd;display:block}
-.stat b{font-size:23px}
-.pos{color:#7bf1a8}.neg{color:#ff8fa3}
-table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{padding:8px 6px;border-bottom:1px solid #2a435c;text-align:right}
-td:first-child,th:first-child{text-align:left}
-.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:640px){.charts{grid-template-columns:1fr}header h1{font-size:27px}}
-canvas{width:100%;background:#0e1a26;border-radius:12px}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.btns button{border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer}
-#share{background:#2a9d8f;color:white}#again{background:#ffd166;color:#40260a}
-#toast{position:fixed;left:50%;top:18%;transform:translate(-50%,-20px) scale(.95);background:#fff3cd;color:#5c3d00;border:3px solid #f4a261;border-radius:16px;padding:18px 22px;font-size:20px;font-weight:900;text-align:center;max-width:88vw;opacity:0;pointer-events:none;transition:.25s;z-index:9;box-shadow:0 12px 40px #000a}
-#toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
-footer{text-align:center;color:#7d9bb3;font-size:12px;padding:8px 16px 26px;line-height:1.6}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:#0e1622;color:#e8eef6}
+header{padding:14px 16px 6px}h1{margin:0;font-size:24px}.sub{color:#9fb3c8;font-size:13px;margin-top:4px;line-height:1.5}
+.wrap{max-width:860px;margin:auto;padding:10px 14px 40px}
+.card{background:#162335;border:1px solid #263b55;border-radius:14px;padding:14px;margin:12px 0}
+.bar{height:12px;background:#0a111c;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#37c978;transition:.3s}
+.bar.risk i{background:linear-gradient(90deg,#e8b93e,#e2543e)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1}
+label{font-size:13px;color:#9fb3c8;display:block;margin:10px 0 4px}
+select{width:100%;padding:10px;border-radius:10px;border:1px solid #334d6e;background:#0e1a2b;color:#fff;font-size:15px}
+button{background:#1f6feb;color:#fff;border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:700;cursor:pointer}
+button.alt{background:#263b55}button:disabled{opacity:.45}
+canvas{width:100%;height:300px;background:linear-gradient(#8fc3e8 0 55%,#3d7ea6 55% 78%,#2c4a33 78%);border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.chip{background:#0e1a2b;border:1px solid #263b55;border-radius:10px;padding:10px;font-size:13px;line-height:1.55}
+.big{font-size:20px;font-weight:800}.muted{color:#9fb3c8;font-size:13px;line-height:1.6}
+.short{display:flex;gap:8px;align-items:flex-start;background:#0e1a2b;border:1px solid #263b55;border-radius:10px;padding:10px;margin:8px 0;font-size:14px}
+.short input{width:20px;height:20px;margin-top:2px}
+.story{white-space:pre-wrap;line-height:1.9;font-size:16px}
+.toast{background:#3a2a10;border:1px solid #8a5a12;border-radius:10px;padding:10px;margin:10px 0;line-height:1.6}
+.hidden{display:none}
 </style></head><body>
-<header><h1>🚌 港島巴士調度王</h1><p>你唔係車長，你係調度主任。派車、班距、票價——一日定生死。</p></header>
-<main>
-<section class="card"><h2>① 揀路線</h2><div class="routes" id="routes"></div>
-<p class="hint" id="routeInfo"></p></section>
-<section class="card"><h2>② 設定參數</h2>
-<div class="ctl"><label>派車數 <output id="oBuses"></output></label>
-<input type="range" id="buses" min="1" max="20" step="1" value="10"></div>
-<div class="ctl"><label>班距（分鐘） <output id="oHead"></output></label>
-<input type="range" id="headway" min="3" max="30" step="1" value="10"></div>
-<div class="ctl"><label>全程票價 <output id="oFare"></output></label>
-<input type="range" id="fare" min="3" max="12" step="0.5" value="6"></div>
-<p class="hint" id="feasible"></p>
-<button id="run">▶ 跑一日</button>
-<div id="ticker"><div id="tickText"></div><div class="bar"><i id="tickBar"></i></div></div>
-</section>
-<section class="card" id="result">
-<div class="rank"><div class="big" id="rankText"></div><div class="roast" id="roastText"></div>
-<p class="hint" id="eventText"></p></div>
-<div class="grid" id="stats"></div>
-<h2>收入／成本</h2><table id="money"></table>
-<h2 style="margin-top:18px">逐個時段</h2><table id="periods"></table>
-<div class="charts" style="margin-top:16px">
-<div><h2>載客率</h2><canvas id="pie" width="420" height="300"></canvas></div>
-<div><h2>留後人數（按時段）</h2><canvas id="bars" width="420" height="300"></canvas></div>
+<header><h1>🌉 世紀大橋工程公司</h1><div class="sub">你係老闆。15 關起橋：慳成本賺更多，但每個偷工減料都會累積「結構隱患值」——最後一關，全部要還。</div></header>
+<div class="wrap">
+<div class="card">
+<div class="row"><div class="grow"><b id="lvlTitle"></b><div class="muted" id="lvlDesc"></div></div>
+<div style="text-align:right"><div class="muted">公司資金</div><div class="big" id="money"></div></div></div>
+<label>預算使用 <span id="costTxt"></span></label><div class="bar"><i id="costBar"></i></div>
+<label>累積結構隱患值 <span id="riskTxt"></span></label><div class="bar risk"><i id="riskBar"></i></div>
+<div class="muted" id="progTxt"></div>
 </div>
-<div class="btns"><button id="share">📸 生成分享卡</button><button id="again">🔁 調整再跑</button></div>
-<p class="hint" id="best"></p>
-</section>
-</main>
-<footer>客流模型：沿線人口／就業／學校／商場／轉乘需求估算（示意數據，唔係真實營運數字）<br>聲譽會影響之後嘅客流——留後太多，乘客會記仇。</footer>
-<div id="toast"></div>
+<div class="card">
+<canvas id="cv" width="900" height="360"></canvas>
+<div class="muted">👆 撳橋面節點：加／拆支撐杆（每支計成本，支撐越密受力越分散）。支撐顏色＝應力熱圖：綠安全 → 黃 → 紅危險。撳「試車」睇車過橋嘅撓度同斷裂風險。</div>
+<div class="row" style="margin-top:10px">
+<button id="testBtn" class="alt grow">🚛 試車</button>
+<button id="autoBtn" class="alt grow">自動支撐</button>
+<button id="clearBtn" class="alt grow">拆晒支撐</button>
+</div><div id="simOut" class="muted" style="margin-top:8px"></div>
+</div>
+<div class="card">
+<div class="grid">
+<div><label>橋型</label><select id="type"></select></div>
+<div><label>橋板材料</label><select id="deck"></select></div>
+<div><label>支撐材料</label><select id="sup"></select></div>
+<div><label>樁基</label><select id="pile"></select></div>
+</div>
+<label>慳成本手段（每用一項：慳錢，但加隱患、傷角色）</label>
+<div id="shorts"></div>
+</div>
+<div class="card"><b>團隊</b><div class="grid" id="chars" style="margin-top:10px"></div>
+<div class="muted">每關結算後可分配資源：培訓／休息／加薪／保險，影響忠誠、健康、壓力——同終局邊個仲企喺你身邊。</div>
+</div>
+<div id="msg"></div>
+<button id="buildBtn" style="width:100%;font-size:18px;padding:16px">🏗️ 開工起橋</button>
+<div class="row" style="margin-top:10px"><button id="resetBtn" class="alt grow">重置存檔</button></div>
+<div class="card hidden" id="endCard"><b style="font-size:20px">終局</b><div class="story" id="endStory"></div></div>
+<p class="muted">物理為簡化示意模型（節點／構件應力、撓度上限跨度 1/300），唔係真實工程計算。進度存喺瀏覽器。</p>
+</div>
 <script>
-"use strict";
-const ROUTES=[
-{id:"2",name:"中環 — 筲箕灣",desc:"北岸主幹道 · 短途客多",demand:15000,refFare:5.5,dist:13,cycle:115,ride:5.5,turnover:170,tunnel:0,pop:"人口★★★★★ 就業★★★★★ 學校★★★ 商場★★★★ 轉乘★★★★★"},
-{id:"10",name:"堅尼地城 — 北角",desc:"北岸全走廊 · 電車競爭",demand:12500,refFare:5.5,dist:11,cycle:105,ride:5,turnover:165,tunnel:0,pop:"人口★★★★★ 就業★★★★ 學校★★★ 商場★★★★ 轉乘★★★★"},
-{id:"41A",name:"北角碼頭 — 華富（中）",desc:"經香港仔隧道 · 跨區",demand:9500,refFare:7,dist:14,cycle:110,ride:8.5,turnover:140,tunnel:15,pop:"人口★★★★ 就業★★★ 學校★★★★ 商場★★ 轉乘★★★ · 香港仔隧道費"},
-{id:"6",name:"中環 — 赤柱村",desc:"經黃泥涌峽 · 南岸休閒",demand:6000,refFare:8,dist:16,cycle:125,ride:10,turnover:125,tunnel:0,pop:"人口★★ 就業★★ 學校★★ 商場★★★ 轉乘★★ · 週末休閒客多"},
-{id:"9",name:"筲箕灣 — 石澳",desc:"山路窄彎 · 泳灘線",demand:4500,refFare:8,dist:11,cycle:95,ride:8.5,turnover:120,tunnel:0,pop:"人口★ 就業★ 學校★ 商場★ 轉乘★★ · 班距疏唔緊要，唔好留後"},
-{id:"970",name:"數碼港 — 蘇屋",desc:"過海線 · 西隧",demand:11000,refFare:10,dist:19,cycle:150,ride:12,turnover:135,tunnel:55,pop:"人口★★★★ 就業★★★★ 學校★★★ 商場★★★ 轉乘★★★★ · 西區海底隧道費好甘"}
-];
-const PERIODS=[
-{name:"早繁 7–9",hours:2,share:.34,note:"通勤 60%"},
-{name:"日間 9–17",hours:8,share:.30,note:"休閒 40%"},
-{name:"晚繁 17–19",hours:2,share:.28,note:"通勤 60%"},
-{name:"夜間 19–01",hours:6,share:.08,note:"夜歸客"}
-];
-const EVENTS=[
-{n:"平平無奇嘅一日",m:1},{n:"落大雨，路面擠塞，周期拉長",m:1.08,cycle:1.15},
-{n:"港鐵故障！乘客湧去搭巴士",m:1.35},{n:"學校假期，學生客大減",m:.82},
-{n:"赤柱／石澳好天氣，休閒客爆棚",m:1.2,south:1.45},
-{n:"有演唱會散場，夜間客流急升",m:1.12},{n:"公眾假期，通勤客消失",m:.75,south:1.3}
-];
-let sel=0,last=null;
-let rep=+(localStorage.getItem("dispatchRep")||80);
+const LEVELS=[
+["鄉村小橋",20,"教學關，幾乎冇誘惑",.45,0],["跨河石橋",40,"水流橫向力",.55,2],["市區天橋",60,"夜間施工、工期短",.6,3],
+["山谷拱橋",80,"山谷風載、地質差",.65,4],["跨海棧橋",100,"鹽蝕疲勞",.7,5],["高架公路橋",150,"重車載重",.75,6],
+["懸索橋",200,"風致振動",.8,7],["斜拉橋",250,"鋼纜疲勞",.85,8],["跨峽谷橋",300,"地震帶橫向力",.9,9],
+["雙層橋",350,"雙重載重",.95,10],["舊橋加固",400,"結構老化",1,11],["跨海大橋",450,"颱風風載",1.05,12],
+["城市地標橋",500,"公眾壓力",1.1,13],["緊急搶修橋",550,"工期極短",1.15,14],["世紀大橋",600,"全部疊加——你之前所有選擇嘅總和",1.25,16]];
+const TYPES=[["簡支梁橋",1,.9],["桁架橋",1.15,1.05],["拱橋",1.25,1.15],["斜拉橋",1.45,1.3],["懸索橋",1.6,1.45]];
+const DECK=[["木板 Grade 1",.35,.45],["木板 Grade 2",.5,.6],["混凝土 C20",.8,.85],["混凝土 C30",1,1],["混凝土 C40",1.25,1.18],["混凝土 C50",1.5,1.35],["鋼板 Q235",1.35,1.25],["鋼板 Q345",1.7,1.5],["鋼板 Q460",2.1,1.8]];
+const SUP=[["木杆",.3,.4],["鋼管 Q235",.8,.9],["鋼管 Q345",1.1,1.15],["鋼管 Q420",1.4,1.35],["鋼纜 1670MPa",1.5,1.45],["鋼纜 1860MPa",1.9,1.7]];
+const PILE=[["淺樁",.6,.65],["深樁",1,1],["岩樁",1.45,1.3]];
+const SHORTS=[
+["縮短養護期",.08,4,"阿明望住未乾透嘅橋面，冇出聲。"],
+["用低標號混凝土",.10,6,"阿堅摸住啲混凝土，皺眉：「呢批唔對路。」"],
+["減少樁基深度",.09,6,"強哥喺地盤講過：樁唔夠深，遲早找數。"],
+["趕工（加班唔加錢）",.07,5,"阿珍連續第三晚加班，屋企封信寫咗一半。"],
+["換平價供應商",.11,7,"阿明當時已經講過唔妥。"],
+["跳過第三方檢測",.06,8,"阿柔問：「唔檢測，我哋點知安唔安全？」你冇答。"]];
+const CH0=[["阿堅","總工程師",80,85,30],["阿柔","年輕設計師",70,80,40],["強哥","地盤主管",75,80,45],
+["阿明","前線工人",65,75,50],["阿珍","前線工人",65,78,48],["阿輝","前線工人",60,82,42]];
+let S;
+function fresh(){return{lvl:0,money:500,risk:0,chars:CH0.map(c=>({name:c[0],role:c[1],loy:c[2],hp:c[3],stress:c[4],gone:false})),log:[],done:false,supports:null}}
+try{S=JSON.parse(localStorage.getItem("bridgeCo"))||fresh()}catch(e){S=fresh()}
+if(!S.chars)S=fresh();
 const $=id=>document.getElementById(id);
-const fmt=n=>Math.round(n).toLocaleString("en-HK");
-const money=n=>(n<0?"−$":"$")+fmt(Math.abs(n));
-function renderRoutes(){
- $("routes").innerHTML=ROUTES.map((r,i)=>
- `<button class="route ${i===sel?"sel":""}" data-i="${i}"><b>${r.id}</b><span>${r.name}</span><small>${r.desc}</small></button>`).join("");
- document.querySelectorAll(".route").forEach(b=>b.onclick=()=>{sel=+b.dataset.i;renderRoutes();sync();});
- const r=ROUTES[sel];
- $("routeInfo").textContent=`沿線估算：${r.pop}｜全程 ${r.dist} 公里｜來回周期約 ${r.cycle} 分鐘${r.tunnel?`｜每程隧道費 $${r.tunnel}`:""}`;
+function fill(id,arr,def){$(id).innerHTML=arr.map((a,i)=>`<option value="${i}"${i==def?" selected":""}>${a[0]}（成本×${a[1]} 強度×${a[2]}）</option>`).join("")}
+fill("type",TYPES,1);fill("deck",DECK,3);fill("sup",SUP,2);fill("pile",PILE,1);
+$("shorts").innerHTML=SHORTS.map((s,i)=>`<label class="short"><input type="checkbox" id="sh${i}"><span><b>${s[0]}</b>　慳 ${s[1]*100}% 成本 · 隱患 +${s[2]}<br><span class="muted">${s[3]}</span></span></label>`).join("");
+function nodes(){return Math.min(17,7+Math.floor(S.lvl/2))}
+function defaultSupports(){const n=nodes(),a=[];for(let i=1;i<n-1;i++)a.push(i%2===0);return a}
+if(!S.supports||S.supports.length!==nodes()-2)S.supports=defaultSupports();
+function budget(){const L=LEVELS[S.lvl];return Math.round((L[1]*10+350)*(1+L[1]/1000))}
+function calc(){
+const L=LEVELS[S.lvl],t=TYPES[+$("type").value],d=DECK[+$("deck").value],s=SUP[+$("sup").value],p=PILE[+$("pile").value];
+const nSup=S.supports.filter(Boolean).length;
+let base=L[1]*6*t[1]*(0.55*d[1]+0.3*s[1]+0.15*p[1])+nSup*L[1]*0.18*s[1];
+let save=0,riskAdd=L[4]*0.15;const used=[];
+SHORTS.forEach((sh,i)=>{if($("sh"+i).checked){save+=sh[1];riskAdd+=sh[2];used.push(i)}});
+const cost=Math.round(base*(1-save));
+const strength=t[2]*(0.45*d[2]+0.35*s[2]+0.2*p[2])*(0.75+nSup/Math.max(1,nodes()-2)*0.55);
+const load=L[3]*(0.7+L[1]/500);
+const stress=load/strength*(1+riskAdd*0.012);
+return{cost,budget:budget(),profit:budget()-cost,riskAdd:Math.round(riskAdd),stress,
+deflect:(stress*100).toFixed(0),used,nSup};
 }
-function params(){return{buses:+$("buses").value,head:+$("headway").value,fare:+$("fare").value};}
-function sync(){
- const p=params(),r=ROUTES[sel];
- $("oBuses").textContent=p.buses+" 架";
- $("oHead").textContent=p.head+" 分鐘";
- $("oFare").textContent="$"+p.fare.toFixed(1);
- const feas=r.cycle/p.buses;
- $("feasible").innerHTML=feas>p.head
-  ?`⚠️ ${p.buses} 架車跑周期 ${r.cycle} 分鐘，最密實際班距約 <b>${feas.toFixed(1)} 分鐘</b>——你設定嘅 ${p.head} 分鐘做唔到。`
-  :`✅ 車隊週轉得切，實際班距 ${p.head} 分鐘${feas<p.head?"（有車會閒置等開出）":""}。目前聲譽：${Math.round(rep)}/100`;
+function fmt(n){return "$"+Math.round(n).toLocaleString()+"萬"}
+function draw(carX=-1,broken=false){
+const cv=$("cv"),x=cv.getContext("2d"),W=cv.width,H=cv.height,n=nodes(),c=calc();
+x.clearRect(0,0,W,H);
+x.fillStyle="#5b7a4a";x.fillRect(0,H*0.78,90,H*0.22);x.fillRect(W-90,H*0.78,90,H*0.22);
+const y=H*0.52,x0=80,x1=W-80,pts=[];
+for(let i=0;i<n;i++){const px=x0+(x1-x0)*i/(n-1);
+const sag=Math.sin(Math.PI*i/(n-1))*Math.min(46,c.stress*34)*(carX>=0?1:0.45);
+pts.push([px,y+sag])}
+const ty=+$("type").value;
+if(ty>=3){[0.3,0.7].forEach(f=>{const tx=x0+(x1-x0)*f;
+x.strokeStyle="#33475e";x.lineWidth=10;x.beginPath();x.moveTo(tx,H*0.82);x.lineTo(tx,H*0.14);x.stroke();
+x.lineWidth=2;x.strokeStyle="#22344a";
+pts.forEach(p=>{x.beginPath();x.moveTo(tx,H*0.16);x.lineTo(p[0],p[1]);x.stroke()})})}
+if(ty===2){x.strokeStyle="#7a4a2b";x.lineWidth=8;x.beginPath();
+for(let i=0;i<=40;i++){const f=i/40;x.lineTo(x0+(x1-x0)*f,y+Math.sin(Math.PI*f)*110)}x.stroke()}
+pts.forEach((p,i)=>{if(i>0&&i<n-1&&S.supports[i-1]){
+const local=c.stress*(0.75+0.5*Math.sin(Math.PI*i/(n-1)));
+x.strokeStyle=local>1?"#e23b2e":local>0.8?"#e8a33e":local>0.6?"#e8d33e":"#37c978";
+x.lineWidth=7;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0],H*0.86);x.stroke();
+x.lineWidth=3;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]-26,H*0.86);
+x.moveTo(p[0],p[1]);x.lineTo(p[0]+26,H*0.86);x.stroke()}});
+x.lineWidth=12;x.strokeStyle=broken?"#8a2b20":"#2b3a4d";x.beginPath();
+pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+x.fillStyle="#fff";pts.forEach(p=>{x.beginPath();x.arc(p[0],p[1],6,0,7);x.fill()});
+if(carX>=0){const cx=x0+(x1-x0)*carX,sagY=y+Math.sin(Math.PI*carX)*Math.min(46,c.stress*34);
+x.fillStyle="#e2543e";x.fillRect(cx-26,sagY-34,52,22);x.fillStyle="#222";
+[-16,16].forEach(o=>{x.beginPath();x.arc(cx+o,sagY-8,8,0,7);x.fill()})}
+x.fillStyle="#123";x.font="bold 17px sans-serif";
+x.fillText(LEVELS[S.lvl][0]+" · 跨度 "+LEVELS[S.lvl][1]+"m",16,28);
 }
-["buses","headway","fare"].forEach(id=>$(id).addEventListener("input",sync));
-function simulate(){
- const r=ROUTES[sel],p=params();
- const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];
- const south=(r.id==="6"||r.id==="9");
- let evM=ev.m; if(south&&ev.south)evM=ev.south;
- const cycle=r.cycle*(ev.cycle||1);
- const actualHead=Math.max(p.head,cycle/p.buses);
- const trips=2*18*60/actualHead;
- const fareF=Math.pow(r.refFare/p.fare,1.05);
- const waitF=Math.min(1.25,Math.max(.5,Math.pow(10/actualHead,0.28)));
- const repF=.75+rep/100*.35;
- const demand=r.demand*evM*fareF*waitF*repF*(0.94+Math.random()*.12);
- let served=0,left=0;const rows=[];
- PERIODS.forEach(pd=>{
-   const d=demand*pd.share;
-   const cap=trips*(pd.hours/18)*r.turnover;
-   const s=Math.min(d,cap),l=Math.max(0,d-cap);
-   served+=s;left+=l;
-   rows.push({name:pd.name,note:pd.note,demand:d,served:s,left:l,cap});
- });
- const load=served*r.ride/(trips*r.dist*100);
- const revenue=served*p.fare;
- const busKm=trips*r.dist;
- const fuel=busKm*4.6, labour=p.buses*2600, tunnel=trips*r.tunnel,
-       depreciation=p.buses*900, other=busKm*1.2+p.buses*250, penalty=left*4;
- const cost=fuel+labour+tunnel+depreciation+other+penalty;
- const net=revenue-cost;
- const leftRate=left/Math.max(1,demand);
- rep=Math.max(5,Math.min(100,rep+(leftRate>.12?-14:leftRate>.05?-7:leftRate>.01?-2:3)+(load<.15?-3:0)));
- localStorage.setItem("dispatchRep",rep);
- const score=net+served-left*15;
- const rank=Math.max(1,Math.min(999,Math.round(999/(1+Math.exp((score-8000)/9000)))));
- let roast;
- if(left>300)roast="留後 "+fmt(left)+" 人，乘客鼓噪，有人拍片放上 Threads 📱";
- else if(load<.15)roast="載客率 "+Math.round(load*100)+"%，蝕到入肉，會計部問你係咪想公司執笠";
- else if(p.fare>=12)roast="乘客寧願行路都唔搭你 🚶";
- else if(p.head<=3&&p.buses<=2)roast="你個班距係咪寫嚟自我安慰？";
- else if(net>50000)roast="你適合去巴士公司做調度 🏆";
- else if(net<-30000)roast="返去搭地鐵啦 🚇";
- else if(net>20000)roast="唔錯喎，董事會想見你";
- else if(net>0)roast="有賺，但唔好驕傲，聽日港鐵一正常就冇咁好景";
- else if(left>100)roast="留後 "+fmt(left)+" 人，站頭已經有人鬧緊";
- else roast="蝕少少，當交學費啦";
- return{r,p,ev,actualHead,trips,demand,served,left,load,revenue,
-   costs:{fuel,labour,tunnel,depreciation,other,penalty},cost,net,rows,rank,roast,rep};
+function render(){
+const L=LEVELS[S.lvl],c=calc();
+$("lvlTitle").textContent=`第 ${S.lvl+1} / 15 關：${L[0]}（跨度 ${L[1]}m）`;
+$("lvlDesc").textContent=L[2]+" · 預算上限 "+fmt(c.budget);
+$("money").textContent=fmt(S.money);
+$("costTxt").textContent=`${fmt(c.cost)} / ${fmt(c.budget)}（${c.profit>=0?"預計賺 "+fmt(c.profit):"超支 "+fmt(-c.profit)}）`;
+$("costBar").style.width=Math.min(100,c.cost/c.budget*100)+"%";
+$("costBar").style.background=c.cost>c.budget?"#e2543e":"#37c978";
+$("riskTxt").textContent=S.risk+"（本關再加 +"+c.riskAdd+"）";
+$("riskBar").style.width=Math.min(100,S.risk)+"%";
+$("progTxt").textContent=`支撐杆 ${c.nSup} 支 · 最大應力比 ${(c.stress*100).toFixed(0)}% · 撓度 ${c.deflect}%（上限跨度 1/300）`+(c.stress>=1?" · ⚠️ 試車預測會斷裂":"");
+$("chars").innerHTML=S.chars.map(ch=>`<div class="chip"><b>${ch.name}</b> ${ch.role}${ch.gone?"（已離開）":""}<br>忠誠 ${ch.loy} · 健康 ${ch.hp} · 壓力 ${ch.stress}</div>`).join("");
+draw();localStorage.setItem("bridgeCo",JSON.stringify(S));
 }
-function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");
- setTimeout(()=>el.classList.remove("show"),2600);}
-$("run").onclick=()=>{
- $("run").disabled=true;$("result").style.display="none";
- const t=$("ticker");t.style.display="block";
- const msgs=["🌅 早繁：通勤客湧出嚟…","☀️ 日間：休閒客慢慢上車…","🌇 晚繁：放工大軍殺到…","🌙 夜間：尾班車準備收工…"];
- let i=0;
- const step=()=>{
-   if(i<msgs.length){$("tickText").textContent=msgs[i];
-     $("tickBar").style.width=((i+1)/msgs.length*100)+"%";i++;setTimeout(step,650);}
-   else{t.style.display="none";$("run").disabled=false;show(simulate());}
- };step();
+["type","deck","sup","pile"].forEach(id=>$(id).onchange=render);
+SHORTS.forEach((_,i)=>$("sh"+i).onchange=render);
+$("cv").addEventListener("click",e=>{
+const r=$("cv").getBoundingClientRect(),n=nodes();
+const fx=(e.clientX-r.left)/r.width,idx=Math.round((fx*900-80)/740*(n-1));
+if(idx>0&&idx<n-1){S.supports[idx-1]=!S.supports[idx-1];render()}
+});
+$("autoBtn").onclick=()=>{S.supports=defaultSupports();render()};
+$("clearBtn").onclick=()=>{S.supports=S.supports.map(()=>false);render()};
+$("testBtn").onclick=()=>{
+const c=calc();let f=0;$("testBtn").disabled=true;
+const iv=setInterval(()=>{f+=0.02;const broken=c.stress>=1&&f>0.45;
+draw(Math.min(1,f),broken);
+$("simOut").textContent=broken?"💥 構件應力超過材料強度，橋面斷裂——試車失敗。加支撐／換高級料／減少偷工再試。"
+:`試車中… 車輛位置 ${(f*100).toFixed(0)}% · 撓度 ${c.deflect}%`;
+if(f>=1||broken){clearInterval(iv);$("testBtn").disabled=false;
+if(!broken)$("simOut").textContent=`✅ 試車通過：最大應力比 ${(c.stress*100).toFixed(0)}%，撓度喺跨度 1/300 限值內。`}},40);
 };
-function show(x){
- last=x;
- $("result").style.display="block";
- $("rankText").textContent="你嘅派車戰力：全港第 "+x.rank+" 名";
- $("roastText").textContent="「"+x.roast+"」";
- $("eventText").textContent="今日事件："+x.ev.n+"｜實際班距 "+x.actualHead.toFixed(1)+" 分鐘｜全日 "+fmt(x.trips)+" 班｜聲譽 "+Math.round(x.rep)+"/100";
- $("stats").innerHTML=[
-  ["載客率",Math.round(x.load*100)+"%"],["載客人次",fmt(x.served)],
-  ["留後人數",fmt(x.left)],["每車每小時收入",money(x.revenue/(x.p.buses*18))],
-  ["淨賺蝕",`<span class="${x.net>=0?"pos":"neg"}">${money(x.net)}</span>`]
- ].map(s=>`<div class="stat"><small>${s[0]}</small><b>${s[1]}</b></div>`).join("");
- $("money").innerHTML=
-  `<tr><td>票務收入（${fmt(x.served)} 人 × $${x.p.fare.toFixed(1)}）</td><td>${money(x.revenue)}</td></tr>`+
-  [["油費",x.costs.fuel],["人工",x.costs.labour],["隧道費",x.costs.tunnel],
-   ["折舊",x.costs.depreciation],["維修及其他",x.costs.other],["留後賠償／罰款",x.costs.penalty]]
-   .map(c=>`<tr><td>${c[0]}</td><td>−${money(c[1])}</td></tr>`).join("")+
-  `<tr><td><b>淨賺蝕</b></td><td class="${x.net>=0?"pos":"neg"}"><b>${money(x.net)}</b></td></tr>`;
- $("periods").innerHTML="<tr><th>時段</th><th>需求</th><th>載到</th><th>留後</th></tr>"+
-  x.rows.map(r=>`<tr><td>${r.name}<br><small>${r.note}</small></td><td>${fmt(r.demand)}</td><td>${fmt(r.served)}</td><td class="${r.left>50?"neg":""}">${fmt(r.left)}</td></tr>`).join("");
- drawPie(x.load);drawBars(x.rows);
- const best=+(localStorage.getItem("dispatchBest")||-1e9);
- if(x.net>best){localStorage.setItem("dispatchBest",x.net);
-   $("best").textContent="🏅 新紀錄！你嘅最佳單日淨賺："+money(x.net);}
- else $("best").textContent="你嘅最佳單日淨賺紀錄："+money(best);
- toast(x.roast);
- $("result").scrollIntoView({behavior:"smooth"});
- sync();
+function allocate(cb){
+$("msg").innerHTML=`<div class="card"><b>分配資源（揀一項）</b><div class="row" style="margin-top:10px">${
+["培訓","休息","加薪","保險"].map((a,i)=>`<button class="alt grow" data-a="${i}">${a}</button>`).join("")}</div></div>`;
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{
+const a=+b.dataset.a;
+S.chars.forEach(ch=>{if(ch.gone)return;
+if(a===0){ch.loy+=4;ch.stress+=2}if(a===1){ch.hp+=8;ch.stress-=10}
+if(a===2){ch.loy+=8;ch.stress-=4}if(a===3){ch.hp+=5;ch.loy+=3}
+ch.loy=Math.min(100,ch.loy);ch.hp=Math.min(100,ch.hp);ch.stress=Math.max(0,ch.stress)});
+if(a===2)S.money-=30;if(a===3)S.money-=20;
+$("msg").innerHTML="";cb()});
 }
-function drawPie(load){
- const c=$("pie"),g=c.getContext("2d");g.clearRect(0,0,420,300);
- const a=Math.min(1,load)*Math.PI*2;
- g.fillStyle="#2a435c";g.beginPath();g.moveTo(210,140);g.arc(210,140,105,0,7);g.fill();
- g.fillStyle=load<.15?"#e63946":load>.6?"#ffd166":"#2a9d8f";
- g.beginPath();g.moveTo(210,140);g.arc(210,140,105,-Math.PI/2,-Math.PI/2+a);g.fill();
- g.fillStyle="#eef4f8";g.font="bold 34px sans-serif";g.textAlign="center";
- g.fillText(Math.round(load*100)+"%",210,152);
- g.font="15px sans-serif";g.fillStyle="#9fc3dd";g.fillText("平均載客率",210,275);
-}
-function drawBars(rows){
- const c=$("bars"),g=c.getContext("2d");g.clearRect(0,0,420,300);
- const max=Math.max(50,...rows.map(r=>r.left));
- rows.forEach((r,i)=>{
-   const h=r.left/max*200,x=45+i*95;
-   g.fillStyle=r.left>100?"#e63946":"#f4a261";
-   g.fillRect(x,240-h,58,h);
-   g.fillStyle="#eef4f8";g.font="bold 15px sans-serif";g.textAlign="center";
-   g.fillText(fmt(r.left),x+29,228-h);
-   g.font="14px sans-serif";g.fillStyle="#9fc3dd";
-   g.fillText(r.name.split(" ")[0],x+29,265);
- });
-}
-$("again").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
-$("share").onclick=()=>{
- if(!last)return;const x=last;
- const c=document.createElement("canvas");c.width=900;c.height=1200;
- const g=c.getContext("2d");
- const grad=g.createLinearGradient(0,0,900,1200);
- grad.addColorStop(0,"#b3001b");grad.addColorStop(.55,"#e63946");grad.addColorStop(1,"#f4a261");
- g.fillStyle=grad;g.fillRect(0,0,900,1200);
- g.fillStyle="#fff";g.textAlign="center";
- g.font="bold 58px sans-serif";g.fillText("🚌 港島巴士調度王",450,110);
- g.font="bold 96px sans-serif";g.fillText(x.r.id+" 號線",450,245);
- g.font="36px sans-serif";g.fillText(x.r.name,450,305);
- g.font="40px sans-serif";
- g.fillText(`${x.p.buses} 架車 · 班距 ${x.p.head} 分鐘 · 票價 $${x.p.fare.toFixed(1)}`,450,395);
- g.fillStyle="rgba(0,0,0,.28)";g.beginPath();g.roundRect(90,450,720,430,28);g.fill();
- g.fillStyle="#fff";g.font="42px sans-serif";
- const lines=[["載客率",Math.round(x.load*100)+"%"],["載客人次",fmt(x.served)],
-  ["留後人數",fmt(x.left)],["淨賺蝕",money(x.net)]];
- lines.forEach((l,i)=>{g.textAlign="left";g.fillText(l[0],150,545+i*92);
-   g.textAlign="right";g.font="bold 46px sans-serif";g.fillText(l[1],750,545+i*92);
-   g.font="42px sans-serif";});
- g.textAlign="center";g.font="bold 52px sans-serif";
- g.fillText("派車戰力：全港第 "+x.rank+" 名",450,985);
- g.font="36px sans-serif";
- const roast=x.roast.length>24?x.roast.slice(0,24)+"…":x.roast;
- g.fillText("「"+roast+"」",450,1060);
- g.font="28px sans-serif";g.globalAlpha=.9;
- g.fillText("你又調度得掂唔掂？",450,1135);
- const a=document.createElement("a");
- a.download="港島巴士調度王-"+x.r.id+".png";a.href=c.toDataURL("image/png");a.click();
- toast("分享卡已下載 📸 拎去 Threads 炫耀啦");
+$("buildBtn").onclick=()=>{
+if(S.done)return;
+const c=calc(),L=LEVELS[S.lvl];
+if(c.stress>=1){$("msg").innerHTML=`<div class="toast">❌ 通車測試失敗：應力超限、撓度超過跨度 1/300。橋起唔成——加支撐、換料，或者唔好偷工。</div>`;return}
+S.money+=c.profit;S.risk+=c.riskAdd;
+c.used.forEach(i=>S.log.push({lvl:S.lvl+1,short:SHORTS[i][0],note:SHORTS[i][3]}));
+S.chars.forEach((ch,ci)=>{if(ch.gone)return;
+ch.stress+=3+c.used.length*3;ch.hp-=c.used.length*2;
+if(ci===0)ch.loy-=c.used.length*5;if(ci>=3)ch.hp-=c.used.length*3;
+if(ch.stress>95||ch.hp<25)ch.gone=true});
+const gone=S.chars.filter(ch=>ch.gone).map(ch=>ch.name);
+$("msg").innerHTML=`<div class="toast">✅ 第 ${S.lvl+1} 關「${L[0]}」通車。${c.profit>=0?"賺 "+fmt(c.profit):"蝕 "+fmt(-c.profit)}，隱患 +${c.riskAdd}（累積 ${S.risk}）。${gone.length?"<br>⚠️ "+gone.join("、")+" 撐唔住，離開咗團隊。":""}</div>`;
+SHORTS.forEach((_,i)=>$("sh"+i).checked=false);
+if(S.lvl>=14){S.done=true;render();ending();return}
+allocate(()=>{S.lvl++;S.supports=defaultSupports();render();window.scrollTo({top:0,behavior:"smooth"})});
+render();
 };
-renderRoutes();sync();
+function callbacks(){
+if(!S.log.length)return "你冇用過任何偷工手段。每一關，阿堅檢查完都會點頭。";
+const picks=[S.log[0],S.log[Math.floor(S.log.length/2)],S.log[S.log.length-1]].filter((v,i,a)=>a.indexOf(v)===i);
+return picks.map(e=>`第 ${e.lvl} 關，你揀咗「${e.short}」。${e.note}`).join("\n");
+}
+function ending(){
+const r=S.risk,alive=S.chars.filter(c=>!c.gone);let t;
+if(r<35)t=`世紀大橋通車嗰日，風好大，橋身紋絲不動。\n${alive.map(c=>c.name).join("、")}企喺橋頭影合照。阿堅拍你膊頭：「你冇辜負我哋。」\n你賺嘅錢唔係最多，但每一條橋，夜晚都瞓得著。\n\n累積隱患 ${r} · 公司資金 ${fmt(S.money)}`;
+else if(r<75)t=`世紀大橋通車咗，但慶功宴少咗幾個人。\n有人喺醫院探病時同你講：「我唔怪你，但你知唔知，我哋搏咗條命？」\n${callbacks()}\n你望住橋上嘅車流，第一次明白：數字會過去，人唔會。\n\n累積隱患 ${r} · 公司資金 ${fmt(S.money)}`;
+else t=`世紀大橋通車前一晚，阿堅發現橋身有裂縫，留低一封信，辭職離開。信嘅最後一句：「我哋起橋，係為咗人，唔係為咗數字。」\n之後嘅調查入面，團隊逐個散咗：有人喺工程意外入面冇返嚟，工地留低一頂安全帽；阿珍嗰封寫咗一半嘅家書，永遠寄唔出；強哥承擔咗責任；阿柔再冇畫過橋。\n${callbacks()}\n呢啲唔係隨機嘅。係你每一關慳嗰少少，逐格逐格累積返嚟。\n橋仲企喺度。但企喺橋頭嘅，得返你一個。\n\n累積隱患 ${r} · 公司資金 ${fmt(S.money)}`;
+$("endCard").classList.remove("hidden");$("endStory").textContent=t;
+$("buildBtn").disabled=true;$("buildBtn").textContent="🏁 故事完結——重置可重玩，試下唔同選擇";
+localStorage.setItem("bridgeCo",JSON.stringify(S));
+}
+$("resetBtn").onclick=()=>{if(confirm("重置存檔？15 關進度同角色狀態會清除。")){
+S=fresh();S.supports=defaultSupports();$("endCard").classList.add("hidden");
+$("buildBtn").disabled=false;$("buildBtn").textContent="🏗️ 開工起橋";$("msg").innerHTML="";render()}};
+render();if(S.done)ending();
 </script></body></html>
