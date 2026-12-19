@@ -342,11 +342,8 @@ document.getElementById('menuBagBtn').onclick=()=>toggleBag();
 /* ===== 禮包碼（主畫面兌換；每個存檔每個碼只可兌換一次）=====
    注意：純前端遊戲，碼寫喺程式入面，玩家睇原始碼就搵到，唔係秘密。
    itemQ = 裝備品質（1藍 2紫 3金 4紅），itemSlot 指定部位，唔寫就隨機部位；
-   裝備等級跟玩家當時等級。
-   s234：永久本地禮包碼，唔經伺服器驗證，每個存檔只可兌換一次，
-   兌換神話全套。用戶兌換後會叫刪除，屆時移除此碼。 */
+   裝備等級跟玩家當時等級。 */
 const GIFT_CODES={
-S234:{mythicSet:true},
 WELCOME2026:{coins:1000,stones:10,xp:200},
 INFINITE:{coins:500,stones:20,itemQ:2},
 CASTLE777:{coins:777,stones:7,itemQ:1,itemSlot:'weapon'},
