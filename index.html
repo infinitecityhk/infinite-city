@@ -108,9 +108,8 @@ body.dungeon #monLvBar{display:none!important}
 #giftBtn:active{filter:brightness(1.15)}
 #giftMsg{margin:0;min-height:20px;font-size:14px;font-weight:800;line-height:1.45;max-width:min(92vw,420px)}
 #giftMsg.ok{color:#9f9}#giftMsg.bad{color:#f88}
-#interactBtn{position:absolute;right:22px;bottom:34px;width:92px;height:92px;border-radius:50%;background:#2e7d32cc;border:3px solid #a5d6a7;color:#fff;font-weight:900;font-size:20px;display:none;align-items:center;justify-content:center;z-index:8}
+#interactBtn{position:absolute;right:22px;bottom:222px;width:78px;height:78px;border-radius:50%;background:#2e7d32cc;border:3px solid #a5d6a7;color:#fff;font-weight:900;font-size:20px;display:none;align-items:center;justify-content:center;z-index:8}
 #questLogBtn{position:absolute;left:12px;top:122px;z-index:8;border:2px solid #ffd23f88;background:#000a;color:#ffd23f;font-weight:900;border-radius:12px;padding:8px 14px;font-size:14px;display:none}
-body.outsideMap #atk,body.outsideMap #dodge,body.outsideMap #ult,body.outsideMap #monLvBar{display:none!important}
 #outsidePanel{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:18px}
 #outsidePanel .card{width:min(92vw,440px);background:#1c2440;border:2px solid #ffd23f88;border-radius:18px;padding:20px;box-shadow:0 8px 32px #000;max-height:86dvh;overflow-y:auto}
 #outsidePanel h3{margin:0 0 10px;color:#ffd23f;font-size:22px}
@@ -130,7 +129,7 @@ body.outsideMap #atk,body.outsideMap #dodge,body.outsideMap #ult,body.outsideMap
 <div class="btn" id="joy"><div id="stick"></div></div>
 <div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div><div class="btn" id="potion">紅藥<br>×3</div>
 <div id="dropCard"><span class="dn" id="dropName"></span><button id="pickBtn">拾取</button></div>
-<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 outside-quests-20261219</div>
+<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 outside-bigmap-20261219</div>
 <div class="menu">
 <button id="arenaBtn">百層擂台<small>真人即時對戰・每晚 20:00–21:00</small></button>
 <button id="fieldBtn" class="primary">野外打怪<small>即時動作・打怪跌裝</small></button>
@@ -140,7 +139,7 @@ body.outsideMap #atk,body.outsideMap #dodge,body.outsideMap #ult,body.outsideMap
 </div>
 <div id="giftRow"><input id="giftCode" maxlength="32" placeholder="輸入禮包碼" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="giftBtn">兌換</button></div>
 <p id="giftMsg" role="status"></p>
-<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵<br>城內右邊有城門：Lv.100 先出得城外。城外係方形地圖（村莊、森林、礦洞、廢墟、舊廟、橋、碼頭），行埋村民接任務（搵嘢、打怪、護送、限時、連環），行路會隨機遇怪同事件，獎勵金幣／經驗／裝備／強化石<br>副本：10／20／…／100 級（出城後可自訂更高），敵人五種職業配合，10 普通＋3 精英＋超級 Boss，最多飲 3 支紅藥，爆率×5<br>野外普通怪會混入魔法師（紫色，遠程範圍技睇紫圈閃）<br>紅藥水回 40% 血、冷卻 8 秒（野外撳紅藥掣／H）：商店買，怪物都會跌（普通 6%・精英 30%・Boss 必跌 2 支）<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、H 飲紅藥、B 背包、F 拾取</p></div>
+<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵<br>城內右邊有城門：Lv.100 先出得城外。城外係大地圖，同城內一樣即時打怪（Lv.100+，精英同 Boss 更多），右上角有小地圖；任務要自己探索先會發現，獎勵金幣／經驗／裝備／強化石<br>副本：10／20／…／100 級（出城後可自訂更高），敵人五種職業配合，10 普通＋3 精英＋超級 Boss，最多飲 3 支紅藥，爆率×5<br>野外普通怪會混入魔法師（紫色，遠程範圍技睇紫圈閃）<br>紅藥水回 40% 血、冷卻 8 秒（野外撳紅藥掣／H）：商店買，怪物都會跌（普通 6%・精英 30%・Boss 必跌 2 支）<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、H 飲紅藥、B 背包、F 拾取、E 調查／交談、Q 任務</p></div>
 <div id="outsidePanel"><div class="card"><h3 id="opTitle"></h3><div id="opBody"></div><div id="opBtns"></div><div id="opBtns2" style="display:none"><button id="opClose">關閉</button></div></div></div>
 <div id="smeltFx"><div class="flame">🔥</div></div>
 <div id="bag">
@@ -448,8 +447,8 @@ const GROUND=()=>H-92;
 let running=false,paused=false,last=0,time=0,shake=0,spawnT=0,mode='field';
 let enemies=[],nums=[],parts=[],drops=Array.isArray(S.drops)?S.drops:[],projectiles=[],zones=[];
 const dungeon={lv:10,wave:0,potionsUsed:0,active:false,finished:false};
-const WORLD_W=3600;let camX=0; // 野外大地圖：3600px 橫向捲動，鏡頭跟玩家
-let zone='city',gateMsgT=0;const OM={tile:null};const battle={active:false,biome:'grass',onWin:null,returnGx:1,returnGy:6};const GATE_X=3380,OUT_GATE_X=220,GATE_LV=100; // 城門喺城內右邊；Lv.100先出得城外
+const CITY_W=3600,OUT_W=12000;let WORLD_W=CITY_W,camX=0; // 城內3600px；城外12000px連續大地圖，鏡頭跟玩家
+let zone='city',gateMsgT=0;const GATE_X=3380,OUT_GATE_X=220,GATE_LV=100; // 城門喺城內右邊；Lv.100先出得城外，城外左邊返城
 const keys={};addEventListener('keydown',e=>{
 if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return; // 打字入禮包碼／名字時唔觸發遊戲按鍵
 const k=e.key.toLowerCase();keys[k]=1;
@@ -477,14 +476,14 @@ clearTimeout(msgTimer);msgTimer=setTimeout(()=>{if(m.textContent===t)m.textConte
 /* ===== 主畫面三掣 ===== */
 function updateMenuHp(){calcStats();const cur=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));const el=document.getElementById('menuHp');if(el)el.textContent='Lv.'+S.lv+(jobTitle()?'「'+jobTitle()+'」':'')+'　HP '+Math.ceil(cur)+'/'+ST.maxhp+'　金幣 '+S.coins+'　紅藥 ×'+S.potions}
 function restoreFieldHp(){calcStats();P.hp=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));return P.hp}
-function startField(){mode='field';zone='city';battle.active=false;document.body.classList.remove('outsideMap');try{closePanel()}catch(e){}updateInteractBtn();dungeon.active=false;document.body.classList.remove('dungeon');projectiles=[];zones=[];document.body.classList.remove('menu');document.getElementById('start').style.display='none';closeBagFn();closeShopFn();
+function startField(){mode='field';zone='city';WORLD_W=CITY_W;try{closePanel()}catch(e){}updateInteractBtn();dungeon.active=false;document.body.classList.remove('dungeon');projectiles=[];zones=[];document.body.classList.remove('menu');document.getElementById('start').style.display='none';closeBagFn();closeShopFn();
 const savedHp=S.hp;calcStats();P.x=WORLD_W/2;P.y=GROUND();P.vx=P.vy=0;
 P.hp=(savedHp==null||savedHp<=0)?ST.maxhp:Math.min(ST.maxhp,savedHp);S.hp=P.hp;
 camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
 P.atkT=P.atkCD=P.dodgeT=P.dodgeCD=P.ultCD=P.potCD=0;updatePotionBtn();enemies=[];nums=[];parts=[];
 for(let i=0;i<4;i++)spawn();save();
 if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}}
-function goHome(){syncHpToSave();showDrop();battle.active=false;document.body.classList.remove('outsideMap');try{closePanel()}catch(e){}try{updateInteractBtn()}catch(e){}dungeon.active=false;document.body.classList.remove('dungeon');projectiles=[];zones=[];running=false;save();updateMenuHp();const wasArena=mode==='arena';if(wasArena)leaveArena(false);mode='field';
+function goHome(){syncHpToSave();showDrop();try{closePanel()}catch(e){}try{updateInteractBtn()}catch(e){}dungeon.active=false;document.body.classList.remove('dungeon');projectiles=[];zones=[];running=false;save();updateMenuHp();const wasArena=mode==='arena';if(wasArena)leaveArena(false);mode='field';
 if(wasArena)restoreFieldHp(); // 擂台血量唔帶返野外，野外血量照存檔
 save();running=false;updateMenuHp();document.body.classList.add('menu');document.getElementById('start').style.display='flex';updateInteractBtn();draw()}
 document.getElementById('fieldBtn').onclick=startField;
@@ -561,7 +560,7 @@ refreshMonLv();
 /* ===== 怪物：精英1%・Boss為精英嘅10%／1000隻普通保底 ===== */
 function spawn(){
 let kind='normal';
-if(zone==='outside'||zone==='outsideBattle'){const r=Math.random();kind=r<0.03?'boss':r<0.15?'elite':'normal'} // 城外精英12%・Boss3%，多好多
+if(zone==='outside'){const r=Math.random();kind=r<0.03?'boss':r<0.15?'elite':'normal'} // 城外精英12%・Boss3%，多好多
 else if(S.normalSinceBoss>=1000)kind='boss';
 else if(Math.random()<0.01)kind=Math.random()<0.10?'boss':'elite';
 // 怪物喺大地圖唔同位置出現：玩家左右畫面外至遠處，唔會貼身刷
@@ -569,16 +568,17 @@ let side=P.x+(Math.random()<.5?-1:1)*rnd(W*.55,W*.55+700);
 side=Math.max(50,Math.min(WORLD_W-50,side));
 if(Math.abs(side-P.x)<W*.45)side=Math.max(50,Math.min(WORLD_W-50,P.x+(P.x<WORLD_W/2?1:-1)*rnd(W*.55,W*.55+700)));
 // 玩家揀嘅怪物等級（0=跟玩家），每隻 ±2 級浮動；血量／攻擊／經驗跟怪物等級
-const target=S.monLv>0?S.monLv:S.lv;const lv=(zone==='outside'||zone==='outsideBattle')?Math.max(100,target+ri(-2,5)):Math.min(99,Math.max(1,target+ri(-2,2))); // 100級以上怪只喺城外
+const target=S.monLv>0?S.monLv:S.lv;const lv=zone==='outside'?Math.max(100,target+ri(-2,5)):Math.min(99,Math.max(1,target+ri(-2,2))); // 100級以上怪只喺城外
+const isWolf=zone==='outside'&&kind==='normal'&&side>=2400&&side<=4600&&Math.random()<(questState('wolves')==='active'?.75:.45); // 森林一帶有野狼
 const mul=kind==='boss'?10:kind==='elite'?3:1;
 // 普通怪混合法師：約25%，場上未有法師時保底出1隻（最多2隻），遠程放範圍技
 const mageCount=enemies.filter(e=>e.role==='mage'&&e.kind==='normal').length;
 const isMage=kind==='boss'||(kind==='normal'&&mageCount<2&&(Math.random()<0.25||(enemies.length>=2&&mageCount===0)));
-const hp=Math.round(140*lvPow(lv)*mul*(isMage&&kind==='normal'?.75:1)); // 法師血較少
-enemies.push({kind,role:isMage?'mage':undefined,lv,x:side,y:GROUND(),vx:0,vy:0,face:side<P.x?1:-1,hp,maxhp:hp,
-atk:16*lvPow(lv)*(kind==='boss'?2.6:kind==='elite'?1.7:isMage?1.15:1),
-sp:(kind==='boss'?62:isMage?85:75+Math.random()*55)+Math.min(120,lv*2),atkT:0,cd:rnd(.2,.8),hurtT:0,run:rnd(0,6),
-scale:kind==='boss'?1.55:kind==='elite'?1.2:1,kb:0,castT:rnd(1.2,2.4),healT:0});
+const hp=Math.round(140*lvPow(lv)*mul*(isMage&&kind==='normal'?.75:isWolf?.85:1)); // 法師／野狼血較少
+enemies.push({kind,role:isMage?'mage':undefined,tag:isWolf?'wolf':undefined,label:isWolf?'野狼':undefined,lv,x:side,y:GROUND(),vx:0,vy:0,face:side<P.x?1:-1,hp,maxhp:hp,
+atk:16*lvPow(lv)*(kind==='boss'?2.6:kind==='elite'?1.7:isMage?1.15:isWolf?.9:1),
+sp:(kind==='boss'?62:isMage?85:isWolf?150:75+Math.random()*55)+Math.min(120,lv*2),atkT:0,cd:rnd(.2,.8),hurtT:0,run:rnd(0,6),
+scale:kind==='boss'?1.55:kind==='elite'?1.2:isWolf?.9:1,kb:0,castT:rnd(1.2,2.4),healT:0});
 if(kind==='boss'){S.normalSinceBoss=0;msg('⚠ 魔法師 Boss 出現！睇預警閃技能');shake=Math.max(shake,7)}
 }
 function dmgNum(x,y,t,c){nums.push({x,y,t,c,life:.85})}
@@ -900,7 +900,7 @@ else if(dungeon.wave===4){spawnDungeonEnemy('mage','boss',lv,560);
 msg('⚠ 超級魔法師 Boss 出現！睇預警閃技能');shake=Math.max(shake,9)}
 }
 function startDungeon(lv){
-closeDungeonFn();mode='dungeon';zone='dungeon';dungeon.lv=lv;dungeon.wave=0;
+closeDungeonFn();mode='dungeon';zone='dungeon';WORLD_W=CITY_W;updateInteractBtn();dungeon.lv=lv;dungeon.wave=0;
 dungeon.potionsUsed=0;dungeon.active=true;dungeon.finished=false;
 document.body.classList.remove('menu');document.body.classList.add('dungeon');
 document.getElementById('start').style.display='none';closeBagFn();closeShopFn();
@@ -993,32 +993,32 @@ setTimeout(()=>{if(running&&!paused&&Math.abs(P.x-e.x)<reach&&Math.abs(P.y-e.y)<
 }
 
 /* ===== 城門 / 城外 ===== */
-function enterOutside(){zone='outside';mode='field';battle.active=false;
-document.body.classList.add('outsideMap');
-const o=outState();if(o.gx<0.5&&o.gy===6){o.gx=0.6}
-OM.tile=null;enemies=[];nums=[];parts=[];projectiles=[];zones=[];P.vx=P.vy=0;
-if(questState('timed')==='active'&&o.timedDeadline&&Date.now()>o.timedDeadline)failTimed();
-updateInteractBtn();save();
-msg('出咗城門！城外方形地圖：去村莊接任務');shake=Math.max(shake,4)}
-function enterCity(){zone='city';battle.active=false;document.body.classList.remove('outsideMap');
-try{closePanel()}catch(e){}updateInteractBtn();
-P.x=GATE_X-90;P.vx=0;enemies=[];nums=[];
+function enterOutside(){zone='outside';mode='field';WORLD_W=OUT_W;
+const o=outState();hiddenShadowSpawned=false;
+enemies=[];nums=[];parts=[];projectiles=[];zones=[];
+P.x=460;P.y=GROUND();P.vx=P.vy=0;P.face=1;
 camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
-for(let i=0;i<4;i++)spawn();msg('返入城內')}
+if(questState('timed')==='active'&&o.timedDeadline&&Date.now()>o.timedDeadline)failTimed();
+for(let i=0;i<4;i++)spawn();
+updateInteractBtn();save();
+msg('出咗城門！城外大地圖，自己探索');shake=Math.max(shake,4)}
+function enterCity(){zone='city';WORLD_W=CITY_W;
+try{closePanel()}catch(e){}
+P.x=GATE_X-180;P.y=GROUND();P.vx=P.vy=0;P.face=-1;enemies=[];nums=[];projectiles=[];zones=[];
+camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
+for(let i=0;i<4;i++)spawn();updateInteractBtn();msg('返入城內')}
 function gateTick(dt){gateMsgT-=dt;if(mode!=='field')return;
 if(zone==='city'&&P.x>=GATE_X){
 if(S.lv<GATE_LV){P.x=GATE_X;if(P.vx>0)P.vx=0;
 if(gateMsgT<=0){msg('城門守衛：要 Lv.100 先出得城外（你 Lv.'+S.lv+'）');gateMsgT=2}}
 else enterOutside()}
-} // 城外返城：喺地圖行埋城門撳調查
-
+} // 城外返城：行埋左邊城門撳調查
 /* ===== 更新 ===== */
 function update(dt){
 time+=dt;
 if(P.atkT>0){P.atkT-=dt;if(P.atkT<=0){P.atkT=0;P.atkCD=0.15/ST.atkSpd}} // 動畫播完先入0.15秒冷卻
 else if(P.atkCD>0)P.atkCD-=dt;
 P.dodgeT-=dt;P.dodgeCD-=dt;P.ultCD-=dt;P.potCD-=dt;P.hurtT-=dt;if(P.counterCD>0)P.counterCD-=dt;
-if(mode==='field'&&zone==='outside'){outsideMapUpdate(dt);return}
 let mx=joy.x;if(keys['a']||keys['arrowleft'])mx=-1;if(keys['d']||keys['arrowright'])mx=1;
 const jump=joy.y<-.55||keys['w']||keys[' ']||keys['arrowup'];
 if(P.kbT>0){P.kbT-=dt;P.vx=P.kb;P.kb*=Math.pow(.001,dt)}
@@ -1049,7 +1049,7 @@ zones=zones.filter(z=>!z.done);
 }
 else{
 spawnT-=dt;
-if(!battle.active){const hasBoss=enemies.some(e=>e.kind==='boss');
+{const hasBoss=enemies.some(e=>e.kind==='boss');
 if(enemies.length<3&&spawnT<=0){spawn();spawnT=.7}
 if(!hasBoss&&enemies.length<5&&Math.random()<dt*.3)spawn()}
 enemies.forEach((e,i)=>{
@@ -1075,7 +1075,7 @@ setTimeout(()=>{if(running&&!paused&&Math.abs(P.x-e.x)<reach&&Math.abs(P.y-e.y)<
 for(const e of enemies.filter(e=>e.hp<=0))onKill(e);
 enemies=enemies.filter(e=>e.hp>0);
 updateProjectilesZones(dt);
-if(battle.active&&enemies.length===0&&P.hp>0)finishOutsideBattle();
+if(zone==='outside')outsideTick(dt);
 }
 for(const n of nums){n.y-=46*dt;n.life-=dt}nums=nums.filter(n=>n.life>0);
 for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=700*dt;p.life-=dt}parts=parts.filter(p=>p.life>0);
@@ -1086,7 +1086,7 @@ document.getElementById('xpfill').style.width=(S.xp/need*100)+'%';
 document.getElementById('info').innerHTML='Lv.'+S.lv+'　HP '+Math.ceil(P.hp)+'/'+ST.maxhp+
 (mode==='arena'?'<br>擂台第 '+S.floor+' 層・對手 '+(arena.opp?arena.opp.name+' Lv.'+(arena.opp.lv||'?'):'…')
 :mode==='dungeon'?'<br>副本 Lv.'+dungeon.lv+'・第 '+dungeon.wave+'/4 波・剩怪 '+enemies.length+'・紅藥 '+Math.max(0,3-dungeon.potionsUsed)+'/3・金幣 '+S.coins
-:'<br>'+(zone==='outsideBattle'?'城外戰鬥 Lv.100+・':zone==='outside'?'城外 Lv.100+・':'城內・')+'擊殺 '+S.kills+'　金幣 '+S.coins+'　石 '+S.stones+'　紅藥 ×'+S.potions);
+:'<br>'+(zone==='outside'?'城外 Lv.100+・':'城內・')+'擊殺 '+S.kills+'　金幣 '+S.coins+'　石 '+S.stones+'　紅藥 ×'+S.potions+(zone==='outside'?questTrackerHTML():''));
 const atkEl=document.getElementById('atk');
 atkEl.classList.toggle('cd',P.atkT>0||P.atkCD>0);
 document.getElementById('dodge').classList.toggle('cd',P.dodgeCD>0);
@@ -1123,16 +1123,17 @@ ctx.lineWidth=10;ctx.beginPath();ctx.arc(8,-62,52,a-.7,a+.25);ctx.stroke()}
 ctx.restore();
 }
 function draw(){
-ctx.save();if(mode==='field'&&zone==='outside'){drawOutsideMap();ctx.restore();return}
+ctx.save();
 if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
 const sky=ctx.createLinearGradient(0,0,0,H);
-if(zone==='dungeon'&&mode!=='arena'){sky.addColorStop(0,'#12081f');sky.addColorStop(.7,'#2a1545');sky.addColorStop(1,'#3a1e4d')}else if(zone==='outsideBattle'&&mode!=='arena'){const nb=battle.biome;if(nb==='forest'){sky.addColorStop(0,'#10251a');sky.addColorStop(1,'#274435')}else if(nb==='mine'){sky.addColorStop(0,'#1a140e');sky.addColorStop(1,'#3d2f1e')}else if(nb==='ruins'){sky.addColorStop(0,'#241a2e');sky.addColorStop(1,'#453154')}else{sky.addColorStop(0,'#170b12');sky.addColorStop(1,'#44232a')}}else{sky.addColorStop(0,'#0b0e17');sky.addColorStop(.7,'#1a2138');sky.addColorStop(1,'#232a44')}
+if(zone==='outside'&&mode!=='arena'){if(isNightHKT()){sky.addColorStop(0,'#0a0d24');sky.addColorStop(1,'#23204a')}else{sky.addColorStop(0,'#6fa8cf');sky.addColorStop(.7,'#bcd9c9');sky.addColorStop(1,'#d9e8c9')}}else if(zone==='dungeon'&&mode!=='arena'){sky.addColorStop(0,'#12081f');sky.addColorStop(.7,'#2a1545');sky.addColorStop(1,'#3a1e4d')}else{sky.addColorStop(0,'#0b0e17');sky.addColorStop(.7,'#1a2138');sky.addColorStop(1,'#232a44')}
 ctx.fillStyle=sky;ctx.fillRect(-20,-20,W+40,H+40);
 ctx.fillStyle='#f5eeda';ctx.beginPath();ctx.arc(W*.82-camX*.05,74,26,0,7);ctx.fill();
 ctx.fillStyle='rgba(255,255,255,.6)';
 for(let i=0;i<60;i++)ctx.fillRect(((i*173-camX*.2)%W+W)%W,(i*97)%(H*.45),2,2);
-const wy=zone==='outsideBattle'?GROUND()+40:GROUND()-190,par=mode==='arena'?0:camX*.55;
-if(zone==='outsideBattle'){ctx.fillStyle='rgba(0,0,0,.35)';for(let i=0;i<9;i++){const hx=((i*260-camX*.4)%(W+300)+(W+300))%(W+300)-150;ctx.beginPath();ctx.arc(hx,GROUND()+30,150+(i%3)*40,Math.PI,0);ctx.fill()}ctx.font='64px system-ui';ctx.textAlign='center';for(let i=0;i<7;i++){const tx2=((i*340-camX*.7)%(W+240)+(W+240))%(W+240)-120;ctx.fillText(battle.biome==='mine'?'⛰️':battle.biome==='ruins'?'🏚️':'🌲',tx2,GROUND()-6)}}ctx.fillStyle='#2a3049';ctx.fillRect(0,wy,W,190);
+const wy=GROUND()-190,par=mode==='arena'?0:camX*.55;
+if(zone==='outside'&&mode!=='arena'){drawOutsideScenery()}else{
+ctx.fillStyle='#2a3049';ctx.fillRect(0,wy,W,190);
 ctx.fillStyle='#343d5c';for(let x=-64;x<W+64;x+=64)ctx.fillRect(x-(par%64),wy-26,42,26);
 ctx.strokeStyle='#1c2238';ctx.lineWidth=2;
 for(let y=wy+28;y<GROUND();y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
@@ -1143,20 +1144,21 @@ const gr=ctx.createRadialGradient(x,wy+46,2,x,wy+46,44);
 gr.addColorStop(0,'rgba(255,179,71,.8)');gr.addColorStop(1,'rgba(255,179,71,0)');
 ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,wy+46,44,0,7);ctx.fill();
 ctx.fillStyle='#ffcf6e';ctx.beginPath();ctx.ellipse(x,wy+46,5,9+fl,0,0,7);ctx.fill()}
-const gateX=(mode==='arena'?W/2:WORLD_W/2-camX);if(zone!=='outsideBattle'){
+const gateX=(mode==='arena'?W/2:WORLD_W/2-camX);
 ctx.fillStyle='#141a2c';ctx.fillRect(gateX-55,GROUND()-118,110,118);
 ctx.strokeStyle='#4a587f';ctx.lineWidth=4;ctx.strokeRect(gateX-55,GROUND()-118,110,118)}
-ctx.fillStyle=zone==='outsideBattle'?(battle.biome==='mine'?'#3a2c1c':battle.biome==='ruins'?'#3d3049':'#24402c'):'#20263e';ctx.fillRect(0,GROUND(),W,H-GROUND());
+ctx.fillStyle=zone==='outside'?'#3f6b35':'#20263e';ctx.fillRect(0,GROUND(),W,H-GROUND());
+if(zone==='outside'&&mode!=='arena')drawOutsideGround();
 ctx.strokeStyle='#39436b';ctx.beginPath();ctx.moveTo(0,GROUND());ctx.lineTo(W,GROUND());ctx.stroke();
 ctx.fillStyle='#2c3557';for(let x=-54;x<W+54;x+=54)ctx.fillRect(x-((mode==='arena'?0:camX)%54),GROUND()+18+((x+540)%3)*12,30,5);
-if(mode!=='arena'&&zone!=='outsideBattle'){ // 地圖兩端邊界石柱
+if(mode!=='arena'){ // 地圖兩端邊界石柱
 for(const bx of[-camX,WORLD_W-camX]){if(bx<-70||bx>W+70)continue;
 ctx.fillStyle='#3a4468';ctx.fillRect(bx-16,GROUND()-230,32,230);
 ctx.fillStyle='#ffd23f';ctx.fillRect(bx-20,GROUND()-242,40,14);
 ctx.font='900 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';
 ctx.fillText('邊界',bx,GROUND()-252)}}
 // 城門：城內右邊出城（Lv.100），城外左邊返城
-if(mode==='field'&&zone==='city'){const gx=GATE_X-camX;
+if(mode==='field'&&(zone==='city'||zone==='outside')){const gx=(zone==='city'?GATE_X:OUT_GATE_X)-camX;
 if(gx>-180&&gx<W+180){const gy=GROUND();
 ctx.fillStyle='#3a4468';ctx.fillRect(gx-78,gy-250,28,250);ctx.fillRect(gx+50,gy-250,28,250);
 ctx.fillStyle='#ffd23f';ctx.fillRect(gx-88,gy-272,176,24);
@@ -1169,17 +1171,21 @@ ctx.font='900 20px system-ui';ctx.textAlign='center';ctx.fillStyle='#111';
 ctx.fillText(zone==='city'?'城門':'返城',gx,gy-255);
 ctx.font='900 15px system-ui';ctx.fillStyle=zone==='city'?(S.lv>=100?'#7f7':'#f88'):'#7df';
 ctx.strokeStyle='#000';ctx.lineWidth=3;
-const gt=zone==='city'?(S.lv>=100?'行入去出城 →':'Lv.100 先出得'):'← 行入去返城';
+const gt=zone==='city'?(S.lv>=100?'行入去出城 →':'Lv.100 先出得'):'行埋撳調查返城';
 ctx.strokeText(gt,gx,gy-286);ctx.fillText(gt,gx,gy-286)}}
-// 小地圖：玩家同怪物喺大地圖嘅位置
-{const mw=Math.min(300,W*.55),mx=(W-mw)/2,my=52;
-ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(mx,my,mw,10);
-ctx.strokeStyle='#4a587f';ctx.lineWidth=1;ctx.strokeRect(mx,my,mw,10);
-ctx.fillStyle='#e55';for(const e of enemies)ctx.fillRect(mx+e.x/WORLD_W*mw-2,my+2,4,6);
-ctx.fillStyle='#7df';ctx.beginPath();ctx.arc(mx+P.x/WORLD_W*mw,my+5,4,0,7);ctx.fill();
-ctx.fillStyle='#aab';ctx.font='700 10px system-ui';ctx.textAlign='center';
-if(zone==='city'){ctx.fillStyle='#ffd23f';ctx.fillRect(mx+GATE_X/WORLD_W*mw-1,my,3,10)}
-ctx.fillStyle='#aab';ctx.fillText(mode==='dungeon'?'副本 Lv.'+dungeon.lv+'・第 '+dungeon.wave+'/4 波':zone==='outsideBattle'?'城外戰鬥（Lv.100+）':'城內・右邊城門',W/2,my+24)}
+// 小地圖（右上角）：只顯示地形、玩家、怪物同城門，唔顯示任何人物／任務標記
+if(mode!=='arena'){const mw=Math.min(250,W*.46),mh=zone==='outside'?46:20,mx=W-mw-12,my=132;
+ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(mx-3,my-3,mw+6,mh+22);
+if(zone==='outside'){for(const r of OUT_REGIONS){ctx.fillStyle=r.color;
+ctx.fillRect(mx+r.from/OUT_W*mw,my,(r.to-r.from)/OUT_W*mw,mh)}}
+else{ctx.fillStyle='#2a3049';ctx.fillRect(mx,my,mw,mh)}
+ctx.strokeStyle='#8b96b8';ctx.lineWidth=1;ctx.strokeRect(mx,my,mw,mh);
+ctx.fillStyle='#ffd23f';ctx.fillRect(mx+(zone==='outside'?OUT_GATE_X:GATE_X)/WORLD_W*mw-1,my,3,mh);
+ctx.fillStyle='#e55';for(const e of enemies)ctx.fillRect(mx+e.x/WORLD_W*mw-2,my+mh/2-2,4,4);
+ctx.fillStyle='#7df';ctx.beginPath();ctx.arc(mx+P.x/WORLD_W*mw,my+mh/2,4,0,7);ctx.fill();
+ctx.strokeStyle='#fff';ctx.stroke();
+ctx.fillStyle='#cdd6f4';ctx.font='700 10px system-ui';ctx.textAlign='right';
+ctx.fillText(mode==='dungeon'?'副本 Lv.'+dungeon.lv+'・第 '+dungeon.wave+'/4 波':zone==='outside'?'城外':'城內',mx+mw,my+mh+14)}
 for(const z of zones){ctx.fillStyle='rgba(206,147,216,.28)';ctx.beginPath();ctx.ellipse(z.x-camX,GROUND()-4,z.r,16,0,0,7);ctx.fill();
 ctx.strokeStyle='#ce93d8';ctx.lineWidth=2;ctx.stroke()}
 for(const pr of projectiles){ctx.strokeStyle=pr.color;ctx.lineWidth=3;ctx.beginPath();
@@ -1239,9 +1245,9 @@ last=performance.now();lastFrameAt=last;requestAnimationFrame(loop)}},1000);
 P.x=innerWidth/2;P.y=GROUND();draw();showDrop();
 
 
-/* ===== 城外：方形地圖探索 + 任務（Lv.100 出城後，完全唔同畫面） =====
-   行格探索：村莊／森林／礦洞／廢墟／舊廟／橋／碼頭，接任務、隨機事件；
-   遇怪切入即時戰鬥畫面，打完返地圖原位。 */
+/* ===== 城外：12000px 連續大地圖（Lv.100 出城後） =====
+   同城內一樣即時打怪，怪物喺大地圖遊走；右上角小地圖只顯示地形／玩家／怪物／城門，
+   唔顯示任何人物或任務標記——任務靠自己探索，行埋先知。 */
 const CLASS_INFO={
 nameless:{name:'無名劍客',title:'劍下無名',color:'#e8f4ff',desc:'攻擊有機率破防；閃避後下一擊必暴擊'},
 warden:{name:'守碑人',title:'守碑之人',color:'#ffb74d',desc:'血量低過 30% 時防禦大增，受擊會反擊 ×3'},
@@ -1259,89 +1265,77 @@ for(const k of['quests','prog','flags'])if(!o[k]||typeof o[k]!=='object')o[k]={}
 if(!o.hidden||typeof o.hidden!=='object')o.hidden={path:null,stage:0,got:[]};
 if(!Array.isArray(o.hidden.got))o.hidden.got=[];
 return o}
-const MAP_N=12;
+const OUT_REGIONS=[
+{from:0,to:2400,color:'#79a95c'},{from:2400,to:4600,color:'#355e2e'},
+{from:4600,to:5150,color:'#79a95c'},{from:5150,to:5650,color:'#3d7ea6'},
+{from:5650,to:6400,color:'#79a95c'},{from:6400,to:8000,color:'#8a7f72'},
+{from:8000,to:9300,color:'#a9a06d'},{from:9300,to:11000,color:'#9c8a6d'},
+{from:11000,to:12000,color:'#7d9db0'}];
+/* 地點／人物喺大地圖嘅位置：只會喺行到嗰度先見到，唔會喺小地圖或畫面標示邊個喺邊 */
 const POIS=[
-{id:'gate',name:'城門',x:0,y:6,icon:'🏯'},
-{id:'village',name:'村莊',x:2,y:6,icon:'🏠'},
-{id:'chief',name:'村長',x:2,y:5,icon:'👴',npc:true},
-{id:'granny',name:'阿婆',x:1,y:7,icon:'👵',npc:true},
-{id:'merchant',name:'商人',x:3,y:7,icon:'🧳',npc:true},
-{id:'hunter',name:'獵人',x:4,y:3,icon:'🏹',npc:true},
-{id:'miner',name:'礦工',x:8,y:3,icon:'⛏️',npc:true},
-{id:'forest',name:'森林',x:3,y:1,icon:'🌲'},
-{id:'mine',name:'礦洞',x:9,y:2,icon:'🕳️'},
-{id:'ruins',name:'廢墟',x:9,y:8,icon:'🏚️'},
-{id:'villager',name:'失蹤村民',x:10,y:8,icon:'🧑',npc:true},
-{id:'traveler',name:'旅人',x:8,y:9,icon:'🎒',npc:true},
-{id:'temple',name:'舊廟',x:10,y:5,icon:'⛩️'},
-{id:'bridge',name:'橋',x:6,y:6,icon:'🌉'},
-{id:'dock',name:'碼頭',x:1,y:11,icon:'⚓'},
-{id:'chest',name:'舊木箱',x:10,y:9,icon:'📦'}];
-const STELE={x:11,y:0};
-const SHARD_PTS=[{x:8,y:1},{x:10,y:1},{x:11,y:3}];
-const HERB_PTS=[{x:2,y:0},{x:5,y:2},{x:4,y:0}];
+{id:'gate',name:'城門',x:OUT_GATE_X,icon:'🏯'},
+{id:'chief',name:'村長',x:1050,icon:'👴',npc:true},
+{id:'granny',name:'阿婆',x:1380,icon:'👵',npc:true},
+{id:'merchant',name:'商人',x:1700,icon:'🧳',npc:true},
+{id:'hunter',name:'獵人',x:3300,icon:'🏹',npc:true},
+{id:'miner',name:'礦工',x:6850,icon:'⛏️',npc:true},
+{id:'mine',name:'礦洞',x:7350,icon:'🕳️'},
+{id:'temple',name:'舊廟',x:8600,icon:'⛩️'},
+{id:'traveler',name:'旅人',x:9650,icon:'🎒',npc:true},
+{id:'villager',name:'失蹤村民',x:10400,icon:'🧑',npc:true},
+{id:'chest',name:'舊木箱',x:10780,icon:'📦'},
+{id:'dock',name:'碼頭',x:11450,icon:'⚓'}];
+const STELE={x:11820};
+const SHARD_PTS=[7450,7780,8080];
+const HERB_PTS=[2750,3680,4320];
 const HIDDEN_PTS={
-warden:{items:[{x:0,y:0},{x:5,y:11},{x:11,y:11}],monster:{x:6,y:0},questName:'石碑的低語'},
-nameless:{items:[{x:11,y:6},{x:7,y:10},{x:0,y:3}],monster:{x:9,y:6},questName:'無名嘅低語'},
-night:{items:[{x:3,y:11},{x:11,y:4},{x:6,y:9}],monster:{x:2,y:9},questName:'夜半嘅低語'}};
-function terrainAt(x,y){
-if(x===6&&y!==6)return'river';
-if(x>=2&&x<=5&&y<=3)return'forest';
-if(x>=8&&y<=3)return'mountain';
-if(x>=8&&y>=7)return'ruins';
-if(x<=3&&y>=5&&y<=7)return'village';
-if(y===11&&x<=2)return'dock';
-if(x===6&&y===6)return'bridge';
-return'grass'}
-function tileBlocked(x,y){
-const tx=Math.floor(x),ty=Math.floor(y);
-if(tx<0||ty<0||tx>=MAP_N||ty>=MAP_N)return true;
-if(terrainAt(tx,ty)==='river')return true;
-if((tx===8&&ty===0)||(tx===11&&ty===2))return true; // 山壁
-return false}
+warden:{items:[350,6050,11200],monster:4980,questName:'石碑的低語'},
+nameless:{items:[11150,8950,1950],monster:9250,questName:'無名嘅低語'},
+night:{items:[2150,11050,6320],monster:2520,questName:'夜半嘅低語'}};
+let hiddenShadowSpawned=false;
 function poiAt(id){return POIS.find(p=>p.id===id)}
-function nearPoi(maxD){const o=outState();let best=null,bd=1e9;
-for(const p of POIS){const d=Math.hypot(p.x-o.gx,p.y-o.gy);if(d<bd){bd=d;best=p}}
-return bd<=(maxD||1.25)?best:null}
+function nearPoi(maxD){let best=null,bd=1e9;
+for(const p of POIS){const d=Math.abs(p.x-P.x);if(d<bd){bd=d;best=p}}
+return bd<=(maxD||115)?best:null}
 function questState(id){return outState().quests[id]||'none'}
 function questProg(id){return outState().prog[id]||0}
 const QUESTS=[
 {id:'shards',title:'古代碎片',giver:'chief',turnin:'chief',type:'find',
  desc:'礦洞入面散落咗 3 塊古代碎片，幫我搵返嚟。碎片喺礦洞一帶會閃光，行埋去撳「調查」執起。',
- objective:()=>'去礦洞一帶搵古代碎片（'+questProg('shards')+'/3），之後返村長度',
+ objective:()=>'古代碎片（'+questProg('shards')+'/3）'+(questState('shards')==='ready'?'，齊咗，返去交俾委託人':''),
  reward:{coins:6000,xp:9000,stones:35}},
 {id:'villager',title:'失蹤村民',giver:'granny',turnin:'granny',type:'find',
  desc:'我個仔去咗廢墟之後冇返嚟，你幫我去廢墟搵下佢啦。',
- objective:()=>questState('villager')==='ready'?'返去話俾阿婆知':'去廢墟搵失蹤村民',
+ objective:()=>questState('villager')==='ready'?'返去報平安':'搵失蹤嘅人',
  reward:{coins:5000,xp:8000,stones:25,itemQ:2}},
 {id:'wolves',title:'清剿野狼',giver:'hunter',turnin:'hunter',type:'kill',
  desc:'森林啲野狼越嚟越多，入森林行會遇到佢哋。打低 10 隻，森林先安全。',
- objective:()=>'喺森林打低野狼（'+questProg('wolves')+'/10），之後返獵人度',
+ objective:()=>'打低野狼（'+questProg('wolves')+'/10）'+(questState('wolves')==='ready'?'，返去領獎':''),
  reward:{coins:7000,xp:11000,stones:40}},
 {id:'mineElite',title:'礦洞精英怪',giver:'miner',turnin:'miner',type:'kill',
  desc:'礦洞深處有隻精英怪霸住條礦脈。你準備好就嚟搵我，我帶你入去打佢。',
- objective:()=>questState('mineElite')==='ready'?'返礦工度領獎':'去礦工度，入礦洞打精英怪',
+ objective:()=>questState('mineElite')==='ready'?'返去領獎':'打低精英怪',
  reward:{coins:10000,xp:15000,stones:60,itemQ:2}},
 {id:'escort',title:'護送商人',giver:'merchant',turnin:'merchant',type:'escort',
  desc:'我要過橋去東邊做生意，路上怕有埋伏。你護送我過橋，唔好行太遠，我會跟住你。',
- objective:()=>'護送商人過橋去東邊（佢會跟住你，留意埋伏）',
+ objective:()=>'護送佢過橋（留意埋伏）',
  reward:{coins:9000,xp:12000,stones:45}},
 {id:'timed',title:'限時去舊廟',giver:'chief',turnin:'temple',type:'timed',
  desc:'舊廟嗰邊有急事，要喺 10 分鐘內趕到舊廟。記住要經橋過河，唔好喺路上打太多怪。',
  objective:()=>{const o=outState();const left=o.timedDeadline?Math.max(0,Math.ceil((o.timedDeadline-Date.now())/1000)):600;
-  return '10 分鐘內到達舊廟（剩 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+'）'},
+  return '限時到達目的地（剩 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+'）'},
  reward:{coins:8000,xp:13000,stones:50,itemQ:2}},
 {id:'chain1',title:'旅人嘅信',giver:'traveler',turnin:'chief',type:'chain',
  desc:'我喺廢墟受咗傷行唔郁。呢封信麻煩你交俾村莊嘅村長，好重要㗎。',
- objective:()=>'將信交俾村莊村長',
+ objective:()=>'將信交到委託人講嘅人手上',
  reward:{coins:3000,xp:5000,stones:15}},
 {id:'chain2',title:'森林草藥',giver:'hunter',turnin:'hunter',type:'chain',prereq:'chain1',
  desc:'村長話旅人傷得好重，要森林入面 3 棵止血草。草藥會閃光，行埋去撳「調查」採。',
- objective:()=>'去森林採止血草（'+questProg('chain2')+'/3），之後返獵人度',
+ objective:()=>'採止血草（'+questProg('chain2')+'/3）'+(questState('chain2')==='ready'?'，返去交俾委託人':''),
  reward:{coins:6000,xp:9000,stones:35}},
 {id:'chain3',title:'廢墟嘅源頭',giver:'traveler',turnin:'traveler',type:'chain',prereq:'chain2',
  desc:'多謝你嘅草藥。廢墟入面仲有隻精英怪，就係佢整傷我嘅。你準備好就同我講，我指路俾你打佢。',
- objective:()=>questState('chain3')==='ready'?'返旅人度領獎':'去旅人度，入廢墟打精英怪',
+ objective:()=>questState('chain3')==='ready'?'返去領獎':'打低精英怪',
  reward:{coins:14000,xp:20000,stones:80,itemQ:3}}];
 function questDef(id){return QUESTS.find(q=>q.id===id)}
 function questAvailable(q){const st=questState(q.id);
@@ -1370,7 +1364,7 @@ function acceptQuest(id){
 const q=questDef(id),o=outState();
 if(!q||!questAvailable(q))return false;
 o.quests[id]='active';o.prog[id]=0;
-if(id==='escort')o.escort={x:poiAt('merchant').x,y:poiAt('merchant').y,ambush1:false,ambush2:false};
+if(id==='escort')o.escort={x:poiAt('merchant').x,ambush1:false,ambush2:false};
 if(id==='timed')o.timedDeadline=Date.now()+10*60*1000;
 save();msg('接咗任務「'+q.title+'」');return true}
 function completeQuest(id){
@@ -1382,8 +1376,8 @@ if(id==='timed')o.timedDeadline=null;
 const got=grantReward(q.reward,q.title);
 save();
 openPanel('任務完成「'+q.title+'」','<p>獎勵：<b style="color:#ffd23f">'+got+'</b></p>'+
-(id==='chain1'?'<p>村長：旅人傷得好重，去森林搵獵人，佢知邊度有止血草。</p>':
- id==='chain2'?'<p>獵人：草藥齊喇，拎返去廢墟俾旅人啦，佢好似仲有嘢講。</p>':''),
+(id==='chain1'?'<p>「佢傷得好重，要止血草先得。邊度有……要你自己探索喇。」</p>':
+ id==='chain2'?'<p>「草藥齊喇，拎返去俾傷者啦，佢好似仲有嘢講。」</p>':''),
 [{label:'好',primary:true}]);
 msg('任務完成「'+q.title+'」');return true}
 function failTimed(){const o=outState();
@@ -1391,9 +1385,18 @@ if(questState('timed')==='active'){delete o.quests.timed;o.timedDeadline=null;sa
 msg('限時任務失敗：唔夠時間去舊廟，可以再接')}}
 function questKillTick(e){
 const o=outState();
+if(e.tag==='mineEliteTarget'&&questState('mineElite')==='active'){
+o.quests.mineElite='ready';save();msg('打贏精英怪，返去領獎')}
+if(e.tag==='chain3Target'&&questState('chain3')==='active'){
+o.quests.chain3='ready';save();msg('打贏精英怪，返去領獎')}
+if(e.tag==='hiddenShadow'&&o.hidden.stage===2){
+o.hidden.stage=3;save();msg('……返去最初嗰度')}
+if(e.tag==='stoneGuard'){
+const got=grantReward({coins:8000,stones:50});
+setTimeout(()=>openPanel('石門後面','<p>打贏守衛，寶箱係你嘅。</p><p>'+got+'</p>',[{label:'好',primary:true}]),600)}
 if(e.tag==='wolf'&&questState('wolves')==='active'){
 o.prog.wolves=Math.min(10,questProg('wolves')+1);
-if(o.prog.wolves>=10){o.quests.wolves='ready';msg('野狼清剿完成，返獵人度領獎')}
+if(o.prog.wolves>=10){o.quests.wolves='ready';msg('野狼清剿完成，返去領獎')}
 else msg('野狼 '+o.prog.wolves+'/10');save()}
 }
 /* 面板（NPC 對話／任務／隨機事件） */
@@ -1417,7 +1420,7 @@ for(const q of QUESTS){const st=questState(q.id);
 if(st==='active'||st==='ready')lines.push('<p><b style="color:#ffd23f">'+q.title+'</b>'+(st==='ready'?'（可領獎）':'')+'<br>'+q.objective()+'</p>')}
 if(o.hidden.stage>0&&o.hidden.stage<4)
 lines.push('<p><b style="color:#aab">'+HIDDEN_PTS[o.hidden.path].questName+'</b><br>……</p>');
-openPanel('任務',lines.length?lines.join(''):'<p>未接任務。去村莊同村民傾下啦。</p>',
+openPanel('任務',lines.length?lines.join(''):'<p>未接任務。城外自己探索下啦。</p>',
 [{label:'關閉',primary:true}])}
 function npcTalk(poi){
 const o=outState();
@@ -1431,19 +1434,17 @@ openPanel('村長','<p>旅人嘅信？多謝你送嚟。佢喺廢墟受咗傷…
 [{label:'交信',primary:true,fn:()=>completeQuest('chain1')},{label:'等陣先'}]);return}
 // 特殊戰鬥任務入口
 if(poi.id==='miner'&&questState('mineElite')==='active'){
-openPanel('礦工','<p>精英怪就喺礦洞深處，準備好未？</p>',
-[{label:'入去打',primary:true,fn:()=>startOutsideBattle({biome:'mine',enemies:[
-{kind:'elite',role:'warrior',lv:Math.max(100,S.lv+1),label:'礦洞精英'},
-{kind:'normal',role:'mage',lv:Math.max(100,S.lv)}],
-onWin:()=>{o.quests.mineElite='ready';save();msg('打贏礦洞精英怪，返礦工度領獎')}})},
+openPanel('礦工','<p>精英怪就喺附近，準備好未？</p>',
+[{label:'打啦',primary:true,fn:()=>{spawnOutsideEnemies([
+{kind:'elite',role:'warrior',lv:Math.max(100,S.lv+1),label:'礦洞精英',tag:'mineEliteTarget'},
+{kind:'normal',role:'mage',lv:Math.max(100,S.lv)}]);msg('精英怪出現！')}},
 {label:'未準備好'}]);return}
 if(poi.id==='traveler'&&questState('chain3')==='active'){
-openPanel('旅人','<p>精英怪喺廢墟深處，佢有魔法師幫手，小心啲。</p>',
-[{label:'入去打',primary:true,fn:()=>startOutsideBattle({biome:'ruins',enemies:[
-{kind:'elite',role:'warrior',lv:Math.max(100,S.lv+2),label:'廢墟精英'},
+openPanel('旅人','<p>精英怪就喺附近，佢有幫手，小心啲。</p>',
+[{label:'打啦',primary:true,fn:()=>{spawnOutsideEnemies([
+{kind:'elite',role:'warrior',lv:Math.max(100,S.lv+2),label:'廢墟精英',tag:'chain3Target'},
 {kind:'normal',role:'priest',lv:Math.max(100,S.lv)},
-{kind:'normal',role:'archer',lv:Math.max(100,S.lv)}],
-onWin:()=>{o.quests.chain3='ready';save();msg('打贏廢墟精英怪，返旅人度領獎')}})},
+{kind:'normal',role:'archer',lv:Math.max(100,S.lv)}]);msg('精英怪出現！')}},
 {label:'未準備好'}]);return}
 if(poi.id==='villager'){
 if(questState('villager')==='active'){o.quests.villager='ready';save();
@@ -1488,40 +1489,46 @@ o.hidden.got.push(idx);
 if(o.hidden.got.length>=3){o.hidden.stage=2;msg('……有啲嘢喺度等緊你')}
 else msg('執到一件舊物（'+o.hidden.got.length+'/3）');
 save();return true}
-function outsideInteract(){
-if(mode!=='field'||zone!=='outside'||panelOpen)return;
+function findInteract(){
+if(mode!=='field'||zone!=='outside')return null;
 const o=outState();
-// 散落舊物（冇標記，行埋先有反應）
 if(o.hidden.stage===1){const pts=HIDDEN_PTS[o.hidden.path].items;
 for(let i=0;i<pts.length;i++){if(o.hidden.got.includes(i))continue;
-if(Math.hypot(pts[i].x-o.gx,pts[i].y-o.gy)<=1.1){collectHiddenItem(i);return}}}
-// 任務收集物
+if(Math.abs(pts[i]-P.x)<=115)return{kind:'hiddenItem',idx:i}}}
 if(questState('shards')==='active'){const got=o.flags.shardGot||[];
 for(let i=0;i<SHARD_PTS.length;i++){if(got.includes(i))continue;
-if(Math.hypot(SHARD_PTS[i].x-o.gx,SHARD_PTS[i].y-o.gy)<=1.1){
-got.push(i);o.flags.shardGot=got;o.prog.shards=got.length;
-if(got.length>=3){o.quests.shards='ready';msg('古代碎片齊喇，返村長度')}
-else msg('古代碎片 '+got.length+'/3');save();return}}}
+if(Math.abs(SHARD_PTS[i]-P.x)<=115)return{kind:'shard',idx:i}}}
 if(questState('chain2')==='active'){const got=o.flags.herbGot||[];
 for(let i=0;i<HERB_PTS.length;i++){if(got.includes(i))continue;
-if(Math.hypot(HERB_PTS[i].x-o.gx,HERB_PTS[i].y-o.gy)<=1.1){
-got.push(i);o.flags.herbGot=got;o.prog.chain2=got.length;
-if(got.length>=3){o.quests.chain2='ready';msg('止血草齊喇，返獵人度')}
-else msg('止血草 '+got.length+'/3');save();return}}}
-// 角落舊石
-if(Math.hypot(STELE.x-o.gx,STELE.y-o.gy)<=1.25){
+if(Math.abs(HERB_PTS[i]-P.x)<=115)return{kind:'herb',idx:i}}}
+if(Math.abs(STELE.x-P.x)<=125)return{kind:'stele'};
+const poi=nearPoi(115);
+return poi?{kind:'poi',poi}:null}
+function outsideInteract(){
+if(mode!=='field'||zone!=='outside'||panelOpen)return;
+const o=outState(),it=findInteract();
+if(!it)return;
+if(it.kind==='hiddenItem'){collectHiddenItem(it.idx);return}
+if(it.kind==='shard'){const got=o.flags.shardGot||[];got.push(it.idx);
+o.flags.shardGot=got;o.prog.shards=got.length;
+if(got.length>=3){o.quests.shards='ready';msg('古代碎片齊喇，返去交俾委託人')}
+else msg('古代碎片 '+got.length+'/3');save();return}
+if(it.kind==='herb'){const got=o.flags.herbGot||[];got.push(it.idx);
+o.flags.herbGot=got;o.prog.chain2=got.length;
+if(got.length>=3){o.quests.chain2='ready';msg('止血草齊喇，返去交俾委託人')}
+else msg('止血草 '+got.length+'/3');save();return}
+if(it.kind==='stele'){
 if(o.hidden.stage===3){hiddenComplete();return}
 if(!S.job&&!o.hidden.path&&!S.eq.accessory){hiddenStart('warden');return}
 openPanel('裂開嘅石頭','<p>一塊裂開嘅石頭，風吹過嘅聲好似有人講嘢。</p>',[{label:'離開'}]);return}
-const poi=nearPoi(1.25);
-if(!poi){msg('附近冇嘢可以調查');return}
+const poi=it.poi;
 if(poi.id==='gate'){
 openPanel('城門','<p>返入城內？</p>',
 [{label:'返城',primary:true,fn:()=>enterCity()},{label:'留喺城外'}]);return}
 if(poi.id==='chest'){
 if(!hasRustySword()&&!S.job&&o.hidden.path!=='nameless'){
-const it=makeItem('normal',Math.max(100,S.lv),0,'weapon');
-it.name='普通・生鏽鐵劍';S.bag.push(it);save();
+const item=makeItem('normal',Math.max(100,S.lv),0,'weapon');
+item.name='普通・生鏽鐵劍';S.bag.push(item);save();
 openPanel('舊木箱','<p>箱入面有一把生鏽鐵劍，放入背包。</p>',[{label:'好',primary:true}]);return}
 openPanel('舊木箱','<p>箱入面空空如也。</p>',[{label:'好'}]);return}
 if(poi.id==='temple'){
@@ -1533,12 +1540,8 @@ const h=hktHour();
 if(!S.job&&!o.hidden.path&&h>=0&&h<3){hiddenStart('night');return}
 openPanel('碼頭','<p>河水好靜，船都泊晒喺度。</p>',[{label:'離開'}]);return}
 if(poi.npc){npcTalk(poi);return}
-const placeText={village:'村莊入面有村民，行埋去同佢哋傾下可以接任務。',
-forest:'森林入面有野狼同魔法師怪，行入去會遇怪。',
-mine:'礦洞口有礦工，入面有精英怪同古代碎片。',
-ruins:'廢墟入面有旅人同失蹤村民，小心遇怪。',
-bridge:'橋下面係河，過橋去東邊係舊廟同廢墟。'};
-openPanel(poi.name,'<p>'+(placeText[poi.id]||'……')+'</p>',[{label:'好'}])}
+if(poi.id==='mine'){openPanel('礦洞','<p>礦洞口黑漆漆，入面有怪聲。</p>',[{label:'離開'}]);return}
+openPanel(poi.name,'<p>……</p>',[{label:'好'}])}
 /* 隨機事件 */
 function randomEvent(){
 const o=outState(),r=Math.random();
@@ -1564,18 +1567,16 @@ openPanel('被封印嘅石門','<p>一扇石門，上面有封印嘅紋。推開
 [{label:'推開',primary:true,fn:()=>{
 if(Math.random()<0.5){const got=grantReward({coins:6000,stones:40,itemQ:2});
 openPanel('石門後面','<p>入面有個寶箱！</p><p>'+got+'</p>',[{label:'好',primary:true}])}
-else startOutsideBattle({biome:'ruins',enemies:[
-{kind:'elite',role:'mage',lv:Math.max(100,S.lv+1),label:'石門守衛'}],
-onWin:()=>{const got=grantReward({coins:8000,stones:50});
-openPanel('石門後面','<p>打贏守衛，寶箱係你嘅。</p><p>'+got+'</p>',[{label:'好',primary:true}])}})}},
+else{spawnOutsideEnemies([{kind:'elite',role:'mage',lv:Math.max(100,S.lv+1),label:'石門守衛',tag:'stoneGuard'}]);
+msg('石門守衛出現！')}}},
 {label:'唔好搞佢'}])}
-/* 城外戰鬥（切入即時動作畫面，打完返地圖） */
+/* 城外特殊敵人：直接喺大地圖出現，同野外怪一樣即時打 */
 function makeOutsideEnemy(spec,offset){
 const lv=spec.lv||Math.max(100,S.lv+ri(-2,5));
 const kind=spec.kind||'normal',R=spec.role?ROLES[spec.role]:null;
 const mul=kind==='boss'?10:kind==='elite'?3.2:1;
 const hp=Math.round(140*lvPow(lv)*mul*(R?R.hp:spec.tag==='wolf'?.85:1));
-const x=Math.max(80,Math.min(WORLD_W-80,P.x+offset));
+const x=Math.max(80,Math.min(OUT_W-80,P.x+offset));
 enemies.push({kind,role:spec.role,lv,x,y:GROUND(),vx:0,vy:0,face:x<P.x?1:-1,hp,maxhp:hp,
 atk:16*lvPow(lv)*(kind==='boss'?2.6:kind==='elite'?1.7:1)*(R?R.atk:spec.tag==='wolf'?.9:1),
 sp:(R?R.sp:spec.tag==='wolf'?150:95)+Math.min(120,lv*1.2),
@@ -1583,219 +1584,113 @@ atkT:0,cd:rnd(.3,.9),hurtT:0,run:rnd(0,6),
 scale:kind==='boss'?1.55:kind==='elite'?1.25:spec.tag==='wolf'?.9:1,
 kb:0,dmgTaken:R&&R.dmgTaken?R.dmgTaken:1,castT:rnd(1,2.2),healT:rnd(1.2,2.4),
 label:spec.label,tag:spec.tag})}
-function startOutsideBattle(opts){
-opts=opts||{};const o=outState();
-battle.active=true;battle.biome=opts.biome||'grass';battle.onWin=opts.onWin||null;
-battle.returnGx=o.gx;battle.returnGy=o.gy;
-zone='outsideBattle';mode='field';document.body.classList.remove('outsideMap');updateInteractBtn();
-enemies=[];nums=[];parts=[];projectiles=[];zones=[];
-P.x=WORLD_W/2;P.y=GROUND();P.vx=P.vy=0;P.face=1;
-camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
-const list=opts.enemies&&opts.enemies.length?opts.enemies:[{kind:'normal'}];
-list.forEach((s,i)=>makeOutsideEnemy(s,(i%2?1:-1)*(300+i*170)));
-updatePotionBtn();
-msg(opts.title||'城外遇怪！打贏先返到地圖');
-if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}
+function spawnOutsideEnemies(list){
+(list||[]).forEach((spec,i)=>makeOutsideEnemy(spec,(i%2?1:-1)*(330+i*190)));
 return true}
-function finishOutsideBattle(){
-if(!battle.active)return;
-const onWin=battle.onWin;
-battle.active=false;battle.onWin=null;
-const o=outState();o.gx=battle.returnGx;o.gy=battle.returnGy;
-o.graceUntil=Date.now()+8000;save();
-zone='outside';document.body.classList.add('outsideMap');
-enemies=[];projectiles=[];zones=[];
-msg('戰鬥結束，返到城外地圖');
-if(onWin)onWin()}
-function encounterBattle(tile){
-const o=outState(),lv=()=>Math.max(100,S.lv+ri(-2,5));
-if(tile==='forest'){
-if(questState('wolves')==='active'||Math.random()<0.6){
-const n=ri(2,3),list=[];
-for(let i=0;i<n;i++)list.push({kind:'normal',tag:'wolf',label:'野狼',lv:lv()});
-if(Math.random()<0.3)list.push({kind:'normal',role:'mage',lv:lv()});
-return startOutsideBattle({biome:'forest',title:'野狼襲擊！',enemies:list})}
-return startOutsideBattle({biome:'forest',enemies:[{kind:'normal',role:'mage',lv:lv()},{kind:'normal',lv:lv()}]})}
-if(tile==='mountain'){
-const r=Math.random();
-const kind=r<0.03?'boss':r<0.18?'elite':'normal';
-return startOutsideBattle({biome:'mine',title:kind==='boss'?'⚠ 魔法師 Boss 出現！':'礦洞遇怪！',
-enemies:[{kind,role:kind==='boss'?'mage':undefined,lv:lv()},
-{kind:'normal',role:'mage',lv:lv()}]})}
-const r=Math.random();
-const kind=r<0.03?'boss':r<0.15?'elite':'normal';
-return startOutsideBattle({biome:'ruins',title:kind==='boss'?'⚠ 魔法師 Boss 出現！':'廢墟遇怪！',
-enemies:[{kind,role:kind==='boss'?'mage':undefined,lv:lv()},
-{kind:'normal',role:Math.random()<0.5?'archer':'priest',lv:lv()}]})}
-/* 地圖更新 */
-function outsideMapUpdate(dt){
+function questTrackerHTML(){
+const active=QUESTS.filter(q=>['active','ready'].includes(questState(q.id))).slice(0,3);
+return active.length?'<br>'+active.map(q=>'📌 '+q.title+'：'+q.objective()).join('<br>'):''}
+/* 城外每幀：護送跟隨／埋伏、限時、隨機事件、嗰隻影 */
+function outsideTick(dt){
 const o=outState();
-P.atkCD=Math.max(0,P.atkCD-dt);
-let mx=joy.x,my=joy.y;
-if(keys['a']||keys['arrowleft'])mx=-1;if(keys['d']||keys['arrowright'])mx=1;
-if(keys['w']||keys['arrowup'])my=-1;if(keys['s']||keys['arrowdown'])my=1;
-const len=Math.hypot(mx,my);
-const speed=3.1*((S.job==='night'&&isNightHKT())?1.3:1);
-if(len>0.12&&!panelOpen){
-const vx=mx/Math.max(1,len)*speed*dt,vy=my/Math.max(1,len)*speed*dt;
-if(!tileBlocked(o.gx+vx,o.gy))o.gx=Math.max(0,Math.min(11,o.gx+vx));
-if(!tileBlocked(o.gx,o.gy+vy))o.gy=Math.max(0,Math.min(11,o.gy+vy));
-if(mx)P.face=Math.sign(mx);P.run+=dt*9}
-if(press.potion||keys['h']){press.potion=0;keys['h']=0;usePotion(false)}
-// 護送商人跟住行
-if(questState('escort')==='active'&&o.escort){
-const e=o.escort,d=Math.hypot(o.gx-e.x,o.gy-e.y);
-if(d>1.1){const sp=Math.min(d-0.9,2.7*dt);e.x+=(o.gx-e.x)/d*sp;e.y+=(o.gy-e.y)/d*sp}
-if(!e.ambush1&&o.gx>=5.2){e.ambush1=true;save();
-startOutsideBattle({biome:'grass',title:'埋伏！保護商人！',enemies:[
-{kind:'normal',role:'soldier',lv:Math.max(100,S.lv)},{kind:'normal',role:'archer',lv:Math.max(100,S.lv)}],
-onWin:()=>msg('打退埋伏，繼續護送商人過橋')});return}
-if(!e.ambush2&&o.gx>=6.6&&o.gy>5&&o.gy<7.5){e.ambush2=true;save();
-startOutsideBattle({biome:'grass',title:'橋邊埋伏！',enemies:[
-{kind:'elite',role:'warrior',lv:Math.max(100,S.lv+1),label:'埋伏頭目'},
-{kind:'normal',role:'mage',lv:Math.max(100,S.lv)}],
-onWin:()=>msg('打退埋伏，帶商人去橋東邊')});return}
-if(o.gx>=7.4&&e.x>=6.8){completeQuest('escort');return}}
-// 限時任務
+if(questState('escort')==='active'&&o.escort&&!panelOpen){
+const e=o.escort,d=P.x-e.x,ad=Math.abs(d);
+if(ad>95)e.x+=Math.sign(d)*Math.min(ad-85,275*dt);
+if(!e.ambush1&&P.x>=4950){e.ambush1=true;save();msg('埋伏！保護商人！');
+spawnOutsideEnemies([{kind:'normal',role:'soldier',lv:Math.max(100,S.lv)},
+{kind:'normal',role:'archer',lv:Math.max(100,S.lv)}])}
+else if(!e.ambush2&&P.x>=5800){e.ambush2=true;save();msg('橋邊埋伏！');
+spawnOutsideEnemies([{kind:'elite',role:'warrior',lv:Math.max(100,S.lv+1),label:'埋伏頭目'},
+{kind:'normal',role:'mage',lv:Math.max(100,S.lv)}])}
+else if(P.x>=6250&&e.x>=5700){completeQuest('escort');return}}
 if(questState('timed')==='active'&&o.timedDeadline){
 if(Date.now()>o.timedDeadline){failTimed();return}
-const t=poiAt('temple');
-if(Math.hypot(t.x-o.gx,t.y-o.gy)<=1.1){completeQuest('timed');return}}
-// 嗰隻影：行埋即觸發，唔受遇怪寬限期影響
-if(o.hidden.stage===2&&!panelOpen){const m=HIDDEN_PTS[o.hidden.path].monster;
-if(Math.hypot(m.x-o.gx,m.y-o.gy)<=1.1){
-startOutsideBattle({biome:'ruins',title:'……',enemies:[
-{kind:'elite',role:'warrior',lv:Math.max(100,S.lv+3),label:'無名影子'},
-{kind:'normal',role:'mage',lv:Math.max(100,S.lv+1)}],
-onWin:()=>{o.hidden.stage=3;save();msg('……返去最初嗰度')}});return}}
-// 行入新格：遇怪／隨機事件
-const tx=Math.round(o.gx),ty=Math.round(o.gy),tileKey=tx+','+ty;
-if(OM.tile!==tileKey){OM.tile=tileKey;save();
-const grace=o.graceUntil&&Date.now()<o.graceUntil;
-if(!grace&&!panelOpen){
-const terr=terrainAt(tx,ty);
-if((terr==='forest'||terr==='mountain'||terr==='ruins')&&Math.random()<0.20){
-encounterBattle(terr);return}
-if(terr!=='village'&&(!o.eventCd||Date.now()>o.eventCd)&&Math.random()<0.05){
-randomEvent();return}}}
-// HUD
-for(const n of nums){n.y-=46*dt;n.life-=dt}nums=nums.filter(n=>n.life>0);
-for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=700*dt;p.life-=dt}parts=parts.filter(p=>p.life>0);
-document.getElementById('hpfill').style.width=Math.max(0,P.hp/ST.maxhp*100)+'%';
-const need=Math.round(100*Math.pow(S.lv,1.35));
-document.getElementById('xpfill').style.width=(S.xp/need*100)+'%';
-const active=QUESTS.filter(q=>['active','ready'].includes(questState(q.id))).slice(0,3);
-document.getElementById('info').innerHTML='Lv.'+S.lv+'　HP '+Math.ceil(P.hp)+'/'+ST.maxhp+
-(jobTitle()?'　<span style="color:'+classColor()+'">「'+jobTitle()+'」</span>':'')+
-'<br>城外地圖・金幣 '+S.coins+'　石 '+S.stones+'　紅藥 ×'+S.potions+
-(active.length?'<br>'+active.map(q=>'📌 '+q.title+'：'+q.objective()).join('<br>'):'<br>去村莊接任務（行埋村民撳調查）');
-updateInteractBtn();updatePotionBtn()}
-function interactLabel(){
-const o=outState();
-if(o.hidden.stage===1){const pts=HIDDEN_PTS[o.hidden.path].items;
-for(let i=0;i<pts.length;i++)if(!o.hidden.got.includes(i)&&
-Math.hypot(pts[i].x-o.gx,pts[i].y-o.gy)<=1.1)return'調查'}
-if(Math.hypot(STELE.x-o.gx,STELE.y-o.gy)<=1.25)return'調查';
-const poi=nearPoi(1.25);
-if(!poi)return'調查';
-return poi.npc?'交談':'調查'}
+if(Math.abs(poiAt('temple').x-P.x)<=115){completeQuest('timed');return}}
+if(o.hidden.stage===2&&!hiddenShadowSpawned&&!panelOpen){
+const mx=HIDDEN_PTS[o.hidden.path].monster;
+if(Math.abs(mx-P.x)<=430){hiddenShadowSpawned=true;msg('……');
+spawnOutsideEnemies([{kind:'elite',role:'warrior',lv:Math.max(100,S.lv+3),label:'無名影子',tag:'hiddenShadow'},
+{kind:'normal',role:'mage',lv:Math.max(100,S.lv+1)}])}}
+if(!panelOpen){o.eventDist=(o.eventDist||0)+Math.abs(P.vx)*dt;
+if(o.eventDist>850){o.eventDist=0;
+const near=enemies.filter(e=>Math.abs(e.x-P.x)<520).length;
+if(P.x>2100&&(!o.eventCd||Date.now()>o.eventCd)&&near<2&&Math.random()<0.22)randomEvent()}}
+updateInteractBtn()}
+function interactLabel(){const it=findInteract();
+return it&&it.kind==='poi'&&it.poi.npc?'交談':'調查'}
 function updateInteractBtn(){
 const b=document.getElementById('interactBtn');if(!b)return;
-const show=mode==='field'&&zone==='outside'&&!document.body.classList.contains('menu');
-b.style.display=show?'flex':'none';
-if(show)b.textContent=interactLabel();
+const inOutside=mode==='field'&&zone==='outside'&&!document.body.classList.contains('menu');
+const it=inOutside?findInteract():null;
+b.style.display=it?'flex':'none';
+if(it)b.textContent=interactLabel();
 const q=document.getElementById('questLogBtn');
-if(q)q.style.display=show?'block':'none'}
-/* 地圖繪圖（方形地圖，成幅見到） */
-function drawOutsideMap(){
-const o=outState();
-const night=isNightHKT();
-const sky=ctx.createLinearGradient(0,0,0,H);
-if(night){sky.addColorStop(0,'#0a0d24');sky.addColorStop(1,'#1c1a3a')}
-else{sky.addColorStop(0,'#7fb2d9');sky.addColorStop(1,'#cfe8c9')}
-ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-if(night){ctx.fillStyle='#f5eeda';ctx.beginPath();ctx.arc(W*.85,64,24,0,7);ctx.fill();
-ctx.fillStyle='rgba(255,255,255,.7)';
-for(let i=0;i<50;i++)ctx.fillRect((i*173)%W,(i*97)%(H*.4),2,2)}
-else{ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.arc(W*.85,64,28,0,7);ctx.fill()}
-const board=Math.max(260,Math.min(W-16,H-190));
-const bx=(W-board)/2,by=Math.max(118,(H-board)/2-10),ts=board/MAP_N;
-const X=gx=>bx+(gx+0.5)*ts,Y=gy=>by+(gy+0.5)*ts;
-const terrColor={grass:['#79a95c','#6f9e54'],forest:['#3e6b35','#355e2e'],
-mountain:['#8a7f72','#7a6f63'],ruins:['#9c8a6d','#8d7c60'],
-village:['#c2a878','#b59a68'],river:['#3d7ea6','#357191'],
-bridge:['#a97c50','#9a6f45'],dock:['#8a6f4d','#7d6444']};
-for(let y=0;y<MAP_N;y++)for(let x=0;x<MAP_N;x++){
-const t=terrainAt(x,y);
-ctx.fillStyle=terrColor[t][(x+y)%2];
-ctx.fillRect(bx+x*ts,by+y*ts,ts+1,ts+1);
-ctx.font=Math.round(ts*.52)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-if(t==='forest'&&(x*7+y*3)%3===0)ctx.fillText('🌲',X(x),Y(y));
-if(t==='mountain'&&(x+y)%2===0)ctx.fillText('⛰️',X(x),Y(y));
-if(t==='river')ctx.fillText('〰️',X(x),Y(y))}
-ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1;
-for(let i=0;i<=MAP_N;i++){ctx.beginPath();ctx.moveTo(bx+i*ts,by);ctx.lineTo(bx+i*ts,by+board);ctx.stroke();
-ctx.beginPath();ctx.moveTo(bx,by+i*ts);ctx.lineTo(bx+board,by+i*ts);ctx.stroke()}
-ctx.strokeStyle='#2c2416';ctx.lineWidth=4;ctx.strokeRect(bx,by,board,board);
-// 收集物閃光
-function sparkle(x,y){ctx.font=Math.round(ts*.5)+'px system-ui';ctx.textAlign='center';
-ctx.fillText('✨',X(x),Y(y)+Math.sin(time*4+x)*2)}
-if(questState('shards')==='active'){const got=o.flags.shardGot||[];
-SHARD_PTS.forEach((p,i)=>{if(!got.includes(i))sparkle(p.x,p.y)})}
-if(questState('chain2')==='active'){const got=o.flags.herbGot||[];
-HERB_PTS.forEach((p,i)=>{if(!got.includes(i))sparkle(p.x,p.y)})}
-if(o.hidden.stage===1){const pts=HIDDEN_PTS[o.hidden.path].items;
-pts.forEach((p,i)=>{if(!o.hidden.got.includes(i)){
-ctx.fillStyle='rgba(255,255,255,'+(0.35+0.3*Math.sin(time*3+i))+')';
-ctx.beginPath();ctx.arc(X(p.x),Y(p.y),3.5,0,7);ctx.fill()}})}
+if(q)q.style.display=inOutside?'block':'none'}
+/* 城外景觀：大地圖各段唔同地貌，行到先見到，冇名牌冇標記 */
+function drawOutsideScenery(){
+const gy=GROUND(),night=isNightHKT();
+ctx.fillStyle=night?'rgba(20,24,54,.55)':'rgba(70,110,90,.35)';
+for(let i=0;i<9;i++){const hx=((i*330-camX*.35)%(W+420)+(W+420))%(W+420)-210;
+ctx.beginPath();ctx.arc(hx,gy+26,170+(i%3)*55,Math.PI,0);ctx.fill()}
+ctx.textAlign='center';ctx.textBaseline='alphabetic';
+// 村屋（無標示）
+ctx.font='76px system-ui';
+for(const hx of[880,1180,1520,1850]){const x=hx-camX;if(x>-110&&x<W+110)ctx.fillText('🏠',x,gy-4)}
+// 森林
+ctx.font='72px system-ui';
+for(let wx=2450;wx<=4550;wx+=185){const x=wx-camX;if(x<-90||x>W+90)continue;
+ctx.fillText((wx/185)%2?'🌲':'🌳',x,gy-2)}
+// 河同橋
+{const rx=5150-camX;if(rx<W+600&&rx+500>-100){
+ctx.fillStyle=night?'#1d4e6b':'#3d7ea6';ctx.fillRect(rx,gy+6,500,H-gy);
+ctx.fillStyle='#8a6238';ctx.fillRect(rx-30,gy-14,560,16);
+ctx.fillStyle='#6e4c28';for(let i=0;i<12;i++)ctx.fillRect(rx-20+i*48,gy-14,7,30);
+ctx.font='40px system-ui';ctx.fillText('🌉',rx+250,gy-46)}}
+// 山／礦洞
+ctx.font='96px system-ui';
+for(let wx=6500;wx<=7950;wx+=360){const x=wx-camX;if(x<-130||x>W+130)continue;
+ctx.fillText('⛰️',x,gy-2)}
+// 地點建築（行到先見，冇名牌）
+ctx.font='84px system-ui';
+for(const poi of POIS){if(poi.npc||poi.id==='gate')continue;
+const x=poi.x-camX;if(x<-120||x>W+120)continue;
+ctx.fillText(poi.icon,x,gy-4)}
 // 角落舊石（冇標記）
-ctx.font=Math.round(ts*.55)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-ctx.fillText('🪨',X(STELE.x),Y(STELE.y));
-// 地點同 NPC
-for(const p of POIS){
-if(p.id==='merchant'&&questState('escort')==='active')continue;
-ctx.font=Math.round(ts*.62)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-ctx.fillText(p.icon,X(p.x),Y(p.y)-ts*.12);
-ctx.font='900 '+Math.max(10,Math.round(ts*.3))+'px system-ui';
-ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=3;
-ctx.strokeText(p.name,X(p.x),Y(p.y)+ts*.34);ctx.fillStyle='#fff';
-ctx.fillText(p.name,X(p.x),Y(p.y)+ts*.34);
-let mark=null;
-for(const q of QUESTS){
-if(q.turnin===p.id&&questState(q.id)==='ready')mark='？';
-else if(q.giver===p.id&&questAvailable(q)&&!mark)mark='！'}
-if(mark){ctx.font='900 '+Math.round(ts*.55)+'px system-ui';
-ctx.fillStyle=mark==='？'?'#7df':'#ffd23f';
-ctx.strokeText(mark,X(p.x)+ts*.32,Y(p.y)-ts*.38);
-ctx.fillText(mark,X(p.x)+ts*.32,Y(p.y)-ts*.38)}}
-// 護送商人
-if(questState('escort')==='active'&&o.escort){
-ctx.font=Math.round(ts*.62)+'px system-ui';ctx.textAlign='center';
-ctx.fillText('🧳',X(o.escort.x),Y(o.escort.y)-ts*.12);
-ctx.font='900 '+Math.max(10,Math.round(ts*.3))+'px system-ui';
-ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=3;
-ctx.strokeText('商人',X(o.escort.x),Y(o.escort.y)+ts*.34);
-ctx.fillStyle='#ffd23f';ctx.fillText('商人',X(o.escort.x),Y(o.escort.y)+ts*.34)}
-// 玩家
-const px=X(o.gx),py=Y(o.gy),bob=Math.abs(Math.sin(P.run))*3;
+{const x=STELE.x-camX;if(x>-90&&x<W+90){ctx.font='58px system-ui';ctx.fillText('🪨',x,gy-2)}}
+// 任務收集物：行近先見到閃光，唔上小地圖
+const o=outState();
+function sparkle(wx){const x=wx-camX;if(x<-60||x>W+60)return;
+ctx.font='34px system-ui';ctx.fillText('✨',x,gy-26+Math.sin(time*4+wx)*4)}
+if(questState('shards')==='active'){const got=o.flags.shardGot||[];
+SHARD_PTS.forEach((wx,i)=>{if(!got.includes(i))sparkle(wx)})}
+if(questState('chain2')==='active'){const got=o.flags.herbGot||[];
+HERB_PTS.forEach((wx,i)=>{if(!got.includes(i))sparkle(wx)})}
+if(o.hidden.stage===1){const pts=HIDDEN_PTS[o.hidden.path].items;
+pts.forEach((wx,i)=>{if(o.hidden.got.includes(i))return;const x=wx-camX;
+if(x<-60||x>W+60)return;
+ctx.fillStyle='rgba(255,255,255,'+(0.35+0.3*Math.sin(time*3+i))+')';
+ctx.beginPath();ctx.arc(x,gy-18,4,0,7);ctx.fill()})}
+// 人物：企喺大地圖，冇名牌、冇！？標記，行埋撳交談先知係邊個
+ctx.font='46px system-ui';
+for(const poi of POIS){if(!poi.npc)continue;
+if(poi.id==='merchant'&&questState('escort')==='active')continue;
+const x=poi.x-camX;if(x<-80||x>W+80)continue;
 ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();
-ctx.ellipse(px,py+ts*.34,ts*.26,ts*.09,0,0,7);ctx.fill();
-ctx.strokeStyle=classColor();ctx.lineWidth=4;ctx.lineCap='round';
-ctx.beginPath();ctx.arc(px,py-ts*.34-bob,ts*.17,0,7);ctx.stroke();
-ctx.beginPath();ctx.moveTo(px,py-ts*.17-bob);ctx.lineTo(px,py+ts*.14-bob);
-ctx.moveTo(px,py+ts*.14-bob);ctx.lineTo(px-ts*.18,py+ts*.36);
-ctx.moveTo(px,py+ts*.14-bob);ctx.lineTo(px+ts*.18,py+ts*.36);
-ctx.moveTo(px,py-ts*.05-bob);ctx.lineTo(px+P.face*ts*.3,py+ts*.08-bob);ctx.stroke();
-if(jobTitle()){ctx.font='900 '+Math.max(11,Math.round(ts*.32))+'px system-ui';
-ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.textAlign='center';
-ctx.strokeText('「'+jobTitle()+'」',px,py-ts*.66-bob);
-ctx.fillStyle=classColor();ctx.fillText('「'+jobTitle()+'」',px,py-ts*.66-bob)}
-ctx.font='900 15px system-ui';ctx.textAlign='center';
-ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=3;
-const hint='搖桿行路・行埋地點／村民撳「'+interactLabel()+'」・左邊城門返城';
-ctx.strokeText(hint,W/2,by+board+24);ctx.fillStyle='#fff';
-ctx.fillText(hint,W/2,by+board+24);
-ctx.textBaseline='alphabetic'}
+ctx.ellipse(x,gy+8,22,6,0,0,7);ctx.fill();
+ctx.fillText(poi.icon,x,gy-2+Math.sin(time*2+poi.x)*2)}
+if(questState('escort')==='active'&&o.escort){
+const x=o.escort.x-camX;
+if(x>-80&&x<W+80){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();
+ctx.ellipse(x,gy+8,22,6,0,0,7);ctx.fill();
+ctx.font='46px system-ui';ctx.fillText('🧳',x,gy-2)}}
+}
+function drawOutsideGround(){
+const gy=GROUND();
+for(const r of OUT_REGIONS){const x=r.from-camX,w=r.to-r.from;
+if(x+w<0||x>W)continue;ctx.fillStyle=r.color;ctx.globalAlpha=.55;
+ctx.fillRect(x,gy,w,H-gy);ctx.globalAlpha=1}
+ctx.fillStyle='rgba(0,0,0,.18)';
+for(let x=-54;x<W+54;x+=54)ctx.fillRect(x-(camX%54),gy+18+((x+540)%3)*12,30,5)}
 document.getElementById('interactBtn').onclick=()=>outsideInteract();
 document.getElementById('questLogBtn').onclick=()=>openQuestLog();
 document.getElementById('opClose').onclick=()=>closePanel();
@@ -2032,8 +1927,6 @@ catch(e){prompt('複製呢段 Rules：',ARENA_RULES)}};
 window.__ic={update,draw,lvPow,levelDiff,dealtFactor,takenFactor,overBonus,dropBonus,WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,myArenaState,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,unequip,enhanceEquipped,enhanceItem,renderBag,EQ_LV_COST,raiseItemLevel,raiseEquippedLevel,goHome,restoreFieldHp,POTION,POTION_PRICE,potionPrice,buyPotion,usePotion,renderShop,openShop,zone:()=>zone,dungeon,ROLES,startDungeon,openDungeon,projectiles:()=>projectiles,zones:()=>zones,enterOutside,enterCity,gateTick,GATE_X,OUT_GATE_X,GATE_LV,
 doAtk,doDodge,doUlt,outState,QUESTS,questDef,questState,questProg,questAvailable,acceptQuest,completeQuest,
 outsideInteract,openQuestLog,openPanel,closePanel,npcTalk,randomEvent,
-startOutsideBattle,finishOutsideBattle,encounterBattle,terrainAt,tileBlocked,nearPoi,poiAt,
-CLASS_INFO,classColor,jobTitle,isNightHKT,hktHour,setNightOverride:v=>{nightOverride=v},
-hasRustySword,hiddenStart,hiddenComplete,collectHiddenItem,HIDDEN_PTS,STELE,POIS,OM,battle,
-zoneSet:z=>{zone=z},drawOutsideMap,outsideMapUpdate};
+spawnOutsideEnemies,makeOutsideEnemy,outsideTick,findInteract,nearPoi,poiAt,OUT_W,CITY_W,OUT_REGIONS,POIS,worldW:()=>WORLD_W,
+zoneSet:z=>{zone=z},drawOutsideScenery};
 </script></body></html>
