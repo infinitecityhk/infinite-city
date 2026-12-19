@@ -28,6 +28,23 @@ input,select{background:#0d1226;color:#fff;border:1px solid #445;padding:9px;bor
 </main>
 <script>
 "use strict";
+/* ===== Firebase 設定（真人擂台／排行榜）=====
+   將 null 換成你 Firebase 專案嘅 web config 先會啟用真人模式，例如：
+   const FIREBASE_CONFIG={apiKey:"...",authDomain:"...",projectId:"...",appId:"..."};
+   未設定時自動用模擬 NPC 對手。設定步驟見 README。 */
+const FIREBASE_CONFIG=null;
+let fbDb=null,fbReady=false,fbRows=null;
+function fbMode(){return FIREBASE_CONFIG?"真人模式（Firebase）":"模擬模式（未設定 Firebase，對手係 NPC）"}
+async function fbInit(){if(!FIREBASE_CONFIG||fbReady)return fbReady;
+ try{await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
+ await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
+ firebase.initializeApp(FIREBASE_CONFIG);fbDb=firebase.firestore();fbReady=true;await fbFetch();await fbSubmit();return true}
+ catch(e){console.warn("Firebase init failed",e);return false}}
+function loadScript(src){return new Promise((res,rej)=>{let t=document.createElement("script");t.src=src;t.onload=res;t.onerror=rej;document.head.appendChild(t)})}
+async function fbSubmit(){if(!fbReady)return;try{await fbDb.collection("infiniteCityPlayers").doc(S.name).set({name:S.name,level:S.level,floor:S.floor,score:S.floor*97+S.level*13,atk:stats().atk,hp:stats().hp,updatedAt:Date.now()},{merge:true})}catch(e){console.warn(e)}}
+async function fbFetch(){if(!fbReady)return null;try{let q=await fbDb.collection("infiniteCityPlayers").orderBy("score","desc").limit(100).get();
+ fbRows=q.docs.map(d=>d.data());return fbRows}catch(e){console.warn(e);return null}}
+
 const $=id=>document.getElementById(id);
 const QUAL=[["普通",1],[ "稀有",1.5],["史詩",2.2],["傳說",3.2],["神話",4.5]];
 const DROPS={normal:[60,25,10,3,1],elite:[30,40,20,8,2],boss:[0,35,40,20,5],arena:[20,35,30,12,3]};
@@ -52,7 +69,9 @@ let st=stats(),mult=kind==="elite"?3:kind==="boss"?10:kind==="arena"?4:1;
 let maxhp=Math.round(st.atk*(3+lv*.05)*mult);
 let rate=kind==="boss"?.055:kind==="elite"?.06:kind==="arena"?.05:.035;let atk=Math.round(st.hp*rate+st.def*.45);
 return{kind,lv,name:kind==="arena"?"擂台對手（模擬NPC）":kind==="boss"?"Boss・"+MON[lv%10]:(kind==="elite"?"精英・":"")+MON[Math.floor(Math.random()*10)],hp:maxhp,maxhp,atk,def:Math.round(lv*.25)}}
-function start(kind){if(enemy)return;enemy=makeEnemy(kind);potionsUsed=0;telegraph=false;log(`遭遇 Lv.${enemy.lv} ${enemy.name}！`);clearInterval(enemyTimer);enemyTimer=setInterval(enemyTurn,1700);render()}
+async function start(kind){if(enemy)return;enemy=makeEnemy(kind);
+if(kind==="arena"&&FIREBASE_CONFIG){await fbInit();let pool=(fbRows||[]).filter(r=>r.name!==S.name&&Math.abs((r.floor||1)-S.floor)<=3);
+ if(pool.length){let o=pool[Math.floor(Math.random()*pool.length)];enemy.name="真人玩家・"+o.name;enemy.lv=o.level||S.level;enemy.maxhp=enemy.hp=Math.max(50,o.hp||enemy.hp);enemy.atk=Math.max(1,Math.round((o.atk||10)*.55))}}potionsUsed=0;telegraph=false;log(`遭遇 Lv.${enemy.lv} ${enemy.name}！`);clearInterval(enemyTimer);enemyTimer=setInterval(enemyTurn,1700);render()}
 function endEnemy(){enemy=null;clearInterval(enemyTimer);telegraph=false}
 function damagePlayer(raw){if(Date.now()<invulnUntil){counterUntil=Date.now()+2000;log("閃避成功！反擊窗口開啟！");render();return}
 let dmg=Math.max(1,Math.round(raw-stats().def*.45*(0.85+Math.random()*.3)));hp-=dmg;document.body.classList.remove("flash");void document.body.offsetWidth;document.body.classList.add("flash");log(`${enemy.name} 造成 ${dmg} 傷害。`);
@@ -76,7 +95,7 @@ function rollSkill(source){let rate={normal:2,elite:8,boss:25,arena:10,quest:30}
 let s=SKILLS[Math.floor(Math.random()*SKILLS.length)][0];S.skills[s]=(S.skills[s]||0)+1;log(`獲得技能書《${s}》Lv.${S.skills[s]}${S.skills[s]>1?"（重複轉技能經驗）":""}`)}
 function win(){let e=enemy;endEnemy();S.kills++;
 let xp=Math.round(e.lv*10*regionMult()*(e.kind==="elite"?3:e.kind==="boss"?8:e.kind==="arena"?1:1));
-if(e.kind==="arena"){xp=Math.round(xpNeed(S.level)*.15);S.floor=Math.min(100,S.floor+1);S.arenaCount++;S.gold+=S.level*20;if(S.arenaCount%3===0)triggerQuest("擂台隱藏任務")}
+if(e.kind==="arena"){xp=Math.round(xpNeed(S.level)*.15);S.floor=Math.min(100,S.floor+1);S.arenaCount++;fbSubmit().then(fbFetch);S.gold+=S.level*20;if(S.arenaCount%3===0)triggerQuest("擂台隱藏任務")}
 else S.gold+=Math.round(e.lv*3*(e.kind==="boss"?10:e.kind==="elite"?3:1));
 gainXp(xp);rollDrop(e.kind==="arena"?"arena":e.kind);rollSkill(e.kind);
 if(Math.random()<.25){S.potions++;log("獲得藥水 x1")}
@@ -92,7 +111,7 @@ S.potions--;potionsUsed++;potionReady=Date.now()+8000;hp=Math.min(stats().hp,hp+
 function flee(){if(!enemy)return;if(Math.random()<.75){log("成功逃跑。");endEnemy()}else{log("逃跑失敗！");damagePlayer(enemy.atk)}render()}
 function triggerQuest(src){if(S.quest)return;S.quest={name:src||"隱藏任務",need:3,done:0};log("觸發隱藏任務：擊敗 3 隻怪物！")}
 function arenaOpen(){let h=parseInt(new Date().toLocaleString("en-GB",{timeZone:"Asia/Hong_Kong",hour:"2-digit",hour12:false}));return h===20}
-function leaderboard(){let rows=[];for(let i=0;i<100;i++)rows.push({name:"模擬NPC・"+(i+1),floor:100-i,score:10000-i*73});
+function leaderboard(){if(fbReady&&fbRows&&fbRows.length){let rows=fbRows.map(r=>({name:r.name+(r.name===S.name?"（你）":""),floor:r.floor,score:r.score}));if(!rows.some(r=>r.name.includes("（你）")))rows.push({name:S.name+"（你）",floor:S.floor,score:S.floor*97+S.level*13});rows.sort((a,b)=>b.score-a.score);return rows.slice(0,100)}let rows=[];for(let i=0;i<100;i++)rows.push({name:"模擬NPC・"+(i+1),floor:100-i,score:10000-i*73});
 rows.push({name:S.name+"（你）",floor:S.floor,score:S.floor*97+S.level*13});rows.sort((a,b)=>b.score-a.score);return rows.slice(0,100)}
 function claimReward(){let today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Hong_Kong"});if(S.claimedDay===today){log("今日擂台獎勵已領。");return}
 let rank=leaderboard().findIndex(r=>r.name.includes("（你）"))+1;let reward=rank<=10?5000:rank<=50?2000:rank<=100?800:200;S.gold+=reward;S.claimedDay=today;log(`擂台排名第 ${rank}，領取 ${reward} 金幣。`);save();render()}
@@ -114,10 +133,10 @@ if(view==="field")v.innerHTML=b+`<div class="card"><h2>野外（${Math.floor((S.
 <button class="alt" onclick="hp=stats().hp;render()">回城休息（免費回滿）</button></div>`;
 else if(view==="arena"){let open=arenaOpen();let rows=leaderboard();
 v.innerHTML=b+`<div class="card"><h2>百層擂台 ${S.floor}/100 層</h2>
-<p class="small">開放時間：每日 20:00–21:00（香港時間）。而家${open?"開放中":"未開放"}。<br>注意：網頁單機版，對手係模擬 NPC，唔係真人即時配對。配對同層 ±3 層強度，贏升1層，50層以上輸跌1層。</p>
+<p class="small">開放時間：每日 20:00–21:00（香港時間）。而家${open?"開放中":"未開放"}。<br>模式：${fbMode()}。${FIREBASE_CONFIG?"對手來自真人玩家快照（非同步擂台，唔係即時連線對戰）。":"設定 Firebase 後會變真人快照擂台，見說明頁。"}配對同層 ±3 層強度，贏升1層，50層以上輸跌1層。</p>
 <button onclick="start('arena')" ${enemy||!open?"disabled":""}>挑戰擂台</button>
 <button class="gold" onclick="claimReward()">領取前100名獎勵</button>
-<h2>排行榜（模擬）</h2><table><tr><th>名次</th><th>玩家</th><th>層數</th></tr>
+<h2>排行榜（${FIREBASE_CONFIG?"真人":"模擬"}）</h2><table><tr><th>名次</th><th>玩家</th><th>層數</th></tr>
 ${rows.slice(0,20).map((r,i)=>`<tr><td>${i+1}</td><td>${r.name}</td><td>${r.floor}</td></tr>`).join("")}</table>
 <p class="small">獎勵：前10名 5000 金幣／前50名 2000／前100名 800，每日一次。</p></div>`}
 else if(view==="quest"){if(!S.quest&&Date.now()>S.questAt)triggerQuest();
@@ -136,7 +155,8 @@ else v.innerHTML=`<div class="card"><h2>說明</h2><p class="small">
 閃避：0.8秒無敵幀，冷卻1.5秒；成功閃避開反擊窗口（2.5倍傷害）。<br>
 藥水：回35% HP，冷卻8秒，每場最多3瓶。<br>
 死亡：普通怪扣8%金幣+5%經驗進度；精英／擂台12%+8%；Boss 20%+15%。<br>
-擂台：20:00–21:00 HKT，模擬NPC對手，前100名有獎勵。<br>
+擂台：20:00–21:00 HKT，前100名有獎勵。而家模式：${fbMode()}。<br>
+真人模式設定：1) 去 console.firebase.google.com 開專案 2) 加 Web app，抄 firebaseConfig 3) 開 Firestore Database 4) 將 index.html 入面 FIREBASE_CONFIG=null 換成你嘅 config 5) Firestore Rules 容許 infiniteCityPlayers 讀寫（範例見 README）。<br>
 掉落率、保底、技能書、強化上限+20（每級+5%）跟規格表。</p></div>`;
 save()}
 function equipItem(i){let e=S.bag[i];let old=S.equip[e.slot];if(old)e.enh=Math.max(e.enh,Math.floor(old.enh*.5));S.equip[e.slot]=e;S.bag.splice(i,1);if(old)S.bag.push(old);hp=Math.min(hp,stats().hp);log("已裝備 "+e.name);render()}
@@ -146,5 +166,5 @@ function alloc(k){if(S.peak<=0){log("冇巔峰點數（70級後先有）。");re
 // quest progress hook
 let _win=win;win=function(){let wasQuest=S.quest;_win();if(wasQuest&&S.quest){S.quest.done++;if(S.quest.done>=S.quest.need){log("隱藏任務完成！");S.quest=null;S.questAt=Date.now()+(300+Math.random()*180)*1000;rollDrop("boss");rollSkill("quest");save();render()}}};
 setInterval(()=>{if(view==="arena")render()},30000);
-render();log("歡迎嚟到《無限城》。主畫面三大分類：擂台／野外／隱藏任務。");
+fbInit().then(()=>render());render();log("歡迎嚟到《無限城》。主畫面三大分類：擂台／野外／隱藏任務。");
 </script></body></html>

@@ -11,3 +11,22 @@
 - 技能書、隱藏任務、70 級後巔峰點數
 - 百層擂台每日 20:00–21:00（香港時間）開放，前100名有獎勵同排行榜；網頁單機版，對手係模擬 NPC，唔係真人即時配對
 - 進度存 localStorage
+
+## 真人擂台／排行榜（Firebase，可選）
+未設定時係模擬模式（NPC 對手），遊戲會標明模式。啟用真人模式：
+1. 去 https://console.firebase.google.com 開新專案
+2. 加 Web app（</>），抄低 `firebaseConfig`
+3. 左邊 Build → Firestore Database → 建立資料庫
+4. 將 `index.html` 入面 `const FIREBASE_CONFIG=null;` 換成你嘅 config 物件
+5. Firestore → Rules 貼上（只開遊戲集合，正式上線前再收緊）：
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /infiniteCityPlayers/{player} {
+      allow read, write: if true;
+    }
+  }
+}
+```
+之後擂台對手會來自真人玩家快照（非同步，唔係即時連線對戰），排行榜顯示真人前 100 名。注意：上面 Rules 係公開讀寫，任何人都可以改分數，只適合朋友之間玩；要防作弊需要 Firebase Auth + 伺服器驗證。
