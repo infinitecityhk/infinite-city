@@ -186,6 +186,7 @@ const SMELT_STONES=[1,3,8,20,50]; // 白1 藍3 紫8 金20 紅50
 const smeltValue=it=>SMELT_STONES[it.q];
 const ENH_SUCCESS=t=>t<=10?100:Math.max(45,95-(t-10)*5); // 升到+11起:90,85,... +20:45%
 const ENH_COST=t=>t<=10?1:2+Math.floor((t-11)/3);        // 強化石消耗
+const EQ_LV_COST=it=>Math.max(50,Math.round(5*Math.pow(it.lv,1.5)*Math.pow(QUALITY[it.q].mult,2)/10)*10); // 金幣升裝備等級（同強化+分開）：成本跟裝備等級^1.5同品質倍率^2陡升，唔可以超過玩家等級
 const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
 let uid=1;
 
@@ -193,7 +194,7 @@ let uid=1;
 const SAVE_KEY='infinite-city-v2';
 const SAVE_KEYS=[SAVE_KEY,'infinite-city-v1','infinite-city'];
 function defaultSave(){return{lv:1,xp:0,coins:0,stones:0,bag:[],eq:{weapon:null,armor:null,shoes:null,accessory:null},
-pityRare:0,pityLegend:0,normalSinceBoss:0,kills:0,name:'',floor:1,wins:0,pid:'',savedAt:0,monLv:0,redeemed:[],balanceV:2}}
+pityRare:0,pityLegend:0,normalSinceBoss:0,kills:0,name:'',floor:1,wins:0,pid:'',savedAt:0,monLv:0,redeemed:[],balanceV:2,hp:null}} // hp=當前血量（null=舊存檔未記錄，當滿血）；返主選單再入野外唔回血
 let S=defaultSave(),saveLoaded=false,saveOK=true;
 function sanitizeSave(d){
 const s=Object.assign(defaultSave(),d||{});
@@ -202,6 +203,7 @@ s.coins=Math.max(0,Math.floor(+s.coins)||0);s.stones=Math.max(0,Math.floor(+s.st
 s.kills=Math.max(0,Math.floor(+s.kills)||0);
 s.floor=Math.max(1,Math.floor(+s.floor)||1);s.wins=Math.max(0,Math.floor(+s.wins)||0);
 s.monLv=Math.min(999,Math.max(0,Math.floor(+s.monLv)||0)); // 0 = 跟玩家等級
+s.hp=(s.hp==null||!isFinite(+s.hp))?null:Math.max(0,+s.hp); // 當前血量跟存檔；0=已死亡，入野外先復活回滿
 if(!Array.isArray(s.bag))s.bag=[];
 const eq={weapon:null,armor:null,shoes:null,accessory:null};
 if(s.eq&&typeof s.eq==='object')for(const k in eq)if(s.eq[k]&&typeof s.eq[k]==='object')eq[k]=s.eq[k];
@@ -231,7 +233,10 @@ if(raw){const d=JSON.parse(raw);if(d&&typeof d==='object'){S=sanitizeSave(d);sav
 if(!S.pid)S.pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function setSaveState(t,bad){const el=document.getElementById('saveState');
 if(el){el.textContent=t;el.classList.toggle('bad',!!bad)}}
+function syncHpToSave(){try{if(typeof mode!=='undefined'&&mode==='arena')return; // 擂台血量同野外分開，唔覆寫野外血量
+if(P&&ST.maxhp)S.hp=Math.max(0,Math.min(ST.maxhp,P.hp))}catch(e){}}
 function save(){
+syncHpToSave();
 S.savedAt=Date.now();
 try{const raw=JSON.stringify(S);localStorage.setItem(SAVE_KEY,raw);
 if(localStorage.getItem(SAVE_KEY)!==raw)throw new Error('read-back mismatch');
@@ -255,7 +260,7 @@ function importSave(){
 const code=prompt('貼上存檔碼（會覆蓋而家嘅進度）：');if(!code)return false;
 try{const d=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
 if(!d||typeof d!=='object'||!('lv'in d))throw new Error('bad');
-S=sanitizeSave(d);save();calcStats();P.hp=ST.maxhp;
+S=sanitizeSave(d);P.hp=S.hp==null?Infinity:S.hp;calcStats();if(S.hp==null)P.hp=ST.maxhp;save();
 msg('匯入成功！Lv.'+S.lv);return true;
 }catch(e){msg('存檔碼唔正確，冇匯入');return false}}
 
@@ -291,14 +296,14 @@ it.subs.push({k:s.k,label:s.label,v:s.k==='def'?+v.toFixed(1):Math.max(1,Math.ro
 return it;
 }
 function mainText(it){const m=it.main,out=[];
-if(m.atk)out.push('攻擊 +'+m.atk);if(m.atkSpd)out.push('攻速 +'+Math.round(m.atkSpd*100)+'%');
-if(m.range)out.push('攻擊範圍 +'+m.range);if(m.def)out.push('防禦 +'+m.def);
-if(m.hp)out.push('血量 +'+m.hp);if(m.speed)out.push('移速 +'+m.speed);
+if(m.atk)out.push('攻擊 +'+Math.round(m.atk));if(m.atkSpd)out.push('攻速 +'+Math.round(m.atkSpd*100)+'%');
+if(m.range)out.push('攻擊範圍 +'+Math.round(m.range));if(m.def)out.push('防禦 +'+(+m.def.toFixed(1)));
+if(m.hp)out.push('血量 +'+Math.round(m.hp));if(m.speed)out.push('移速 +'+Math.round(m.speed));
 if(m.dodgeCD)out.push('閃避冷卻 -'+Math.round(m.dodgeCD*100)+'%');
-if(m.crit)out.push('暴擊率 +'+m.crit+'%');if(m.critDmg)out.push('暴擊傷害 +'+m.critDmg+'%');
+if(m.crit)out.push('暴擊率 +'+(+m.crit.toFixed(1))+'%');if(m.critDmg)out.push('暴擊傷害 +'+Math.round(m.critDmg)+'%');
 if(m.ultCD)out.push('大招冷卻 -'+Math.round(m.ultCD*100)+'%');
 return out.join('・')}
-function subText(it){return it.subs.map(s=>{const p=SUB_POOL.find(x=>x.k===s.k);return s.label+' '+(p?p.fmt(s.v):s.v)}).join('・')}
+function subText(it){return it.subs.map(s=>{const p=SUB_POOL.find(x=>x.k===s.k);const v=(s.k==='hp'||s.k==='speed'||s.k==='critDmg')?Math.round(s.v):+s.v.toFixed(1);return s.label+' '+(p?p.fmt(v):v)}).join('・')}
 
 /* ===== 角色數值（等級 + 裝備，強化每級+5%） ===== */
 const P={x:0,y:0,vx:0,vy:0,face:1,lockFace:1,hp:100,atkT:0,atkCD:0,dodgeT:0,dodgeCD:0,ultCD:0,hurtT:0,onGround:true,run:0,kb:0,kbT:0};
@@ -322,9 +327,10 @@ ST.atk=Math.round(ST.atk*(1+atkPct/100));ST.maxhp=Math.round(ST.maxhp);ST.def=+S
 ST.crit=Math.min(60,ST.crit);ST.dodgeCDMax=Math.max(.6,1.5*(1-dodgeCut));
 ST.ultCDMax=Math.max(2,5*(1-ultCut));ST.range=Math.round(ST.range);
 if(P.hp>ST.maxhp)P.hp=ST.maxhp;
+syncHpToSave();
 return ST;
 }
-calcStats();P.hp=ST.maxhp;
+P.hp=S.hp==null?Infinity:S.hp;calcStats();if(S.hp==null)P.hp=ST.maxhp; // 載入存檔血量，唔自動回滿（舊存檔冇記錄先滿血）
 if(save())setSaveState((saveLoaded?'✓ 已載入存檔':'✓ 新存檔已建立')+' Lv.'+S.lv+'・背包 '+S.bag.length+' 件・第 '+S.floor+' 層');
 
 /* ===== 畫面 / 輸入 ===== */
@@ -360,13 +366,18 @@ function msg(t){const m=document.getElementById('msg');m.textContent=t;
 clearTimeout(msgTimer);msgTimer=setTimeout(()=>{if(m.textContent===t)m.textContent=''},1600)}
 
 /* ===== 主畫面三掣 ===== */
+function restoreFieldHp(){calcStats();P.hp=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));return P.hp}
 function startField(){mode='field';document.body.classList.remove('menu');document.getElementById('start').style.display='none';closeBagFn();
-calcStats();P.x=WORLD_W/2;P.y=GROUND();P.vx=P.vy=0;P.hp=ST.maxhp;camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
+calcStats();P.x=WORLD_W/2;P.y=GROUND();P.vx=P.vy=0;
+// 返主選單再入嚟唔回血：用存檔血量；只有死亡（hp<=0）復活或者舊存檔冇記錄先回滿，升級回滿喺 gainXP
+P.hp=(S.hp==null||S.hp<=0)?ST.maxhp:Math.min(ST.maxhp,S.hp);S.hp=P.hp;
+camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
 P.atkT=P.atkCD=P.dodgeT=P.dodgeCD=P.ultCD=0;enemies=[];nums=[];parts=[];
 for(let i=0;i<4;i++)spawn();save();
 if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}}
-function goHome(){save();if(mode==='arena')leaveArena(false);mode='field';
-running=false;document.body.classList.add('menu');document.getElementById('start').style.display='flex';draw()}
+function goHome(){save();const wasArena=mode==='arena';if(wasArena)leaveArena(false);mode='field';
+if(wasArena)restoreFieldHp(); // 擂台血量唔帶返野外，野外血量照存檔
+save();running=false;document.body.classList.add('menu');document.getElementById('start').style.display='flex';draw()}
 document.getElementById('fieldBtn').onclick=startField;
 document.getElementById('arenaBtn').onclick=openArena;
 document.getElementById('questBtn').onclick=()=>msg('隱藏任務・即將開放');
@@ -495,7 +506,7 @@ return{before,after:{lv:S.lv,atk:ST.atk,maxhp:ST.maxhp},dropped:before.lv>S.lv};
 function hurtPlayer(raw,srcLv){if(P.dodgeT>0||P.hp<=0)return;
 // 防禦減傷跟等級縮放（唔會高級就無敵）；越級受傷加重
 const d=Math.max(1,raw*takenFactor(srcLv)/(1+ST.def/(25*lvPow(S.lv))));
-P.hp-=d;P.hurtT=.25;shake=Math.max(shake,5);
+P.hp-=d;if(mode!=='arena')S.hp=Math.max(0,P.hp);P.hurtT=.25;shake=Math.max(shake,5);
 dmgNum(P.x,P.y-112,'-'+Math.round(d),'#f44');burst(P.x,P.y-60,'#f44',8);
 if(P.hp<=0){P.hp=0;
 if(mode==='arena'){arenaLose('你被擊敗');return}
@@ -562,6 +573,7 @@ document.getElementById('stats').innerHTML=
 '移速 '+Math.round(ST.speed)+'　攻速 ×'+ST.atkSpd.toFixed(2)+'　範圍 '+ST.range+
 '　閃避冷卻 '+ST.dodgeCDMax.toFixed(2)+'秒　大招冷卻 '+ST.ultCDMax.toFixed(2)+'秒<br>'+
 '<span style="color:#aab">裝備屬性跟裝備等級（每級×1.06），唔可以著高過自己等級嘅裝；越級打怪傷害受壓制、受傷加重，但經驗／金幣／跌裝有獎勵（越10級：經驗金幣×2.5、跌裝×3）<br>'+'保底：稀有 '+S.pityRare+'/10・傳說 '+S.pityLegend+'/50・Boss '+S.normalSinceBoss+'/1000<br>'+
+'金幣可以升裝備等級（同強化 + 分開，成本跟裝備等級同品質陡升，唔可以超過你嘅等級）；當前血量跟存檔，返主選單再入野外唔回血，只有升級／死亡復活先回滿。<br>'+
 '存檔只存在呢個瀏覽器＋呢個網址；換 app／瀏覽器開會係新存檔，用「匯出／匯入存檔」搬進度。固定用同一條連結玩。</span>';
 document.getElementById('eqRow').innerHTML=SLOT_KEYS.map(k=>{
 const it=S.eq[k];
@@ -572,9 +584,12 @@ return '<div class="eqSlot" style="border-color:'+q.color+'"><b>'+SLOTS[k].name+
    '<br><button class="unequip" data-equnequip="'+k+'">卸下</button>'+
    '<button class="enh" data-eqenh="'+k+'" '+(it.enh>=20?'disabled':'')+'>'+
    (it.enh>=20?'已滿 +20':'強化 +'+target+'（'+ENH_COST(target)+'石・成功'+ENH_SUCCESS(target)+'%）')+'</button>'+
+   '<button class="enh" data-eqlv="'+k+'" '+(it.lv>=S.lv?'disabled style="opacity:.45"':'')+'>'+
+   (it.lv>=S.lv?'裝備等級上限 Lv.'+S.lv:'升裝備等級 Lv.'+(it.lv+1)+'（'+EQ_LV_COST(it)+'金幣）')+'</button>'+
    '<button data-eqsmelt="'+k+'">熔煉 +'+smeltValue(it)+'石</button></div>'}).join('');
  document.querySelectorAll('[data-equnequip]').forEach(b=>b.onclick=()=>unequip(b.dataset.equnequip));
  document.querySelectorAll('[data-eqenh]').forEach(b=>b.onclick=()=>enhanceEquipped(b.dataset.eqenh));
+ document.querySelectorAll('[data-eqlv]').forEach(b=>b.onclick=()=>raiseEquippedLevel(b.dataset.eqlv));
  document.querySelectorAll('[data-eqsmelt]').forEach(b=>b.onclick=()=>smeltEquipped(b.dataset.eqsmelt));
 const selItems=S.bag.filter(it=>selected.has(it.id));
  const selStones=selItems.reduce((a,it)=>a+smeltValue(it),0);
@@ -600,6 +615,8 @@ const selItems=S.bag.filter(it=>selected.has(it.id));
    '<button data-act="equip" data-id="'+it.id+'" '+(it.lv>S.lv?'disabled style="opacity:.45"':'')+'>'+(it.lv>S.lv?'等級不足':equipped?'替換':'裝備')+'</button>'+
    '<button class="enh" data-act="enh" data-id="'+it.id+'" '+(it.enh>=20?'disabled':'')+'>'+
    (it.enh>=20?'已滿 +20':'強化 +'+target+'（'+ENH_COST(target)+'石・成功'+ENH_SUCCESS(target)+'%）')+'</button>'+
+   '<button class="enh" data-act="eqlv" data-id="'+it.id+'" '+(it.lv>=S.lv?'disabled style="opacity:.45"':'')+'>'+
+   (it.lv>=S.lv?'裝備等級上限 Lv.'+S.lv:'升裝備等級 Lv.'+(it.lv+1)+'（'+EQ_LV_COST(it)+'金幣）')+'</button>'+
    '<button class="smelt" data-act="smelt" data-id="'+it.id+'">熔煉 +'+smeltValue(it)+'石</button>'+
    '<button class="lock" data-act="lock" data-id="'+it.id+'">'+(it.locked?'🔒 解鎖':'鎖定')+'</button>';
   return itemHTML(it,ops)}).join('');
@@ -649,6 +666,22 @@ function enhanceEquipped(slot){
  if(S.stones===before)return false; // 石不足，冇消耗
  save();renderBag();return true;
 }
+function raiseItemLevel(it){ // 用金幣升裝備等級（唔係強化+）；屬性跟等級曲線×1.06，唔可以超過玩家等級
+ if(!it)return false;
+ if(it.lv>=S.lv){msg(it.name+' 裝備 Lv.'+it.lv+' 已達你嘅等級上限 Lv.'+S.lv+'，升唔到');return false}
+ const cost=EQ_LV_COST(it);
+ if(S.coins<cost){msg('金幣不足：升 '+it.name+' 去 Lv.'+(it.lv+1)+' 要 '+cost+' 金幣（你有 '+S.coins+'）');return false}
+ S.coins-=cost;it.lv++;
+ for(const k in it.main)it.main[k]=+(it.main[k]*LV_GROWTH).toFixed(3);
+ for(const sub of it.subs)sub.v=+(sub.v*LV_GROWTH).toFixed(2);
+ calcStats();playTone(990,.2,'sine');
+ msg(it.name+' 升到裝備 Lv.'+it.lv+'（-'+cost+' 金幣）');return true;
+}
+function raiseEquippedLevel(slot){
+ const it=S.eq[slot];if(!it)return false;
+ if(!raiseItemLevel(it))return false;
+ save();renderBag();return true;
+}
 function smeltEquipped(slot){
  const it=S.eq[slot];if(!it)return;
  if(!confirm('「'+it.name+'」正裝備中'+(it.locked?'，而且已鎖定':'')+'，確定熔煉？'))return;
@@ -671,6 +704,9 @@ if(act==='lock'){it.locked=!it.locked;msg(it.locked?'已鎖定 '+it.name:'已解
   if(it.enh>=20)return;
   const before=S.stones;enhanceItem(it);
   if(S.stones===before)return; // 石不足，冇消耗
+ }
+ if(act==='eqlv'){
+  if(!raiseItemLevel(it))return; // 金幣不足／已達上限，冇消耗
  }
  if(act==='smelt'){
   if(it.locked&&!confirm('「'+it.name+'」已鎖定，確定熔煉？'))return;
@@ -946,7 +982,7 @@ loadBoard();
 }
 function markUnavailable(){const d=boardDoc();d.updatedAt=new Date(Date.now()-120000);
 fbSet('players/'+S.pid,d).catch(()=>{})}
-function closeArena(){leaveArena(false);document.getElementById('arena').style.display='none';document.body.classList.add('menu');document.getElementById('start').style.display='flex'}
+function closeArena(){const wasArena=mode==='arena';leaveArena(false);if(wasArena)restoreFieldHp();document.getElementById('arena').style.display='none';document.body.classList.add('menu');document.getElementById('start').style.display='flex'}
 function arenaTimersClear(){arena.timers.forEach(t=>clearInterval(t));arena.timers=[]}
 function leaveArena(keepPanel){
 arenaTimersClear();if(arena.queue||arena.opp)markUnavailable();arena.queue=false;arena.opp=null;arena.matchId='';arena.oppId='';
@@ -1022,7 +1058,7 @@ calcStats();camX=0;P.x=W*0.25;P.y=GROUND();P.vx=P.vy=0;P.hp=ST.maxhp;P.face=1;
 P.atkT=P.atkCD=P.dodgeT=P.dodgeCD=P.ultCD=0;enemies=[];nums=[];parts=[];
 msg('真人對戰開始！對手 '+arena.opp.name);
 fbSet('arena/'+arena.matchId+'_'+S.pid,myArenaState()).catch(e=>{
-if(e.status===403){running=false;mode='field';
+if(e.status===403){running=false;mode='field';restoreFieldHp();
 document.getElementById('arena').style.display='flex';leaveArena(true);rulesError(e)}});
 if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}
 }
@@ -1041,7 +1077,7 @@ if(official){if(win){S.floor++;S.wins++}else S.floor=Math.max(1,S.floor-1)}
 else if(win)S.wins++;
 save();publishBoard();
 try{await fbSet('arena/'+arena.matchId+'_'+S.pid,myArenaState())}catch(e){}
-leaveArena(true);mode='field';
+leaveArena(true);mode='field';restoreFieldHp(); // 打完擂台唔回野外血，照返入擂台之前嘅存檔血量
 document.getElementById('arena').style.display='flex';
 arenaStatus((win?'🏆 <b>你贏咗！</b>':'💀 <b>你輸咗。</b>')+' '+reason+'<br>'+
 (official?'第 '+before+' 層 → 第 '+S.floor+' 層・總勝場 '+S.wins
@@ -1082,5 +1118,5 @@ document.getElementById('copyRulesBtn').onclick=async()=>{
 try{await navigator.clipboard.writeText(ARENA_RULES);arenaStatus('✓ Rules 已複製，貼去 Firebase Console → Firestore → Rules → 發布。')}
 catch(e){prompt('複製呢段 Rules：',ARENA_RULES)}};
 
-window.__ic={lvPow,levelDiff,dealtFactor,takenFactor,overBonus,dropBonus,WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,myArenaState,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,unequip,enhanceEquipped,enhanceItem,renderBag};
+window.__ic={lvPow,levelDiff,dealtFactor,takenFactor,overBonus,dropBonus,WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,myArenaState,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,unequip,enhanceEquipped,enhanceItem,renderBag,EQ_LV_COST,raiseItemLevel,raiseEquippedLevel,goHome,restoreFieldHp};
 </script></body></html>
