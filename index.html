@@ -24,7 +24,7 @@ main{padding:8px;max-width:1100px;margin:auto}canvas{width:100%;height:56vh;back
 <button id="test" class="primary">▶ 試車</button><button id="slow">慢動作 0.25×</button><button id="replay">重播</button>
 </div>
 <div class="row" id="shortcuts"></div>
-<div class="small">慳到嘅錢會入你袋。材料越平、樁越淺、工期越趕，橋面受力越接近紅色。拖動畫面平移、滾輪／雙指縮放。</div>
+<div class="small">慳到嘅錢會入你袋。材料越平、樁越淺、工期越趕，橋面受力越接近紅色。節點係固定錨點，唔可以拖，只可以連接。</div>
 </div>
 <div class="panel" id="villagePanel"><b>村莊關係</b> <span id="trust"></span><div class="row" id="villagers"></div></div>
 </main>
@@ -33,7 +33,7 @@ main{padding:8px;max-width:1100px;margin:auto}canvas{width:100%;height:56vh;back
 "use strict";
 const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
 const LEVELS=[
-[20,"鄉村小橋","教學",9000,""],["40","跨河石橋","水流橫向力",15000,"縮短養護期"],[60,"市區天橋","夜間施工",22000,"趕工"],[80,"山谷拱橋","地質複雜",30000,"低標號混凝土"],[100,"跨海棧橋","鹽蝕",42000,"平價供應商"],[150,"高架公路橋","重車載重",65000,"減樁深"],[200,"懸索橋","風載振動",90000,"低級鋼纜"],[250,"斜拉橋","疲勞",120000,"跳過檢測"],[300,"跨峽谷橋","地震帶",155000,"減抗震"],[350,"雙層橋","雙重載重",200000,"趕工＋低料"],[400,"舊橋加固","結構老化",240000,"表面修補"],[450,"跨海大橋","颱風",300000,"減樁深＋低標號"],[500,"城市地標橋","公眾壓力",370000,"多項疊加"],[550,"緊急搶修橋","工期極短",450000,"極限趕工"],[600,"世紀大橋","連接島上村莊",560000,"預算極緊"]];
+[20,"鄉村小橋","教學",150,""],["40","跨河石橋","水流橫向力",250,"縮短養護期"],[60,"市區天橋","夜間施工",1450,"趕工"],[80,"山谷拱橋","地質複雜",2000,"低標號混凝土"],[100,"跨海棧橋","鹽蝕",2700,"平價供應商"],[150,"高架公路橋","重車載重",4100,"減樁深"],[200,"懸索橋","風載振動",5950,"低級鋼纜"],[250,"斜拉橋","疲勞",7550,"跳過檢測"],[300,"跨峽谷橋","地震帶",9800,"減抗震"],[350,"雙層橋","雙重載重",11600,"趕工＋低料"],[400,"舊橋加固","結構老化",14300,"表面修補"],[450,"跨海大橋","颱風",16300,"減樁深＋低標號"],[500,"城市地標橋","公眾壓力",19500,"多項疊加"],[550,"緊急搶修橋","工期極短",21700,"極限趕工"],[600,"世紀大橋","連接島上村莊",25350,"預算極緊"]];
 const MATS=[
 ["木板 G1",18,0.012,"#a9743f"],["木板 G2",26,0.018,"#8d5a2b"],["混凝土 C20",45,0.030,"#9aa3a8"],["混凝土 C30",62,0.042,"#7f8b92"],["混凝土 C40",82,0.056,"#66737c"],["混凝土 C50",108,0.072,"#4e5b64"],["鋼板 Q235",95,0.065,"#5b7d99"],["鋼板 Q345",130,0.090,"#3f6485"],["鋼板 Q460",175,0.120,"#2d4d6e"],
 ["木杆 G1",14,0.010,"#b98a52"],["木杆 G2",22,0.016,"#9a6a35"],["鋼管 Q235",55,0.045,"#789"],["鋼管 Q345",78,0.064,"#567"],["鋼管 Q420",105,0.085,"#345"],["鋼纜 1670MPa",85,0.075,"#222"],["鋼纜 1770MPa",112,0.095,"#111"],["鋼纜 1860MPa",145,0.120,"#000"]];
@@ -88,7 +88,7 @@ function buildShortcuts(){
 }
 function activeShortcuts(){return [...document.querySelectorAll("[data-sc].on")].map(b=>+b.dataset.sc)}
 function cost(){
- let c=0;for(const m of members){let a=nodes[m.a],b=nodes[m.b];c+=Math.hypot(a.x-b.x,a.y-b.y)*level()[0]*MATS[m.mat][1]/8}
+ let c=0;for(const m of members){let a=nodes[m.a],b=nodes[m.b];c+=Math.hypot(a.x-b.x,a.y-b.y)*level()[0]*MATS[m.mat][1]/40}
  c+=[0,level()[3]*0.06,level()[3]*0.13][+$("pile").value];
  let saveRate=activeShortcuts().reduce((t,i)=>t+SHORTCUTS[i][1],0);
  return Math.round(c*(1-Math.min(.4,saveRate)));
@@ -127,10 +127,8 @@ function autoBuild(){
 }
 function nearestNode(e){let r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height,best=-1,bd=1e9;
  nodes.forEach((n,i)=>{let p=pos(n),d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=i}});return bd<34?best:-1}
-cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,moved:false}});
-cv.addEventListener("pointermove",e=>{if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){cam.x+=e.clientX-drag.x;cam.y+=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY,moved:true};draw()}});
+// nodes are fixed anchors: no dragging nodes, no panning the canvas
 cv.addEventListener("pointerup",e=>{
- if(drag&&drag.moved){drag=null;return}drag=null;
  let i=nearestNode(e);if(i<0)return;
  if(selected===null){selected=i;showMsg("已揀節點，再撳另一個節點拉構件。")}
  else if(selected===i){selected=null}
@@ -142,7 +140,7 @@ cv.addEventListener("pointerup",e=>{
  }
  draw();
 });
-cv.addEventListener("wheel",e=>{e.preventDefault();cam.z=Math.max(.6,Math.min(2.2,cam.z*(e.deltaY<0?1.08:.92)));draw()},{passive:false});
+cv.addEventListener("wheel",e=>{e.preventDefault()},{passive:false}); // fixed view, nodes locked
 function runTest(isFinal){
  let n=(nodes.length/3)-1,deckOk=true;for(let i=0;i<n;i++)if(!members.some(m=>m.deck&&((m.a==i*3&&m.b==(i+1)*3)||(m.b==i*3&&m.a==(i+1)*3))))deckOk=false;
  if(!deckOk){showMsg("橋面未連通兩岸：先由左岸錨點逐段拉橋板去右岸。");return}
@@ -154,24 +152,21 @@ function runTest(isFinal){
  let vehicle=0,failed=false,maxDefl=0,start=performance.now();
  function frame(now){
    let dt=slow?0.004:0.016;sim.t+=dt;vehicle+=dt*(isFinal?0.10:0.16);
-   // verlet-ish simplified spring physics
-   for(let step=0;step<3;step++){
-     for(const n of sim.nodes){if(n.anchor)continue;n.vy+=0.00035;n.x+=n.vx;n.y+=n.vy;n.vx*=.96;n.vy*=.96;
-       if(Math.abs(n.ox-vehicle)<0.06&&n.deck)n.vy+=0.0016*(1+S.level*0.05);
-       if(level()[2].includes("風")||level()[2].includes("颱風"))n.vx+=Math.sin(sim.t*3)*0.00005;
-       if(level()[2].includes("地震"))n.vx+=Math.sin(sim.t*18)*0.00012;
-     }
-     for(const m of members){if(m.broken)continue;let a=sim.nodes[m.a],b=sim.nodes[m.b],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1e-6,strain=(d-m.rest)/m.rest;
-       m.stress=Math.min(1.4,Math.abs(strain)/(MATS[m.mat][2]*quality*2.2));
-       if(m.stress>1.25)m.broken=true;
-       let f=strain*0.18,fx=dx/d*f,fy=dy/d*f;
-       if(!a.anchor){a.x+=fx;a.y+=fy} if(!b.anchor){b.x-=fx;b.y-=fy}
-     }
+   // nodes are LOCKED fixed anchors: they never move. Stress is computed analytically.
+   let deckM=members.filter(m=>m.deck),supM=members.filter(m=>!m.deck);
+   let avg=a=>a.length?a.reduce((t,m)=>t+MATS[m.mat][2],0)/a.length:0.01;
+   let strength=(avg(deckM)+avg(supM))/2;
+   let supportFactor=Math.max(.25,Math.min(1.15,members.length/(6*n)));
+   let load=(0.011+S.level*0.0034)*(level()[2].includes("颱風")?1.15:level()[2].includes("地震")?1.12:1);
+   for(const m of members){if(m.broken)continue;
+     let midX=(nodes[m.a].x+nodes[m.b].x)/2;
+     let proximity=m.deck?Math.max(.35,1-Math.abs(midX-vehicle)*1.4):0.75;
+     m.stress=load*proximity/(strength*supportFactor*quality)*Math.min(1.6,0.7+0.3*strength/Math.max(MATS[m.mat][2],0.005));
+     if(m.stress>1.3&&Math.abs(midX-vehicle)<0.18)m.broken=true;
    }
-   maxDefl=Math.max(maxDefl,...sim.nodes.filter(n=>n.deck).map(n=>Math.abs(n.y-n.oy)));
+   maxDefl=Math.max(maxDefl,Math.max(0,...members.map(m=>m.stress||0))*0.11);
    let deckY=sim.nodes.reduce((best,n)=>Math.abs(n.ox-vehicle)<Math.abs(best.ox-vehicle)?n:best,sim.nodes[0]);
    let p=pos({x:vehicle,y:deckY.y});
-   if(isFinal){cam.z=1+Math.min(.5,sim.t/6);cam.x=-vehicle*180}
    draw({x:p[0],y:p[1]-4});
    if(members.some(m=>m.broken)||maxDefl>0.16)failed=true;
    if(vehicle<1.05&&!failed){requestAnimationFrame(frame);return}
@@ -190,7 +185,7 @@ function finish(failed,riskAdd,isFinal){
  showModal(`<h2>${S.company} 第 ${S.level+1} 關完成</h2><p>${S.player}，呢關交到貨。</p><p>成本 $${cost().toLocaleString()}｜入袋 $${pocketGain.toLocaleString()}</p><p>${vague}</p><button class="primary" onclick="showStory()">夜晚返村莊</button>`);
 }
 function inspectorStage(pocketGain,riskAdd){
- let bribe=Math.round(20000+S.risk*900+pocketGain*0.15);
+ let bribe=Math.round(300+S.risk*12+pocketGain*0.15);
  showModal(`<h2>官方驗收</h2><p>驗收官到場，望住條世紀大橋，慢慢行咗一圈。</p><p>佢細細聲同 ${S.player} 講：「文件齊全嘅話，今日就可以通車。打點費 $${bribe.toLocaleString()}。」</p><button class="primary" onclick="villagersCross(${pocketGain},${riskAdd},0)">正常驗收</button> <button class="warn" onclick="villagersCross(${pocketGain},${riskAdd},${bribe})">俾打點費 $${bribe.toLocaleString()}</button>`);
 }
 window.villagersCross=(pocketGain,riskAdd,bribe)=>{
@@ -198,7 +193,7 @@ window.villagersCross=(pocketGain,riskAdd,bribe)=>{
  showModal(`<h2>通車</h2><p>${bribe?"驗收官簽字，文件齊全。":"驗收完成。"}</p><p>村民企喺橋頭，陳小敏攞住手繪畫揮手。第一部小巴慢慢開上橋……</p><button class="primary" onclick="ending(${pocketGain},${riskAdd})">村民過橋</button>`);
 };
 function boardHtml(endingLabel){
- let roast=S.pocket>300000?"慳到咁多，會計都唔敢問。":S.pocket>120000?"入袋唔少，橋又企得住。":S.pocket>30000?"穩陣派，唔貪心。":"老實起橋，袋入面得返空氣。";
+ let roast=S.pocket>12000?"慳到咁多，會計都唔敢問。":S.pocket>5000?"入袋唔少，橋又企得住。":S.pocket>1200?"穩陣派，唔貪心。":"老實起橋，袋入面得返空氣。";
  let rows=[...S.board].sort((a,b)=>b.pocket-a.pocket).slice(0,8);
  return `<h3>貪污排行榜（本機）</h3><p>${S.company}｜${S.player}｜入袋 $${S.pocket.toLocaleString()}｜結局：${endingLabel}</p><p>${roast}</p>`+rows.map((r,i)=>`<p>${i+1}. ${r.company} ${r.player} — $${r.pocket.toLocaleString()}（${r.ending}）</p>`).join("");
 }
