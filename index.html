@@ -343,14 +343,10 @@ document.getElementById('menuBagBtn').onclick=()=>toggleBag();
    注意：純前端遊戲，碼寫喺程式入面，玩家睇原始碼就搵到，唔係秘密。
    itemQ = 裝備品質（1藍 2紫 3金 4紅），itemSlot 指定部位，唔寫就隨機部位；
    裝備等級跟玩家當時等級。
-   globalOnce（s234）：全球只可兌換一次。用 Firestore createDocument 原子建立
-   players/giftclaim_<碼> 文件搶名額（文件已存在會回 409，唔會覆寫），
-   欄位跟現有 Rules 嘅 boardDoc（name/floor/wins/updatedAt），updatedAt 用
-   1970 年令佢唔會當擂台在線玩家。搶唔到／連唔到伺服器就唔派獎。
-   限制：公開 Rules 下任何人都可以直接建立呢份文件搶先霸佔名額，改客戶端
-   程式／存檔亦可以繞過——呢個只防正常玩家重複兌換，唔係防作弊。 */
+   s234：永久本地禮包碼，唔經伺服器驗證，每個存檔只可兌換一次，
+   兌換神話全套。用戶兌換後會叫刪除，屆時移除此碼。 */
 const GIFT_CODES={
-S234:{mythicSet:true,globalOnce:true},
+S234:{mythicSet:true},
 WELCOME2026:{coins:1000,stones:10,xp:200},
 INFINITE:{coins:500,stones:20,itemQ:2},
 CASTLE777:{coins:777,stones:7,itemQ:1,itemSlot:'weapon'},
@@ -359,25 +355,7 @@ LEGEND2026:{stones:30,itemQ:3}
 };
 function giftMsg(t,ok){const el=document.getElementById('giftMsg');
 el.textContent=t;el.className=ok?'ok':'bad'}
-let giftPending=false;
-async function claimGlobalGift(code){
-/* 用 PATCH + currentDocument.exists=false 原子建立（已存在回 409）。
-   之前 POST createDocument 喺 Firestore 回應極慢／逾時，手機會誤報連唔到。 */
-const doc='players/giftclaim_'+encodeURIComponent(code);
-const mine=('GIFT:'+code+':'+S.pid).slice(0,30);
-try{
-await fbReq(doc+'?currentDocument.exists=false','PATCH',
-{fields:fbFields({name:mine,floor:0,wins:0,updatedAt:new Date(0)})});
-}catch(e){
-/* 回應遺失但伺服器已建立：查返文件，係自己 pid 就當成功 */
-try{const got=await fbGet(doc);
-if(got&&got.name===mine)return;
-if(got){const err=new Error('already claimed');err.status=409;err.code='ALREADY_EXISTS';throw err}
-}catch(e2){if(e2.status===409)throw e2}
-throw e}
-}
 async function redeemGiftCode(raw){
-if(giftPending)return{ok:false,reason:'pending'};
 const code=String(raw||'').trim().toUpperCase().replace(/[\s-]/g,'');
 if(!code){giftMsg('請輸入禮包碼',false);return{ok:false,reason:'empty'}}
 const gift=GIFT_CODES[code];
@@ -385,18 +363,6 @@ if(!gift){giftMsg('禮包碼唔正確，檢查下有冇打錯',false);return{ok:
 if(!Array.isArray(S.redeemed))S.redeemed=[];
 if(S.redeemed.includes(code)){giftMsg('呢個禮包碼已經兌換過（每個存檔只可兌換一次）',false);
 return{ok:false,reason:'used',code}}
-if(gift.globalOnce){
-giftPending=true;document.getElementById('giftBtn').disabled=true;
-giftMsg('驗證緊全球兌換名額…',true);
-try{await claimGlobalGift(code)}
-catch(e){
-if(e.status===409||e.code==='ALREADY_EXISTS'){
-giftMsg('呢個禮包碼已經俾人兌換咗（全球只可兌換一次）',false);
-return{ok:false,reason:'used-global',code}}
-giftMsg('連唔到伺服器驗證名額，未兌換。檢查網絡後再試'+(e.status?'（'+e.status+'）':''),false);
-return{ok:false,reason:'claim-failed',code}}
-finally{giftPending=false;document.getElementById('giftBtn').disabled=false}
-}
 const rewards=[],items=[];
 if(gift.coins){S.coins+=gift.coins;rewards.push('金幣 +'+gift.coins)}
 if(gift.stones){S.stones+=gift.stones;rewards.push('強化石 +'+gift.stones)}
@@ -1055,5 +1021,5 @@ document.getElementById('copyRulesBtn').onclick=async()=>{
 try{await navigator.clipboard.writeText(ARENA_RULES);arenaStatus('✓ Rules 已複製，貼去 Firebase Console → Firestore → Rules → 發布。')}
 catch(e){prompt('複製呢段 Rules：',ARENA_RULES)}};
 
-window.__ic={WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,claimGlobalGift};
+window.__ic={WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode};
 </script></body></html>
