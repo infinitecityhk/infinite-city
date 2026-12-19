@@ -1,491 +1,496 @@
-<!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>港島巴士模擬器 3D</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:#87b5d6;color:#fff}
-#c{position:fixed;inset:0;display:block}
-.panel{position:fixed;background:rgba(10,16,34,.82);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px;backdrop-filter:blur(4px)}
-#menu{inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(8,20,50,.88),rgba(90,10,40,.82));z-index:20;position:fixed}
-#menu .box{max-width:560px;width:92%;background:rgba(10,16,34,.92);border-radius:18px;padding:22px;border:1px solid #ffffff44}
-h1{margin:0 0 4px;font-size:30px}.sub{opacity:.85;font-size:14px;margin-bottom:14px}
-label{font-size:13px;opacity:.9;display:block;margin-top:12px}
-select{width:100%;padding:12px;border-radius:10px;font-size:17px;margin-top:5px;border:1px solid #ffffff55;background:#16224a;color:#fff}
-button{cursor:pointer;border:1px solid #ffffff55;background:#24305e;color:#fff;border-radius:10px;padding:12px 16px;font-size:16px}
-button:active{transform:scale(.97)}#startBtn{width:100%;margin-top:18px;background:#c62828;font-size:20px;font-weight:700;padding:15px}
-.keys{font-size:13px;line-height:1.7;opacity:.9;margin-top:14px}
-#hud{top:10px;left:10px;z-index:10;min-width:210px;font-size:15px;line-height:1.55}
-#hud b{font-size:26px}#nextStop{color:#ffd54f;font-weight:700}
-#feed{top:10px;right:10px;z-index:10;width:min(320px,58vw);font-size:14px;line-height:1.5;max-height:42vh;overflow:hidden}
+#c{position:fixed;inset:0;display:block}.panel{position:fixed;background:rgba(8,14,32,.84);border:1px solid #ffffff40;border-radius:14px;padding:10px;backdrop-filter:blur(4px);z-index:10}
+#menu{inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(6,16,46,.92),rgba(80,8,36,.88));z-index:30;position:fixed;overflow:auto}
+#menu .box{max-width:620px;width:94%;background:rgba(8,14,32,.95);border-radius:18px;padding:20px;border:1px solid #ffffff44;margin:16px 0}
+h1{margin:0;font-size:30px}.sub{opacity:.88;font-size:14px;margin:6px 0}label{font-size:13px;display:block;margin-top:10px;opacity:.92}
+select,input{width:100%;padding:11px;border-radius:10px;font-size:16px;margin-top:4px;border:1px solid #ffffff55;background:#16224a;color:#fff}
+button{cursor:pointer;border:1px solid #ffffff55;background:#24305e;color:#fff;border-radius:10px;padding:11px 14px;font-size:15px}button:active{transform:scale(.97)}
+#startBtn{width:100%;margin-top:16px;background:#c62828;font-size:20px;font-weight:800;padding:15px}.row{display:flex;gap:8px}.row>*{flex:1}
+.keys{font-size:13px;line-height:1.7;opacity:.92;margin-top:12px}
+#hud{top:8px;left:8px;min-width:205px;font-size:14px;line-height:1.5}#hud b{font-size:25px}#nextStop{color:#ffd54f;font-weight:800}
+#warnbar{top:8px;left:50%;transform:translateX(-50%);padding:7px 16px;font-weight:800;color:#ffd54f;display:none;white-space:nowrap}
+#mapWrap{top:8px;right:8px;padding:6px;text-align:center}#minimap{display:block;border-radius:10px;background:#123}#mapWrap .cap{font-size:12px;margin-top:4px;color:#ffd54f;font-weight:700}
+#mapWrap.big{inset:4% 4% auto 4%}#mapWrap.big #minimap{width:100%;height:72vh}
+#feed{left:8px;bottom:150px;width:min(330px,62vw);font-size:13px;line-height:1.45;max-height:30vh;overflow:hidden}
 #feed .bad{color:#ff9a8a}#feed .good{color:#8affc1}#feed .warn{color:#ffd54f}
-#touch{position:fixed;inset:auto 0 0 0;z-index:10;display:flex;justify-content:space-between;padding:12px;pointer-events:none}
-.tgroup{display:flex;gap:10px;align-items:flex-end}
-.tbtn{pointer-events:auto;width:74px;height:74px;border-radius:50%;font-size:15px;font-weight:700;background:rgba(16,24,52,.75);touch-action:none;user-select:none}
-.tbtn.big{width:92px;height:92px}#btnGas{background:rgba(20,122,77,.8)}#btnBrake{background:rgba(198,40,40,.8)}
-#topbtns{position:fixed;bottom:118px;right:12px;z-index:11;display:flex;gap:8px}
-#topbtns button{padding:9px 12px;font-size:14px;background:rgba(16,24,52,.8)}
-.hide{display:none!important}
-@media(min-width:900px){.tbtn{opacity:.55}}
+#touch{position:fixed;inset:auto 0 0 0;z-index:12;display:flex;justify-content:space-between;align-items:flex-end;padding:10px;pointer-events:none}
+.tgroup{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;max-width:46vw}.tbtn{pointer-events:auto;width:66px;height:66px;border-radius:50%;font-size:13px;font-weight:800;background:rgba(16,24,52,.72);touch-action:none;user-select:none;padding:4px}
+.tbtn.big{width:88px;height:88px;font-size:15px}#btnGas{background:rgba(20,122,77,.82)}#btnBrake{background:rgba(198,40,40,.82)}#btnDoor{background:rgba(230,150,0,.88);width:96px;height:96px}
+.tbtn.on{background:#ffd54f;color:#111}
+#midbtns{position:fixed;bottom:118px;left:50%;transform:translateX(-50%);z-index:12;display:flex;gap:6px}#midbtns button{padding:8px 10px;font-size:13px;background:rgba(16,24,52,.82)}
+#dockPrompt{bottom:190px;left:50%;transform:translateX(-50%);display:none;text-align:center;font-weight:800}
+.hide{display:none!important}@media(min-width:900px){.tbtn{opacity:.6}}
 </style></head><body>
 <canvas id="c"></canvas>
-
 <div id="menu"><div class="box">
 <h1>🚌 港島巴士模擬器 3D</h1>
-<div class="sub">北岸電車走廊 → 半山彎路 → 南岸海邊。直接揸車，埋站上落客，唔好俾乘客投訴！</div>
-<label>路線 Route</label>
+<div class="sub">堅尼地城 → 北岸電車走廊（15+ 燈控路口、30+ 支路）→ 香港仔隧道 → 南岸山路 → 石澳。唔係一條直路。</div>
+<div id="profile" class="sub"></div>
+<label>車長名</label><input id="driverName" placeholder="例如：阿軒">
+<div class="row"><div><label>車廠</label><select id="depotSel"><option>北岸車廠（中環）</option><option>南岸車廠（黃竹坑）</option><option>東區車廠（柴灣）</option></select></div>
+<div><label>車款</label><select id="vehSel"><option value="dd">雙層巴士 130人</option><option value="sd">單層巴士 70人</option><option value="mb">小巴 19人</option></select></div></div>
+<label>路線（兩位數港島線／三位數過海線／HR居民線）</label>
 <select id="routeSel">
-<option value="6">6 中環 → 赤柱（經淺水灣）</option>
-<option value="9">9 筲箕灣 → 石澳</option>
-<option value="41A">41A 北角碼頭 → 華富（中）</option>
+<option value="6">6 中環 → 赤柱村（經黃泥涌峽、淺水灣）</option>
+<option value="9">9 筲箕灣 → 石澳（山路窄彎）</option>
+<option value="41A">41A 北角碼頭 → 華富（中）（經香港仔隧道）</option>
+<option value="2">2 堅尼地城 → 筲箕灣（北岸主幹道）</option>
+<option value="5">5 堅尼地城 → 銅鑼灣</option>
+<option value="10">10 北角 → 堅尼地城</option>
+<option value="970">970 數碼港 → 蘇屋（過海・需解鎖）</option>
+<option value="101">101 堅尼地城 → 觀塘（過海・需解鎖）</option>
+<option value="HR42">HR42 下碧瑤灣 → 堅尼地城站（循環・熟客）</option>
 </select>
-<label>天氣 Weather</label>
-<select id="weatherSel">
-<option value="sunny">☀️ 晴天</option>
-<option value="rain">🌧️ 落雨（路面較跣）</option>
-<option value="fog">🌫️ 大霧（能見度低）</option>
-</select>
+<div class="row"><div><label>天氣</label><select id="wxSel"><option value="sun">晴天</option><option value="rain">雨天（摩擦-30%）</option><option value="fog">霧天</option></select></div>
+<div><label>時段</label><select id="timeSel"><option value="peak">繁忙時間</option><option value="day">日間</option><option value="night">夜晚（霓虹）</option></select></div></div>
 <button id="startBtn">開始揸車 ▶</button>
-<div class="keys">⌨️ W/↑ 油門 · S/↓ 煞車/倒車 · A D/← → 轉向<br>
-K 開關車門 · P 手掣 · C 切換視角（追車/駕駛室）· 手機用屏幕按鈕<br>
-<span id="menuShards"></span></div>
+<div class="row" style="margin-top:8px"><button id="tutorialBtn">新手教學</button><button id="continueBtn">繼續遊戲</button><button id="resetBtn">重置存檔</button></div>
+<div class="keys" id="help">操作：W/↑油門 S/↓煞車 A D轉向｜K前門 L後門 J斜坡 N跪低｜P大手掣 B細手掣（油門自動釋放）｜C視角（寬視野/駕駛室/車外）｜M地圖 Q下一站｜Z/X轉向燈 H危險燈<br>
+每日任務：載350人→10 Sunshards｜行30公里→10｜全清+30。挑戰：41A 45分鐘內投訴&lt;2。禁止投票踢人、付費性能加成。</div>
 </div></div>
 
-<div id="hud" class="panel hide">
-<div><span id="routeName"></span> · <b id="speed">0</b> km/h <span id="gear"></span></div>
-<div>下一站：<span id="nextStop">—</span> <span id="stopDist"></span></div>
-<div>乘客 <span id="pax">0</span>（企位 <span id="stand">0</span>）· ✨<span id="shards">0</span></div>
-<div id="stateLine" style="font-size:13px;opacity:.9"></div>
-</div>
+<div id="hud" class="panel hide"></div>
+<div id="warnbar" class="panel"></div>
+<div id="mapWrap" class="panel hide"><canvas id="minimap" width="190" height="150"></canvas><div class="cap" id="mapCap"></div></div>
 <div id="feed" class="panel hide"></div>
-<div id="topbtns" class="hide">
-<button id="btnView">視角 C</button><button id="btnDoor">車門 K</button><button id="btnPark">手掣 P</button>
-</div>
+<div id="dockPrompt" class="panel">到站 — 拉手掣開前門<br><button id="dockBtn">一鍵埋站</button></div>
+<div id="midbtns" class="hide"><button id="camBtn">視角 C</button><button id="mapBtn">地圖 M</button><button id="nextBtn">下一站 Q</button><button id="endBtn">結束班次</button></div>
 <div id="touch" class="hide">
-<div class="tgroup"><button class="tbtn" id="btnLeft">◀ 左</button><button class="tbtn" id="btnRight">右 ▶</button></div>
-<div class="tgroup"><button class="tbtn big" id="btnBrake">煞車</button><button class="tbtn big" id="btnGas">油門</button></div>
+<div class="tgroup"><button class="tbtn big" id="btnLeft">◀ 左</button><button class="tbtn big" id="btnRight">右 ▶</button><button class="tbtn" id="btnIndL">左燈</button><button class="tbtn" id="btnIndR">右燈</button><button class="tbtn" id="btnHaz">危險燈</button></div>
+<div class="tgroup" style="justify-content:flex-end"><button class="tbtn" id="btnRamp">斜坡</button><button class="tbtn" id="btnKneel">跪低</button><button class="tbtn" id="btnRear">後門</button><button class="tbtn" id="btnDoor">前門</button><button class="tbtn" id="btnSmall">細手掣</button><button class="tbtn" id="btnBig">大手掣</button><button class="tbtn big" id="btnBrake">煞車</button><button class="tbtn big" id="btnGas">油門</button></div>
 </div>
+<div id="settle" class="panel hide" style="inset:12% 6% auto 6%;z-index:40;font-size:16px;line-height:1.7"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 "use strict";
-// ---------- Data ----------
-var ROUTES={
- "6":{name:"6 中環 → 赤柱",stops:["中環（交易廣場）","金鐘站","灣仔（軒尼詩道）","銅鑼灣（怡和街）","跑馬地","黃泥涌峽","淺水灣海灘","赤柱市集"]},
- "9":{name:"9 筲箕灣 → 石澳",stops:["筲箕灣巴士總站","西灣河（筲箕灣道）","太古城","大潭道","石澳道（歌連臣角）","石澳巴士總站"]},
- "41A":{name:"41A 北角碼頭 → 華富（中）",stops:["北角碼頭","炮台山（英皇道）","天后站","香港仔隧道","香港仔（成都道）","華富（中）"]}
+const $=id=>document.getElementById(id);
+let save=JSON.parse(localStorage.getItem('hkbus3')||'{}');
+save=Object.assign({shards:0,trips:0,carried:0,km:0,name:'',northTrips:0,hrTrips:0},save);
+function persist(){localStorage.setItem('hkbus3',JSON.stringify(save));}
+$('driverName').value=save.name||'';
+function profile(){$('profile').textContent=`車長 ${save.name||'未命名'}｜Sunshards ${save.shards}｜完成 ${save.trips} 班｜累計載客 ${save.carried}｜${save.km.toFixed(1)} 公里`+(save.northTrips>=3?'｜過海線已解鎖':'｜北岸線再完成 '+(3-save.northTrips)+' 班解鎖過海線');}
+profile();
+$('resetBtn').onclick=()=>{if(confirm('確定重置存檔？')){save={shards:0,trips:0,carried:0,km:0,name:'',northTrips:0,hrTrips:0};persist();profile();}};
+$('tutorialBtn').onclick=()=>{$('help').innerHTML='<b>新手教學（中環碼頭）</b><br>1 踩油門起步 2 跟小地圖亮色路線行 3 見站牌同候車乘客，30米有提示 4 埋站停穩 5 拉細手掣 B 6 開前門 K 上客 7 閂門、鬆手掣、開車 8 睇儀錶：車速/乘客/手掣燈/車門燈/壓軌警告。飛站、超速、急煞會投訴。';};
+$('continueBtn').onclick=()=>$('startBtn').click();
+
+// ---------- Map path: north shore curving east, then south mountain winding west ----------
+const PTS=[
+[-520,120,'堅尼地城','卑路乍街'],[-460,95,'石塘咀','德輔道西'],[-390,70,'西營盤','德輔道西'],[-320,55,'上環','干諾道中'],
+[-250,45,'中環','德輔道中'],[-185,40,'金鐘','金鐘道'],[-120,35,'灣仔','軒尼詩道'],[-55,30,'銅鑼灣','怡和街'],
+[15,25,'天后','高士威道'],[85,20,'炮台山','英皇道'],[155,15,'北角','英皇道'],[225,10,'鰂魚涌','英皇道'],
+[295,5,'西灣河','筲箕灣道'],[365,0,'筲箕灣','筲箕灣道'],[435,-5,'柴灣','柴灣道'],[470,60,'小西灣','環翠道'],
+[430,150,'歌連臣角','石澳道'],[370,230,'石澳','石澳道'],[300,205,'大浪灣','石澳道'],[235,245,'赤柱','赤柱村道'],
+[165,215,'淺水灣','淺水灣道'],[95,245,'深水灣','香島道'],[25,210,'黃竹坑','黃竹坑道'],[-45,245,'香港仔','香港仔大道'],
+[-115,215,'華富','華富道'],[-185,250,'數碼港','數碼港道'],[-260,215,'薄扶林','薄扶林道'],[-340,250,'下碧瑤灣','碧瑤灣道'],[-430,215,'堅尼地城站','域多利道']
+];
+const curve=new THREE.CatmullRomCurve3(PTS.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'catmullrom',0.35);
+const pathLen=curve.getLength();
+function pathPoint(u,lat){const p=curve.getPointAt(THREE.MathUtils.clamp(u,0,1)),t=curve.getTangentAt(THREE.MathUtils.clamp(u,0,1));const n=new THREE.Vector3(-t.z,0,t.x);return{pos:p.clone().addScaledVector(n,lat||0),tan:t,nor:n};}
+function nearestU(pos){let best=0,bd=1e18;for(let i=0;i<=400;i++){const u=i/400,p=curve.getPointAt(u),d=p.distanceToSquared(pos);if(d<bd){bd=d;best=u;}}return best;}
+const JUNCTIONS=[['卑路乍街×士美菲路',0.01,'左轉士美菲路去薄扶林/香港仔'],['卑路乍街×加多近街',0.035,'右轉山市街去石塘咀'],['德輔道西×水街',0.07,'左轉水街上皇后大道西'],['德輔道西×屈地街',0.105,'電車廠入廠軌'],['干諾道西×林士街',0.14,'靠左上林士街天橋去西隧'],['干諾道中×民吉街',0.17,'左轉民吉街去中環碼頭'],['德輔道中×畢打街',0.205,'左轉畢打街去中環站'],['德輔道中×遮打道',0.235,'左轉遮打道去大會堂'],['金鐘道×紅棉路',0.27,'左轉紅棉路上半山'],['軒尼詩道×菲林明道',0.31,'左轉菲林明道去灣仔碼頭'],['軒尼詩道×波斯富街',0.345,'左轉波斯富街去時代廣場'],['怡和街×百德新街',0.38,'左轉百德新街去崇光'],['高士威道×銅鑼灣道',0.42,'靠右入銅鑼灣道去大坑'],['英皇道×糖水道',0.47,'靠左入糖水道去北角碼頭'],['英皇道×民康街',0.505,'右轉民康街上東區走廊'],['筲箕灣道×太安街',0.545,'左轉太安街去西灣河'],['筲箕灣道×柴灣道',0.58,'靠右入柴灣道去柴灣'],['柴灣道×環翠道',0.615,'左轉環翠道去小西灣'],['石澳道×歌連臣角道',0.66,'讓路口，石澳道優先'],['淺水灣道×赫蘭道',0.76,'左轉赫蘭道去赤柱'],['香島道×深水灣道',0.795,'左轉深水灣道上黃泥涌峽'],['黃竹坑道×香島道',0.83,'右轉香島道去淺水灣'],['香港仔隧道出口',0.855,'隧道出口收窄，提前切線']];
+const SIDES=['士美菲路','加多近街','山市街','水街','屈地街','東邊街','林士街','民吉街','統一碼頭道','畢打街','遮打道','紅棉路','菲林明道','摩理臣山道','波斯富街','堅拿道西','百德新街','記利佐治街','禮頓道','銅鑼灣道','大坑道','糖水道','民康街','太安街','愛秩序灣道','柴灣道','環翠道','歌連臣角道','赫蘭道','深水灣道','香島道','黃竹坑道'];
+
+// ---------- Three setup ----------
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b5d6);scene.fog=new THREE.Fog(0x87b5d6,180,900);
+const camera=new THREE.PerspectiveCamera(68,1,0.1,2000);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+scene.add(new THREE.HemisphereLight(0xffffff,0x446644,0.95));
+const sun=new THREE.DirectionalLight(0xffffff,0.85);sun.position.set(200,300,100);scene.add(sun);
+const M=(c,r)=>new THREE.MeshLambertMaterial({color:c,roughness:r||1});
+function box(w,h,d,c,x,y,z,parent){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='number'?M(c):c);m.position.set(x||0,y||0,z||0);(parent||scene).add(m);return m;}
+function textTex(txt,bg,fg,w,h){const cv=document.createElement('canvas');cv.width=w||256;cv.height=h||128;const g=cv.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,cv.width,cv.height);g.fillStyle=fg;g.font='bold '+(cv.height*0.34)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';
+ const lines=txt.split('\n');lines.forEach((L,i)=>g.fillText(L,cv.width/2,cv.height*(i+0.5)/lines.length));
+ return new THREE.CanvasTexture(cv);}
+function sign(txt,bg,fg,w,h){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:textTex(txt,bg,fg),side:THREE.DoubleSide}));return m;}
+
+// ground / sea / hills
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1600,900),M(0x5d8a52));ground.rotation.x=-Math.PI/2;ground.position.y=-0.25;scene.add(ground);
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(1600,260),new THREE.MeshLambertMaterial({color:0x1e6fa8,transparent:true,opacity:0.9}));sea.rotation.x=-Math.PI/2;sea.position.set(0,-0.1,-190);scene.add(sea);
+const sea2=sea.clone();sea2.position.z=430;scene.add(sea2);
+for(let i=0;i<26;i++){const hill=new THREE.Mesh(new THREE.ConeGeometry(60+Math.random()*70,45+Math.random()*55,7),M(i%2?0x4a7a45:0x5c8a50));
+ hill.position.set(-560+i*46,10,150+Math.sin(i)*45);scene.add(hill);}
+
+// road ribbon (curved, not straight) + pavements + tram grooves + defects
+function ribbon(width,color,y,lat){const seg=500,pos=[],idx=[],uv=[];
+ for(let i=0;i<=seg;i++){const u=i/seg,a=pathPoint(u,(lat||0)-width/2),b=pathPoint(u,(lat||0)+width/2);
+  pos.push(a.pos.x,y,a.pos.z,b.pos.x,y,b.pos.z);uv.push(0,u*300,1,u*300);
+  if(i<seg){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+ const m=new THREE.Mesh(g,M(color));scene.add(m);return m;}
+ribbon(17,0x9a8f7d,-0.06);            // pavement base
+ribbon(13,0x3c3f45,0);               // asphalt
+ribbon(0.35,0x222222,0.02,-1.1);ribbon(0.35,0x222222,0.02,1.1); // tram grooves north+south visual
+ribbon(0.18,0xf5f5f5,0.015,-3.2);ribbon(0.18,0xf5f5f5,0.015,3.2); // lane lines
+// defects: oil, patches, cracks, rubber, joints, manholes every ~40-80m game scale
+const defectCols=[0x2a2a2e,0x555049,0x1c1c20,0x6b6257];
+for(let i=0;i<340;i++){const u=Math.random(),lat=(Math.random()-0.5)*10,p=pathPoint(u,lat);
+ const d=new THREE.Mesh(new THREE.PlaneGeometry(1+Math.random()*3.2,0.7+Math.random()*2.4),
+  new THREE.MeshLambertMaterial({color:defectCols[i%4],transparent:true,opacity:0.55}));
+ d.rotation.x=-Math.PI/2;d.rotation.z=Math.atan2(p.tan.x,p.tan.z);d.position.set(p.pos.x,0.012,p.pos.z);scene.add(d);}
+const manholes=[];
+for(let u=0.008;u<1;u+=0.016+Math.random()*0.014){const lat=(Math.random()<0.5?-2.2:2.2),p=pathPoint(u,lat);
+ const mh=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.04,14),M(0x24262a));
+ mh.position.set(p.pos.x,0.015,p.pos.z);scene.add(mh);manholes.push(mh.position.clone());}
+for(let u=0.01;u<1;u+=0.02){const p=pathPoint(u,0); // concrete joints / worn zebra hints
+ const j=box(12.6,0.02,0.14,0x22242a,p.pos.x,0.014,p.pos.z);j.rotation.y=Math.atan2(p.tan.x,p.tan.z);}
+// side streets (30+) as stubs with name signs
+SIDES.forEach((name,i)=>{const u=0.02+i*(0.94/SIDES.length),side=i%2?1:-1,p=pathPoint(u,side*22);
+ const road=box(7,0.04,30,0x43464d,p.pos.x,0,p.pos.z);road.rotation.y=Math.atan2(p.tan.x,p.tan.z);
+ const s=sign(name,'#ffffff','#111111',5.4,1.35);const sp=pathPoint(u,side*8.6);
+ s.position.set(sp.pos.x,2.6,sp.pos.z);s.rotation.y=Math.atan2(p.tan.x,p.tan.z)+Math.PI;scene.add(s);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,2.6),M(0x888888));pole.position.set(sp.pos.x,1.3,sp.pos.z);scene.add(pole);});
+// buildings + neon (north), trees/houses (south), retaining walls
+const bCols=[0xc9b8a3,0xa8b8c8,0xd8c8b0,0xb0a0b8,0x98a8a0,0xe0d0b8];
+for(let i=0;i<150;i++){const u=i/150,side=i%2?1:-1,lat=side*(16+Math.random()*14),p=pathPoint(u,lat);
+ if(u<0.63){const h=14+Math.random()*38,b=box(11+Math.random()*8,h,11,bCols[i%6],p.pos.x,h/2,p.pos.z);b.rotation.y=Math.atan2(p.tan.x,p.tan.z);
+  if(i%5===0){const neon=sign(['茶餐廳','藥房','酒樓','便利店','銀行'][i%5],'#1a0533',['#ff4fd8','#4ff2ff','#ffe14f'][i%3],6,1.8);
+   const np=pathPoint(u,side*10.5);neon.position.set(np.pos.x,6+Math.random()*5,np.pos.z);neon.rotation.y=Math.atan2(p.tan.x,p.tan.z)+(side>0?Math.PI:0);scene.add(neon);}}
+ else{const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.3,2.4),M(0x6b4a2a));trunk.position.set(p.pos.x,1.2,p.pos.z);scene.add(trunk);
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(2+Math.random()*1.6,8,7),M(0x2e7a35));crown.position.set(p.pos.x,4,p.pos.z);scene.add(crown);
+  if(i%6===0)box(8,5,8,0xe8dcc8,p.pos.x,2.5,p.pos.z);}}
+// tunnel (Aberdeen) visual around u .84-.87 + passing places south
+for(let i=0;i<9;i++){const u=0.838+i*0.004,p=pathPoint(u,0);
+ const arch=box(17,1.2,3,0x666c74,p.pos.x,7.5,p.pos.z);arch.rotation.y=Math.atan2(p.tan.x,p.tan.z);
+ [-8,8].forEach(lat=>{const w=pathPoint(u,lat),wall=box(1,7.5,3,0x7a8088,w.pos.x,3.7,w.pos.z);wall.rotation.y=Math.atan2(p.tan.x,p.tan.z);});}
+const tunSign=sign('香港仔隧道\nAberdeen Tunnel','#0a6b2d','#ffffff',9,2.6);
+{const p=pathPoint(0.836,0);tunSign.position.set(p.pos.x,8.6,p.pos.z);tunSign.rotation.y=Math.atan2(p.tan.x,p.tan.z)+Math.PI;scene.add(tunSign);}
+for(let i=0;i<10;i++){const u=0.66+i*0.03,p=pathPoint(u,8.5);const pp=box(5,0.05,12,0x55504a,p.pos.x,0.01,p.pos.z);pp.rotation.y=Math.atan2(p.tan.x,p.tan.z);
+ const s=sign('避車處','#f7c948','#111111',3.4,1);s.position.set(p.pos.x,2.4,p.pos.z);s.rotation.y=Math.atan2(p.tan.x,p.tan.z)+Math.PI;scene.add(s);}
+// junction signs + traffic lights (23 junctions, 15+ north)
+const lights=[];
+JUNCTIONS.forEach((J,i)=>{const p=pathPoint(J[1],-8.8);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,3.5),M(0x333333));pole.position.set(p.pos.x,1.75,p.pos.z);scene.add(pole);
+ const head=box(0.55,1.35,0.4,0x181818,p.pos.x,3.6,p.pos.z);head.rotation.y=Math.atan2(p.tan.x,p.tan.z);
+ const lamps={};['red','amber','green'].forEach((c,k)=>{const lamp=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,8),
+   new THREE.MeshBasicMaterial({color:0x222222}));const off=pathPoint(J[1],-8.45);
+   lamp.position.set(off.pos.x,4.05-k*0.45,off.pos.z);scene.add(lamp);lamps[c]=lamp;});
+ const greenSign=i%4===0,s=sign(J[0]+'\n'+J[2],greenSign?'#0a6b2d':'#ffffff',greenSign?'#ffffff':'#111111',8.5,2.1);
+ const sp=pathPoint(J[1],8.8);s.position.set(sp.pos.x,3.4,sp.pos.z);s.rotation.y=Math.atan2(p.tan.x,p.tan.z)+Math.PI;scene.add(s);
+ lights.push({u:J[1],name:J[0],hint:J[2],lamps,phase:Math.random()*80,cycle:J[1]<0.63?60+Math.random()*30:70,pos:p.pos.clone()});});
+
+// ---------- Routes & stops ----------
+function stopsFrom(names){return names.map(n=>{let bi=0,bd=1e9;PTS.forEach((p,i)=>{if(p[2]===n)bi=i;});
+ const u=bi/(PTS.length-1);return{name:n,u};}).sort((a,b)=>a.u-b.u);}
+const ROUTES={
+ '6':{from:'中環',to:'赤柱村',stops:stopsFrom(['中環','金鐘','灣仔','銅鑼灣','黃竹坑','深水灣','淺水灣','赤柱']),est:'55分鐘',pay:60},
+ '9':{from:'筲箕灣',to:'石澳',stops:stopsFrom(['筲箕灣','柴灣','小西灣','歌連臣角','石澳']),est:'35分鐘',pay:45},
+ '41A':{from:'北角碼頭',to:'華富（中）',stops:stopsFrom(['北角','鰂魚涌','黃竹坑','香港仔','華富']),est:'45分鐘',pay:55},
+ '2':{from:'堅尼地城',to:'筲箕灣',stops:stopsFrom(['堅尼地城','石塘咀','上環','中環','灣仔','銅鑼灣','北角','筲箕灣']),est:'50分鐘',pay:50},
+ '5':{from:'堅尼地城',to:'銅鑼灣',stops:stopsFrom(['堅尼地城','西營盤','中環','金鐘','灣仔','銅鑼灣']),est:'35分鐘',pay:40},
+ '10':{from:'北角',to:'堅尼地城',stops:stopsFrom(['堅尼地城','上環','中環','銅鑼灣','北角']),est:'40分鐘',pay:42},
+ '970':{from:'數碼港',to:'蘇屋',stops:stopsFrom(['數碼港','華富','香港仔','黃竹坑','灣仔','中環']),est:'60分鐘',pay:80,lock:'north'},
+ '101':{from:'堅尼地城',to:'觀塘',stops:stopsFrom(['堅尼地城','中環','灣仔','銅鑼灣','北角','柴灣']),est:'65分鐘',pay:85,lock:'north'},
+ 'HR42':{from:'下碧瑤灣',to:'堅尼地城站',stops:stopsFrom(['下碧瑤灣','薄扶林','數碼港','堅尼地城站']),est:'20分鐘',pay:35}
 };
-var $=function(id){return document.getElementById(id)};
-var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
-var rand=function(a,b){return a+Math.random()*(b-a)};
-var pick=function(a){return a[Math.floor(Math.random()*a.length)]};
+// stop furniture for every named place
+const stopObjs={};
+PTS.forEach((pt,i)=>{const u=i/(PTS.length-1),p=pathPoint(u,-7.6);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,2.5),M(0xcc2222));pole.position.set(p.pos.x,1.25,p.pos.z);scene.add(pole);
+ const board=sign('巴士站\n'+pt[2],'#c62828','#ffffff',3.6,1.5);board.position.set(p.pos.x,2.9,p.pos.z);
+ board.rotation.y=Math.atan2(p.tan.x,p.tan.z)+Math.PI;scene.add(board);
+ const shelter=box(5,0.15,1.8,0x445566,p.pos.x,2.5,p.pos.z);shelter.rotation.y=Math.atan2(p.tan.x,p.tan.z);
+ const people=[];const cols=[0xff5252,0xffd740,0x40c4ff,0x69f0ae,0xff80ab];
+ for(let k=0;k<1+(i%3);k++){const pp=pathPoint(u,-6.6),g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.3,1.05,8),M(cols[(i+k)%5]));body.position.y=0.85;g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.24,10,8),M(0xf2c49b));head.position.y=1.62;g.add(head);
+  g.position.set(pp.pos.x+(k-1)*0.9,0,pp.pos.z+(k%2)*0.5);scene.add(g);people.push(g);}
+ stopObjs[pt[2]]={u,pos:p.pos.clone(),people,board};});
 
-// ---------- Renderer / scene ----------
-var renderer=new THREE.WebGLRenderer({canvas:$("c"),antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-var scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87b5d6);
-scene.fog=new THREE.Fog(0x9fc3dd,180,900);
-var camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,2000);
-var sun=new THREE.DirectionalLight(0xffffff,1.05);
-sun.position.set(180,320,120);sun.castShadow=true;
-sun.shadow.camera.left=-160;sun.shadow.camera.right=160;sun.shadow.camera.top=160;sun.shadow.camera.bottom=-160;
-sun.shadow.mapSize.set(2048,2048);scene.add(sun);scene.add(sun.target);
-scene.add(new THREE.HemisphereLight(0xcfe8ff,0x3d5a3a,0.75));
-addEventListener("resize",function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-
-// ---------- Road centreline: north-shore straight, then south mountain curve ----------
-var pts=[[-460,0],[-320,0],[-160,0],[0,0],[160,0],[300,10],[400,70],[450,180],[410,310],[300,400],[150,450],[-30,440],[-200,480],[-350,560],[-470,660]]
- .map(function(p){return new THREE.Vector3(p[0],0,p[1])});
-var curve=new THREE.CatmullRomCurve3(pts,false,"catmullrom",0.15);
-var SAMPLES=600,samples=[];
-for(var i=0;i<=SAMPLES;i++){var t=i/SAMPLES;var p=curve.getPointAt(t),tg=curve.getTangentAt(t);
- samples.push({t:t,p:p,tg:tg,n:new THREE.Vector3(tg.z,0,-tg.x)});}
-function nearestSample(pos){var best=0,bd=1e18;
- for(var i=0;i<=SAMPLES;i+=2){var d=samples[i].p.distanceToSquared(pos);if(d<bd){bd=d;best=i}}
- for(var j=Math.max(0,best-3);j<=Math.min(SAMPLES,best+3);j++){var d2=samples[j].p.distanceToSquared(pos);if(d2<bd){bd=d2;best=j}}
- return {idx:best,dist:Math.sqrt(bd),s:samples[best]};}
-var roadLen=curve.getLength();
-
-function ribbon(width,y,mat,offset,t0,t1){
- var pos=[],idx=[],uv=[],n=0;
- for(var i=0;i<=SAMPLES;i++){var s=samples[i];if(s.t<t0||s.t>t1)continue;
-  var cx=s.p.x+s.n.x*(offset||0),cz=s.p.z+s.n.z*(offset||0);
-  pos.push(cx+s.n.x*width/2,y,cz+s.n.z*width/2, cx-s.n.x*width/2,y,cz-s.n.z*width/2);
-  uv.push(0,s.t*roadLen/10,1,s.t*roadLen/10);
-  if(n>0){var a=(n-1)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}n++;}
- var g=new THREE.BufferGeometry();
- g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
- g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
- g.setIndex(idx);g.computeVertexNormals();
- var m=new THREE.Mesh(g,mat);m.receiveShadow=true;scene.add(m);return m;
-}
-function canvasTex(w,h,draw){var cv=document.createElement("canvas");cv.width=w;cv.height=h;
- draw(cv.getContext("2d"),w,h);var tx=new THREE.CanvasTexture(cv);return tx;}
-var asphaltTex=canvasTex(128,128,function(g){g.fillStyle="#33373d";g.fillRect(0,0,128,128);
- for(var i=0;i<900;i++){g.fillStyle=Math.random()<.5?"#3b4047":"#2b2f35";g.fillRect(Math.random()*128,Math.random()*128,2,2)}});
-asphaltTex.wrapS=asphaltTex.wrapT=THREE.RepeatWrapping;
-ribbon(15,0.02,new THREE.MeshLambertMaterial({map:asphaltTex}),0,0,1);
-ribbon(19,0.0,new THREE.MeshLambertMaterial({color:0x9aa0a3}),0,0,1);
-ribbon(0.28,0.045,new THREE.MeshBasicMaterial({color:0xf5f5f5}),0,0,1);
-ribbon(0.22,0.045,new THREE.MeshBasicMaterial({color:0xffd54f}),6.9,0,1);
-ribbon(0.22,0.045,new THREE.MeshBasicMaterial({color:0xffd54f}),-6.9,0,1);
-var ground=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),new THREE.MeshLambertMaterial({color:0x5d8a52}));
-ground.rotation.x=-Math.PI/2;ground.position.y=-0.08;ground.receiveShadow=true;scene.add(ground);
-var sea=new THREE.Mesh(new THREE.PlaneGeometry(2600,900),new THREE.MeshPhongMaterial({color:0x1b6fa8,shininess:120}));
-sea.rotation.x=-Math.PI/2;sea.position.set(0,-0.4,1050);scene.add(sea);
-
-// ---------- North-shore tram corridor: rails, grooves, manholes ----------
-var railMat=new THREE.MeshPhongMaterial({color:0xb8bec6,shininess:90});
-var grooveMat=new THREE.MeshLambertMaterial({color:0x1c1e22});
-[-3.4,3.4].forEach(function(lane){[-0.72,0.72].forEach(function(g){
- ribbon(0.14,0.06,railMat,lane+g,0,0.46);
- ribbon(0.3,0.035,grooveMat,lane+g+(g>0?0.28:-0.28),0,0.46);
-});});
-var manholeMat=new THREE.MeshLambertMaterial({color:0x22252a});
-for(var mx=-440;mx<300;mx+=rand(28,55)){[-5.6,0,5.6].forEach(function(z){
- if(Math.random()<0.35)return;
- var mh=new THREE.Mesh(new THREE.CircleGeometry(0.55,18),manholeMat);
- mh.rotation.x=-Math.PI/2;mh.position.set(mx+rand(-4,4),0.05,z+rand(-0.6,0.6));scene.add(mh);
- var ring=new THREE.Mesh(new THREE.RingGeometry(0.55,0.68,18),new THREE.MeshLambertMaterial({color:0x565d66}));
- ring.rotation.x=-Math.PI/2;ring.position.copy(mh.position);ring.position.y=0.049;scene.add(ring);});}
-var poleMat=new THREE.MeshLambertMaterial({color:0x37474f});
-for(var px=-440;px<=300;px+=55){var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.18,7.5),poleMat);
- pole.position.set(px,3.75,0);pole.castShadow=true;scene.add(pole);
- var arm=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,8.4),poleMat);arm.position.set(px,7.2,0);scene.add(arm);}
-[-3.4,3.4].forEach(function(z){var wire=new THREE.Mesh(new THREE.BoxGeometry(760,0.05,0.05),poleMat);
- wire.position.set(-70,6.9,z);scene.add(wire);});
-
-// ---------- Buildings (north) + signs ----------
-var winTex=canvasTex(128,256,function(g){g.fillStyle="#cfd6dd";g.fillRect(0,0,128,256);
- for(var y=8;y<248;y+=18)for(var x=8;x<120;x+=18){g.fillStyle=Math.random()<.25?"#ffe9a8":"#33506e";g.fillRect(x,y,12,12)}});
-var bColors=[0xd8cfc0,0xb9c9d6,0xe3b7a0,0xa8c3a0,0xd6c7e0,0xf0e0b6];
-for(var bx=-470;bx<330;bx+=rand(20,30)){[-1,1].forEach(function(side){
- if(Math.random()<0.12)return;
- var h=rand(18,68),w=rand(14,22),d=rand(14,20);
- var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
-  new THREE.MeshLambertMaterial({map:winTex,color:pick(bColors)}));
- b.position.set(bx+rand(-3,3),h/2,side*rand(19,27));b.castShadow=true;b.receiveShadow=true;scene.add(b);});}
-function textSign(text,bg,fg){return canvasTex(512,128,function(g){
- g.fillStyle=bg;g.fillRect(0,0,512,128);g.fillStyle=fg;g.font="bold 58px sans-serif";
- g.textAlign="center";g.textBaseline="middle";g.fillText(text,256,68);});}
-var shopSigns=[["茶餐廳","#c62828"],["藥房","#147a4d"],["便利店","#1565c0"],["麵包店","#ef6c00"],["書局","#4527a0"],["咖啡","#4e342e"],["酒樓","#ad1457"],["銀行","#00695c"]];
-shopSigns.forEach(function(s,i){var m=new THREE.Mesh(new THREE.PlaneGeometry(11,2.75),
- new THREE.MeshBasicMaterial({map:textSign(s[0],s[1],"#fff")}));
- var side=i%2?1:-1;m.position.set(-420+i*95,6.5,side*13.6);m.rotation.y=side>0?Math.PI:0;scene.add(m);});
-[["慢駛 SLOW",0.55],["急彎 SHARP BEND",0.66],["避車處 PASSING BAY",0.76],["小心落斜",0.86]].forEach(function(s){
- var smp=samples[Math.floor(s[1]*SAMPLES)];
- var sign=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1.35),
-  new THREE.MeshBasicMaterial({map:textSign(s[0],"#f9a825","#212121"),side:THREE.DoubleSide}));
- sign.position.set(smp.p.x+smp.n.x*9.5,2.6,smp.p.z+smp.n.z*9.5);
- sign.rotation.y=Math.atan2(smp.tg.x,smp.tg.z)+Math.PI;scene.add(sign);
- var sp=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,2.6),poleMat);
- sp.position.set(sign.position.x,1.3,sign.position.z);scene.add(sp);});
-
-// ---------- South hills + passing bays ----------
-var hillMat=new THREE.MeshLambertMaterial({color:0x4a7a44});
-var hillMat2=new THREE.MeshLambertMaterial({color:0x5d9153});
-for(var hi=0;hi<46;hi++){var t=rand(0.42,1),smp2=samples[Math.floor(t*SAMPLES)];
- var side2=Math.random()<0.72?-1:1,off=rand(34,150);
- var hillH=rand(34,95);
- var hill=new THREE.Mesh(new THREE.ConeGeometry(rand(38,95),hillH,7),Math.random()<.5?hillMat:hillMat2);
- hill.position.set(smp2.p.x+smp2.n.x*off*side2,hillH/2-3,smp2.p.z+smp2.n.z*off*side2);
- hill.castShadow=true;scene.add(hill);}
-for(var ti=0;ti<130;ti++){var tt=rand(0.4,1),ts=samples[Math.floor(tt*SAMPLES)],tside=Math.random()<.5?-1:1,toff=rand(12,30);
- var trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.3,2.4),new THREE.MeshLambertMaterial({color:0x5d4037}));
- trunk.position.set(ts.p.x+ts.n.x*toff*tside,1.2,ts.p.z+ts.n.z*toff*tside);scene.add(trunk);
- var crown=new THREE.Mesh(new THREE.SphereGeometry(rand(1.8,3),8,6),hillMat2);
- crown.position.set(trunk.position.x,rand(3.6,4.6),trunk.position.z);crown.castShadow=true;scene.add(crown);}
-[0.6,0.72,0.84,0.94].forEach(function(bt){
- var c=samples[Math.floor(bt*SAMPLES)];
- var bay=new THREE.Mesh(new THREE.BoxGeometry(26,0.06,5.5),new THREE.MeshLambertMaterial({map:asphaltTex}));
- bay.position.set(c.p.x+c.n.x*9.2,0.03,c.p.z+c.n.z*9.2);
- bay.rotation.y=Math.atan2(c.tg.x,c.tg.z)-Math.PI/2;bay.receiveShadow=true;scene.add(bay);});
-
-// ---------- Traffic lights (north intersections) ----------
-var lights=[];
-[-300,-120,60,240].forEach(function(lx,li){
- var grp=new THREE.Group();grp.position.set(lx,0,-9.2);
- var p=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.16,5.6),poleMat);p.position.y=2.8;p.castShadow=true;grp.add(p);
- var boxm=new THREE.Mesh(new THREE.BoxGeometry(0.62,1.7,0.5),new THREE.MeshLambertMaterial({color:0x212121}));
- boxm.position.y=5.1;grp.add(boxm);
- var lamps={};
- [["red",0xff2d2d,5.62],["amber",0xffb300,5.1],["green",0x2ee66b,4.58]].forEach(function(L){
-  var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.19,12,10),
-   new THREE.MeshBasicMaterial({color:0x333333}));
-  lamp.position.set(0,L[2],0.28);grp.add(lamp);lamps[L[0]]={mesh:lamp,on:L[1]};});
- grp.rotation.y=Math.PI;scene.add(grp);
- var cross=new THREE.Mesh(new THREE.BoxGeometry(13,0.03,44),new THREE.MeshLambertMaterial({map:asphaltTex}));
- cross.position.set(lx,0.015,0);cross.receiveShadow=true;scene.add(cross);
- lights.push({x:lx,phase:li*3.1,lamps:lamps,state:"green",prevBusX:null});});
-function lightState(L,time){var cyc=(time+L.phase)%14;
- return cyc<6?"green":(cyc<7.5?"amber":"red");}
-
-// ---------- Vehicle builders ----------
-function box(w,h,d,color,x,y,z,parent){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
- new THREE.MeshLambertMaterial({color:color}));m.position.set(x,y,z);m.castShadow=true;
- if(parent)parent.add(m);return m;}
-function wheel(r,parent,x,y,z){var w=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.42,16),
- new THREE.MeshLambertMaterial({color:0x16181c}));w.rotation.z=Math.PI/2;w.position.set(x,y,z);
- w.castShadow=true;parent.add(w);return w;}
-
-var bus=new THREE.Group();bus.rotation.order="YXZ";scene.add(bus);
-var busBody=new THREE.Group();bus.add(busBody);
-box(2.55,1.55,11,0xc62828,0,1.35,0,busBody);
-box(2.55,1.5,11,0xf3e5cf,0,2.9,0,busBody);
-box(2.6,0.28,11.05,0xc62828,0,3.78,0,busBody);
-box(2.35,0.95,0.12,0x18324a,0,3.05,5.52,busBody);
-box(2.35,1.05,0.12,0x18324a,0,1.62,5.52,busBody);
-[-1,1].forEach(function(s){box(0.1,0.8,9.6,0x18324a,s*1.29,3.05,-0.2,busBody);
- box(0.1,0.8,9.6,0x18324a,s*1.29,1.62,-0.2,busBody);});
-var destSign=new THREE.Mesh(new THREE.PlaneGeometry(2.2,0.55),
- new THREE.MeshBasicMaterial({map:textSign("6 赤柱","#111","#ffb300")}));
-destSign.position.set(0,2.32,5.58);busBody.add(destSign);
-var doorMesh=box(0.12,2.1,1.5,0x37474f,1.3,1.45,3.6,busBody);
-[-0.85,0.85].forEach(function(x){var hl=new THREE.Mesh(new THREE.CircleGeometry(0.22,12),
- new THREE.MeshBasicMaterial({color:0xfff6c9}));hl.position.set(x,0.85,5.56);busBody.add(hl);});
-var busWheels=[wheel(0.52,bus,-1.15,0.52,3.7),wheel(0.52,bus,1.15,0.52,3.7),
- wheel(0.52,bus,-1.15,0.52,-3.4),wheel(0.52,bus,1.15,0.52,-3.4)];
-var dash=box(2.3,0.5,0.7,0x263238,0,1.55,4.9,busBody);
-var steeringWheel=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.05,8,20),
- new THREE.MeshLambertMaterial({color:0x111111}));
-steeringWheel.position.set(-0.62,1.85,4.55);steeringWheel.rotation.x=-0.5;busBody.add(steeringWheel);
-
-function makeTram(){var g=new THREE.Group();
- box(2.3,1.7,9.5,0x1b7a43,0,1.55,0,g);box(2.3,1.6,9.5,0x22965a,0,3.2,0,g);
- box(2.36,0.24,9.56,0xf3e5cf,0,4.1,0,g);
- [-1,1].forEach(function(s){box(0.1,0.85,8.6,0x18324a,s*1.16,3.3,0,g);
-  box(0.1,0.85,8.6,0x18324a,s*1.16,1.75,0,g);});
- box(2.0,0.9,0.12,0x18324a,0,3.3,4.78,g);box(2.0,0.9,0.12,0x18324a,0,1.75,4.78,g);
- var pant=box(0.08,1.6,0.08,0x333333,0,4.9,0,g);pant.rotation.x=0.5;
- wheel(0.42,g,-0.95,0.42,3.2);wheel(0.42,g,0.95,0.42,3.2);
- wheel(0.42,g,-0.95,0.42,-3.2);wheel(0.42,g,0.95,0.42,-3.2);
+// ---------- Vehicles ----------
+function makeBus(kind){const g=new THREE.Group();const dd=kind==='dd',mb=kind==='mb';
+ const L=mb?7:11,W=mb?2.1:2.55,H=dd?4.4:(mb?2.9:3.1);
+ const body=box(W,H-0.7,L,mb?0x37b24d:0xf2b705,0,(H-0.7)/2+0.55,0,g);
+ box(W+0.04,0.85,L*0.92,0x18324a,0,H-1.05,0,g); // window band
+ if(dd)box(W+0.04,0.8,L*0.92,0x18324a,0,1.95,0,g);
+ box(W*0.9,0.7,0.1,0x111111,0,H-0.75,L/2+0.03,g); // destination
+ const dest=sign('港島巴士','#111111','#ffb300',W*0.86,0.6);dest.position.set(0,H-0.75,L/2+0.1);g.add(dest);
+ const ad=sign('Sunshards\n安全駕駛','#7b1fa2','#ffffff',L*0.55,1.4);ad.position.set(W/2+0.03,1.6,0);ad.rotation.y=Math.PI/2;g.add(ad);
+ const wheels=[];[[-W/2,L/2-1.6],[W/2,L/2-1.6],[-W/2,-L/2+1.6],[W/2,-L/2+1.6]].forEach(w=>{
+  const wh=new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.52,0.35,14),M(0x151515));
+  wh.rotation.z=Math.PI/2;wh.position.set(w[0],0.52,w[1]);g.add(wh);wheels.push(wh);});
+ const doorF=box(0.08,2.0,1.15,0x9fd8ef,W/2+0.03,1.45,L/2-1.5,g);
+ const doorR=mb?null:box(0.08,2.0,1.15,0x9fd8ef,W/2+0.03,1.45,-L/2+2.2,g);
+ const ramp=box(1.1,0.08,1.4,0x888888,W/2+0.7,0.18,L/2-1.5,g);ramp.visible=false;
+ // slim A-pillars + low dash for wide cockpit
+ const dash=box(W*0.92,0.35,0.7,0x222831,0,1.55,L/2-0.75,g);
+ [-W/2+0.12,W/2-0.12].forEach(x=>{const a=box(0.12,1.7,0.12,0x222831,x,2.45,L/2-0.55,g);a.rotation.x=0.25;});
+ const wheel=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.06,8,20),M(0x181818));
+ wheel.position.set(-W/4,1.85,L/2-1.05);wheel.rotation.x=-0.5;g.add(wheel);
+ g.userData={wheels,doorF,doorR,ramp,dash,wheel,L,W,H};scene.add(g);return g;}
+function makeTram(){const g=new THREE.Group();box(2.3,4.2,9,0x2e7d4f,0,2.6,0,g);
+ box(2.34,0.8,8.6,0x18324a,0,3.7,0,g);box(2.34,0.8,8.6,0x18324a,0,1.9,0,g);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,2.2),M(0x333333));pole.position.y=5.8;g.add(pole);
  scene.add(g);return g;}
-var tram=makeTram(),tramX=-380,tramDir=1,tramSpeed=11;
+function makeCar(c){const g=new THREE.Group();box(1.8,0.65,4.2,c,0,0.65,0,g);box(1.65,0.6,2.1,0x18324a,0,1.25,-0.2,g);scene.add(g);return g;}
+const tram=makeTram();let tramU=0.32,tramDir=1;
+const cars=[];for(let i=0;i<10;i++)cars.push({m:makeCar(i%3?0xd8d8d8:0xc62828),u:Math.random(),dir:i%2?1:-1,sp:0.006+Math.random()*0.008});
 
-function makeCar(color,isTaxi){var g=new THREE.Group();
- box(1.8,0.62,4.3,color,0,0.62,0,g);box(1.66,0.58,2.2,0x18324a,0,1.18,-0.15,g);
- if(isTaxi)box(0.7,0.28,0.4,0xffffff,0,1.62,-0.15,g);
- wheel(0.34,g,-0.82,0.34,1.45);wheel(0.34,g,0.82,0.34,1.45);
- wheel(0.34,g,-0.82,0.34,-1.45);wheel(0.34,g,0.82,0.34,-1.45);
- scene.add(g);return g;}
-var cars=[];
-for(var ci=0;ci<9;ci++){var taxi=ci%3===0;
- cars.push({mesh:makeCar(taxi?0xd32f2f:pick([0xeceff1,0x90a4ae,0x1565c0,0x212121,0xf9a825]),taxi),
-  t:Math.random(),dir:ci%2?1:-1,speed:rand(8,14),taxi:taxi});}
+// rain
+const rainGeo=new THREE.BufferGeometry();{const rp=[];for(let i=0;i<900;i++)rp.push((Math.random()-0.5)*160,Math.random()*60,(Math.random()-0.5)*160);
+ rainGeo.setAttribute('position',new THREE.Float32BufferAttribute(rp,3));}
+const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbfe3ff,size:0.35}));rain.visible=false;scene.add(rain);
 
-// ---------- Stops ----------
-var stopGroup=new THREE.Group();scene.add(stopGroup);
-var stops=[];
-function buildStops(routeKey){
- while(stopGroup.children.length)stopGroup.remove(stopGroup.children[0]);
- stops=[];
- var names=ROUTES[routeKey].stops;
- names.forEach(function(name,i){
-  var t=0.03+(0.94)*(i/(names.length-1));
-  var s=samples[Math.floor(t*SAMPLES)];
-  var px=s.p.x+s.n.x*9.6,pz=s.p.z+s.n.z*9.6;
-  var grp=new THREE.Group();grp.position.set(px,0,pz);
-  grp.rotation.y=Math.atan2(s.tg.x,s.tg.z);
-  box(1.8,0.14,7,0x37474f,0,2.7,0,grp);
-  [-3.2,3.2].forEach(function(z){box(0.12,2.7,0.12,0x607d8b,-0.7,1.35,z,grp);});
-  box(0.1,1.1,6.4,0x9fc3dd,0.85,1.4,0,grp);
-  var sign=new THREE.Mesh(new THREE.PlaneGeometry(4.6,1.15),
-   new THREE.MeshBasicMaterial({map:textSign(routeKey+" "+name,"#c62828","#ffffff"),side:THREE.DoubleSide}));
-  sign.position.set(0,3.5,0);sign.rotation.y=Math.PI/2;grp.add(sign);
-  var waiting=[];
-  var nWait=i===names.length-1?0:Math.floor(rand(3,11));
-  for(var k=0;k<nWait;k++){var person=new THREE.Group();
-   var body=new THREE.Mesh(new THREE.CylinderGeometry(0.21,0.26,0.95,8),
-    new THREE.MeshLambertMaterial({color:pick([0xef6c00,0x1565c0,0xad1457,0x2e7d32,0x6a1b9a,0xf9a825])}));
-   body.position.y=0.85;body.castShadow=true;person.add(body);
-   var head=new THREE.Mesh(new THREE.SphereGeometry(0.21,10,8),
-    new THREE.MeshLambertMaterial({color:0xf2c49b}));head.position.y=1.58;person.add(head);
-   person.position.set(rand(-0.5,0.5),0,rand(-2.8,2.8));grp.add(person);waiting.push(person);}
-  stopGroup.add(grp);
-  stops.push({name:name,t:t,pos:new THREE.Vector3(s.p.x,0,s.p.z),waiting:waiting,done:false,grp:grp});
- });
-}
-
-// ---------- Rain ----------
-var rainGeo=new THREE.BufferGeometry(),rainPos=new Float32Array(1500*3);
-for(var ri=0;ri<1500;ri++){rainPos[ri*3]=rand(-60,60);rainPos[ri*3+1]=rand(0,45);rainPos[ri*3+2]=rand(-60,60);}
-rainGeo.setAttribute("position",new THREE.BufferAttribute(rainPos,3));
-var rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbcd9f5,size:0.35,transparent:true,opacity:0.75}));
-rain.visible=false;scene.add(rain);
+// ---------- Audio (WebAudio synth) ----------
+let AC=null;function beep(f,d,type,g){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),gn=AC.createGain();o.type=type||'sine';o.frequency.value=f;
+ gn.gain.setValueAtTime(g||0.06,AC.currentTime);gn.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+(d||0.15));
+ o.connect(gn);gn.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||0.15));}catch(e){}}
+const sndClunk=()=>beep(90,0.12,'square',0.08),sndDing=()=>{beep(1320,0.18);setTimeout(()=>beep(1760,0.22),140);},
+ sndBad=()=>beep(220,0.3,'sawtooth',0.05),sndDoor=()=>beep(660,0.12,'sine',0.04);
 
 // ---------- Game state ----------
-var G={playing:false,route:"6",weather:"sunny",speed:0,heading:Math.PI/2,steer:0,
- door:false,handbrake:false,view:0,pax:0,shards:0,nextStop:0,
- complaints:0,cool:{},time:0,finished:false};
-var totalShards=parseInt(localStorage.getItem("hkbus3d_shards")||"0",10)||0;
-$("menuShards").textContent="✨ 累計 Sunshards："+totalShards;
-var keys={};
-addEventListener("keydown",function(e){keys[e.key.toLowerCase()]=true;
- if(["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(e.key.toLowerCase())>=0)e.preventDefault();
- if(!G.playing)return;
- if(e.key.toLowerCase()==="k")toggleDoor();
- if(e.key.toLowerCase()==="p")togglePark();
- if(e.key.toLowerCase()==="c")toggleView();});
-addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false});
-function hold(id,key){var el=$(id);
- var on=function(e){e.preventDefault();keys[key]=true},off=function(e){e.preventDefault();keys[key]=false};
- el.addEventListener("touchstart",on,{passive:false});el.addEventListener("touchend",off);
- el.addEventListener("mousedown",on);el.addEventListener("mouseup",off);el.addEventListener("mouseleave",off);}
-hold("btnGas","w");hold("btnBrake","s");hold("btnLeft","a");hold("btnRight","d");
+let G=null,bus=null;
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
+ if(!G)return;const k=e.key.toLowerCase();
+ if(k==='k')toggleDoor('F');if(k==='l')toggleDoor('R');if(k==='j')toggleRamp();if(k==='n')kneel();
+ if(k==='p')toggleBig();if(k==='b')toggleSmall();if(k==='c')cycleCam();if(k==='m')toggleMap();
+ if(k==='q')showNext();if(k==='z')ind('L');if(k==='x')ind('R');if(k==='h')hazard();});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function feed(msg,cls){const f=$('feed');const d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;
+ f.prepend(d);while(f.children.length>7)f.lastChild.remove();}
+function complain(reason){if(!G)return;G.complaints++;G.shards=Math.max(0,G.shards-2);feed('⚠ 投訴+1：'+reason+'（-2 Sunshards）','bad');sndBad();}
+function warn(txt){const w=$('warnbar');if(txt){w.textContent=txt;w.style.display='block';}else w.style.display='none';}
 
-function feed(msg,cls){var d=document.createElement("div");d.className=cls||"";d.textContent=msg;
- var f=$("feed");f.insertBefore(d,f.firstChild);
- while(f.children.length>7)f.removeChild(f.lastChild);}
-function complain(key,msg,penalty){
- if(G.cool[key]&&G.time-G.cool[key]<8)return;G.cool[key]=G.time;G.complaints++;
- feed("😠 投訴："+msg+"（-"+penalty+"✨）","bad");
- G.shards=Math.max(0,G.shards-penalty);}
-function toggleDoor(){
- if(Math.abs(G.speed)>0.6){feed("⚠️ 行緊車唔可以開門！","warn");return;}
- G.door=!G.door;doorMesh.position.z=G.door?2.55:3.6;
- feed(G.door?"🚪 車門打開":"🚪 車門關閉");
- if(G.door)serveStop();}
-function togglePark(){G.handbrake=!G.handbrake;feed(G.handbrake?"🅿️ 手掣拉起":"🅿️ 手掣放低");}
-function toggleView(){G.view=(G.view+1)%2;feed(G.view?"🎥 駕駛室視角":"🎥 追車視角");}
-$("btnDoor").onclick=toggleDoor;$("btnPark").onclick=togglePark;$("btnView").onclick=toggleView;
-
-function serveStop(){
- var st=stops[G.nextStop];if(!st)return;
- var d=bus.position.distanceTo(st.pos);
- if(d>26){feed("ℹ️ 未到站，附近冇站牌。");return;}
- var alight=G.nextStop===stops.length-1?G.pax:Math.min(G.pax,Math.floor(rand(0,Math.max(1,G.pax*0.5))));
- var board=st.waiting.length;
- G.pax=Math.max(0,G.pax-alight)+board;
- st.waiting.forEach(function(p){p.visible=false});st.waiting=[];
- var earn=board*3+10;G.shards+=earn;
- feed("🛑 "+st.name+"：落 "+alight+" 人、上 "+board+" 人（+"+earn+"✨）","good");
- st.done=true;G.nextStop++;
- if(G.nextStop>=stops.length&&!G.finished){G.finished=true;
-  totalShards+=G.shards;localStorage.setItem("hkbus3d_shards",String(totalShards));
-  feed("🏁 到達總站！今程 ✨"+G.shards+"，投訴 "+G.complaints+" 宗。累計 ✨"+totalShards,"good");
-  feed("重新整理頁面再揀路線。","warn");}
-}
-
-$("startBtn").onclick=function(){
- G.route=$("routeSel").value;G.weather=$("weatherSel").value;
- buildStops(G.route);
- destSign.material.map=textSign(G.route+" "+ROUTES[G.route].stops[ROUTES[G.route].stops.length-1].split("（")[0],"#111","#ffb300");
- destSign.material.needsUpdate=true;
- if(G.weather==="rain"){scene.background.set(0x5d7183);scene.fog.color.set(0x6d8091);
-  scene.fog.near=60;scene.fog.far=420;rain.visible=true;sun.intensity=0.55;}
- else if(G.weather==="fog"){scene.background.set(0xc4ccd2);scene.fog.color.set(0xc4ccd2);
-  scene.fog.near=12;scene.fog.far=150;rain.visible=false;sun.intensity=0.7;}
- else{scene.background.set(0x87b5d6);scene.fog.color.set(0x9fc3dd);
-  scene.fog.near=180;scene.fog.far=900;rain.visible=false;sun.intensity=1.05;}
- var s0=samples[Math.floor(stops[0].t*SAMPLES)];
- bus.position.set(s0.p.x+s0.n.x*3.6,0,s0.p.z+s0.n.z*3.6);
- G.heading=Math.atan2(s0.tg.x,s0.tg.z);G.speed=0;G.pax=0;G.shards=0;G.nextStop=0;
- G.complaints=0;G.finished=false;G.door=false;G.handbrake=false;G.playing=true;
- $("menu").classList.add("hide");
- ["hud","feed","touch","topbtns"].forEach(function(id){$(id).classList.remove("hide")});
- $("routeName").textContent=ROUTES[G.route].name;
- feed("🚌 出發！去第一站開門上客："+stops[0].name,"good");
- feed("W 油門 · A/D 轉向 · K 車門 · C 視角","warn");
+$('startBtn').onclick=()=>{
+ const routeId=$('routeSel').value,route=ROUTES[routeId];
+ if(route.lock==='north'&&save.northTrips<3){alert('過海線未解鎖：先完成 '+(3-save.northTrips)+' 班北岸線（2/5/10號）');return;}
+ save.name=$('driverName').value.trim()||save.name;persist();
+ if(bus)scene.remove(bus);
+ const kind=$('vehSel').value;bus=makeBus(kind);
+ const cap=kind==='dd'?130:(kind==='sd'?70:19);
+ const wx=$('wxSel').value,time=$('timeSel').value;
+ rain.visible=wx==='rain';
+ scene.background=new THREE.Color(time==='night'?0x0b1230:(wx==='fog'?0xb8c4c8:0x87b5d6));
+ scene.fog=new THREE.Fog(scene.background.getHex(),wx==='fog'?40:180,wx==='fog'?220:900);
+ sun.intensity=time==='night'?0.25:0.85;
+ const startU=route.stops[0].u,p=pathPoint(startU,-3.4);
+ G={routeId,route,kind,cap,pos:p.pos.clone(),heading:Math.atan2(p.tan.x,p.tan.z),speed:0,steer:0,
+  pax:0,standing:0,complaints:0,shards:0,carried:0,km:0,nextIdx:0,served:new Set(),missed:new Set(),
+  doorF:false,doorR:false,ramp:false,kneeling:false,bigBrake:true,smallBrake:false,indL:false,indR:false,haz:false,
+  cam:0,wx,time,t0:Date.now(),overT:0,brakeT:0,standT:0,wheelchair:Math.random()<0.5,boarding:0,finished:false,
+  grip:wx==='rain'?0.7:1,lastU:startU,announced:new Set()};
+ bus.position.copy(G.pos);bus.rotation.y=G.heading;
+ $('menu').classList.add('hide');$('settle').classList.add('hide');
+ ['hud','feed','touch','midbtns','mapWrap'].forEach(id=>$(id).classList.remove('hide'));
+ $('feed').innerHTML='';
+ feed('🚌 '+routeId+' '+route.from+' → '+route.to+'｜預計 '+route.est+'｜獎勵 '+route.pay+' Sunshards','good');
+ feed('鬆大手掣 P，踩油門出發。跟小地圖亮色路線行。');
+ if(G.wheelchair)feed('♿ 本班有輪椅乘客會喺中途站等候，記得完整流程。','warn');
+ sndDing();updateHUD();
 };
+function cycleCam(){if(!G)return;G.cam=(G.cam+1)%3;feed('視角：'+['寬視野駕駛室','駕駛室','車外跟隨'][G.cam]);}
+function toggleMap(){$('mapWrap').classList.toggle('big');}
+function showNext(){if(!G)return;const s=G.route.stops[G.nextIdx];
+ if(!s){feed('已到總站');return;}const d=distToStop(s);feed('下一站：'+s.name+'，距離 '+Math.round(d)+' 米','warn');}
+function distToStop(s){const p=pathPoint(s.u,-3.4);return G.pos.distanceTo(p.pos);}
+function ind(side){if(!G)return;if(side==='L'){G.indL=!G.indL;G.indR=false;}else{G.indR=!G.indR;G.indL=false;}
+ $('btnIndL').classList.toggle('on',G.indL);$('btnIndR').classList.toggle('on',G.indR);}
+function hazard(){if(!G)return;G.haz=!G.haz;$('btnHaz').classList.toggle('on',G.haz);}
+function toggleBig(){if(!G)return;G.bigBrake=!G.bigBrake;feed(G.bigBrake?'大手掣已拉':'大手掣已鬆');}
+function toggleSmall(){if(!G)return;G.smallBrake=!G.smallBrake;feed(G.smallBrake?'細手掣已拉':'細手掣已鬆');}
+function kneel(){if(!G||Math.abs(G.speed)>0.3)return;G.kneeling=!G.kneeling;feed(G.kneeling?'車身跪低':'車身升返');}
+function toggleRamp(){if(!G)return;if(Math.abs(G.speed)>0.3){feed('車輛未停穩，不能放斜坡','bad');return;}
+ G.ramp=!G.ramp;bus.userData.ramp.visible=G.ramp;feed(G.ramp?'輪椅斜坡已放':'斜坡已收');}
+function toggleDoor(which){if(!G)return;
+ if(Math.abs(G.speed)>0.3){feed('車輛未停穩，不能開門','bad');return;}
+ if(which==='F'){G.doorF=!G.doorF;bus.userData.doorF.position.z+=G.doorF?-0.9:0.9;}
+ else{if(!bus.userData.doorR){feed('小巴冇後門');return;}G.doorR=!G.doorR;bus.userData.doorR.position.z+=G.doorR?-0.9:0.9;}
+ sndDoor();
+ if(G.doorF)tryBoard();
+}
+function tryBoard(){const s=G.route.stops[G.nextIdx];if(!s)return;
+ if(distToStop(s)>16){feed('未到站（距離 '+Math.round(distToStop(s))+' 米），開門冇客上','warn');return;}
+ if(G.served.has(G.nextIdx))return;
+ const peak=G.time==='peak',south=s.u>0.63;
+ let board=Math.round((peak?14:7)+Math.random()*(south?8:16));
+ if(G.routeId==='HR42')board=5+Math.round(Math.random()*5);
+ const alight=G.nextIdx===G.route.stops.length-1?G.pax:Math.round(G.pax*(south?0.12:0.33));
+ // wheelchair flow check at middle stop
+ if(G.wheelchair&&G.nextIdx===Math.floor(G.route.stops.length/2)){
+   if(!(G.bigBrake||G.smallBrake)||!G.doorR||!G.ramp||!G.kneeling){
+     complain('跳過輪椅流程（需停穩+手掣+前後門+斜坡+跪低）');}
+   else feed('♿ 輪椅乘客順利上車','good');}
+ G.pax=Math.max(0,Math.min(G.cap,G.pax-alight+board));
+ G.standing=Math.max(0,G.pax-Math.floor(G.cap*0.62));
+ G.carried+=board;G.shards+=board;G.served.add(G.nextIdx);
+ const so=stopObjs[s.name];if(so)so.people.forEach(pp=>pp.visible=false);
+ feed('🚏 '+s.name+'：上 '+board+' 人，落 '+alight+' 人（車上 '+G.pax+'/'+G.cap+'）','good');sndDing();
+ G.nextIdx++;
+ if(G.nextIdx>=G.route.stops.length)finish();
+}
+function finish(){if(G.finished)return;G.finished=true;
+ const mins=(Date.now()-G.t0)/60000,ontime=mins<parseInt(G.route.est);
+ let bonus=G.route.pay+(ontime?15:0)+(G.complaints===0?20:0);
+ if(G.routeId==='41A'&&mins<45&&G.complaints<2){bonus+=25;feed('🏆 每日挑戰完成 +25','good');}
+ G.shards+=bonus;
+ save.shards+=G.shards;save.trips++;save.carried+=G.carried;save.km+=G.km;
+ if(['2','5','10'].includes(G.routeId))save.northTrips++;
+ if(G.routeId==='HR42')save.hrTrips++;
+ persist();
+ const grade=G.complaints===0?'S':G.complaints<=2?'A':G.complaints<=4?'B':G.complaints<=7?'C':'D';
+ const tasks=[];
+ if(save.carried>=350)tasks.push('載350人任務 ✓ +10');
+ if(save.km>=30)tasks.push('行30公里任務 ✓ +10');
+ $('settle').innerHTML='<b>🏁 班次結算 '+G.routeId+' '+G.route.from+' → '+G.route.to+'</b><br>'+
+  '行車時間 '+mins.toFixed(1)+' 分鐘（預計 '+G.route.est+'，'+(ontime?'準時':'遲到')+'）<br>'+
+  '載客 '+G.carried+' 人｜行駛 '+G.km.toFixed(2)+' 公里｜投訴 '+G.complaints+' 次<br>'+
+  'Sunshards：載客 + 完成獎勵 '+bonus+' = <b>'+G.shards+'</b>（累計 '+save.shards+'）<br>'+
+  '乘客滿意度：<b>'+grade+'</b>｜車長評語：'+(G.complaints===0?'駕駛平穩，零投訴！':G.complaints<=3?'整體唔錯，留意投訴項目。':'要改善駕駛習慣。')+'<br>'+
+  (tasks.length?'每日任務：'+tasks.join('｜')+'<br>':'')+
+  (save.northTrips>=3?'🔓 三位數過海線已解鎖<br>':'')+
+  '<button onclick="document.getElementById(\'settle\').classList.add(\'hide\');document.getElementById(\'menu\').classList.remove(\'hide\')">返主畫面</button>';
+ $('settle').classList.remove('hide');profile();sndDing();
+}
+$('endBtn').onclick=()=>{if(G&&!G.finished)finish();};
+$('camBtn').onclick=cycleCam;$('mapBtn').onclick=toggleMap;$('nextBtn').onclick=showNext;
+$('mapWrap').onclick=toggleMap;
+$('dockBtn').onclick=()=>{if(!G)return;G.smallBrake=true;if(!G.doorF)toggleDoor('F');feed('一鍵埋站：細手掣+前門');};
+// touch buttons
+const hold={};function bindHold(id,key){const el=$(id);
+ const on=e=>{e.preventDefault();hold[key]=true;};const off=e=>{e.preventDefault();hold[key]=false;};
+ el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointerleave',off);}
+bindHold('btnGas','gas');bindHold('btnBrake','brake');bindHold('btnLeft','left');bindHold('btnRight','right');
+function bindTap(id,fn,longMs){const el=$(id);let t=null;
+ el.addEventListener('pointerdown',e=>{e.preventDefault();if(longMs){t=setTimeout(()=>{fn();t=null;},longMs);}else fn();});
+ el.addEventListener('pointerup',()=>{if(t){clearTimeout(t);if(longMs)feed('要長按 0.5 秒','warn');}});}
+bindTap('btnDoor',()=>toggleDoor('F'));bindTap('btnRear',()=>toggleDoor('R'));
+bindTap('btnSmall',toggleSmall);bindTap('btnBig',toggleBig,500);
+bindTap('btnRamp',toggleRamp);bindTap('btnKneel',kneel,500);
+bindTap('btnIndL',()=>ind('L'));bindTap('btnIndR',()=>ind('R'));bindTap('btnHaz',hazard);
+
+function updateHUD(){if(!G)return;const kmh=Math.abs(G.speed*3.6);
+ const s=G.route.stops[G.nextIdx];
+ $('hud').innerHTML='<b>'+Math.round(kmh)+'</b> km/h｜'+G.routeId+' → '+G.route.to+'<br>'+
+  '乘客 '+G.pax+'/'+G.cap+'（企位 '+G.standing+'）｜Sunshards '+G.shards+'｜投訴 '+G.complaints+'<br>'+
+  '手掣 '+(G.bigBrake?'🔴大':'⚪大')+' '+(G.smallBrake?'🔴細':'⚪細')+'｜門 '+(G.doorF?'🟢前開':'⚪前')+' '+(G.doorR?'🟢後開':'⚪後')+
+  (G.indL?'｜◀燈':'')+(G.indR?'｜燈▶':'')+(G.haz?'｜⚠危險燈':'')+'<br>'+
+  (s?'<span id="nextStop">下一站：'+s.name+'，距離 '+Math.round(distToStop(s))+' 米</span>':'已到總站');
+ $('mapCap').textContent=s?('下一站 '+s.name+' '+Math.round(distToStop(s))+'m'):'總站';
+ const near=s&&distToStop(s)<16&&Math.abs(G.speed)<0.3;
+ $('dockPrompt').style.display=near?'block':'none';
+}
+// minimap
+function drawMap(){if(!G)return;const cv=$('minimap'),g=cv.getContext('2d');
+ const W=cv.width=cv.clientWidth*2||380,H=cv.height=cv.clientHeight*2||300;
+ g.fillStyle='#0d2b1a';g.fillRect(0,0,W,H);
+ const X=x=>(x+560)/1120*W,Y=z=>(z+90)/470*H;
+ // tram line dashed
+ g.strokeStyle='#4ff2ff';g.setLineDash([6,6]);g.lineWidth=2;g.beginPath();
+ for(let i=0;i<=100;i++){const p=curve.getPointAt(i/100*0.63);i?g.lineTo(X(p.x),Y(p.z)):g.moveTo(X(p.x),Y(p.z));}g.stroke();g.setLineDash([]);
+ // route travelled grey / ahead bright
+ const curU=nearestU(G.pos);
+ [[0,curU,'#777'],[curU,1,'#ffd54f']].forEach(seg=>{g.strokeStyle=seg[2];g.lineWidth=4;g.beginPath();
+  for(let i=0;i<=80;i++){const u=seg[0]+(seg[1]-seg[0])*i/80,p=curve.getPointAt(u);i?g.lineTo(X(p.x),Y(p.z)):g.moveTo(X(p.x),Y(p.z));}g.stroke();});
+ // street names
+ g.fillStyle='#cfe8ff';g.font='bold 17px sans-serif';
+ [['軒尼詩道',0.31],['英皇道',0.47],['筲箕灣道',0.56],['香島道',0.79],['石澳道',0.68]].forEach(n=>{
+  const p=curve.getPointAt(n[1]);g.fillText(n[0],X(p.x)-24,Y(p.z)-8);});
+ // stops
+ G.route.stops.forEach((s,i)=>{const p=curve.getPointAt(s.u);
+  g.fillStyle=i===G.nextIdx?(Date.now()%800<400?'#ff5252':'#ffd54f'):(i<G.nextIdx?'#888':'#fff');
+  g.beginPath();g.arc(X(p.x),Y(p.z),i===G.nextIdx?8:5,0,7);g.fill();
+  if(i===G.nextIdx){g.fillStyle='#ffd54f';g.font='bold 18px sans-serif';g.fillText(s.name,X(p.x)+10,Y(p.z));}});
+ // player arrow
+ g.save();g.translate(X(G.pos.x),Y(G.pos.z));g.rotate(Math.atan2(Math.sin(G.heading),-Math.cos(G.heading))+Math.PI);
+ g.fillStyle='#ff5252';g.beginPath();g.moveTo(0,-13);g.lineTo(8,10);g.lineTo(-8,10);g.closePath();g.fill();g.restore();
+ g.fillStyle='#fff';g.font='bold 16px sans-serif';g.fillText('N↑',8,20);
+}
 
 // ---------- Main loop ----------
-var clock=new THREE.Clock(),camPos=new THREE.Vector3(-480,14,30);
-function animate(){requestAnimationFrame(animate);
- var dt=Math.min(clock.getDelta(),0.05);G.time+=dt;
- var grip=G.weather==="rain"?0.72:1;
- if(G.playing){
-  var gas=(keys["w"]||keys["arrowup"])?1:0, brake=(keys["s"]||keys["arrowdown"])?1:0;
-  var left=(keys["a"]||keys["arrowleft"])?1:0, right=(keys["d"]||keys["arrowright"])?1:0;
-  var prevSpeed=G.speed;
-  if(G.door)gas=0;
-  if(gas&&!G.handbrake)G.speed+=7.5*grip*dt*(1-Math.max(0,G.speed)/30);
-  if(brake){if(G.speed>0.4)G.speed-=11*grip*dt;else if(!G.handbrake)G.speed=Math.max(G.speed-4*dt,-5);}
-  if(G.handbrake)G.speed-=G.speed*Math.min(1,3.2*dt);
-  G.speed-=G.speed*0.22*dt;
-  if(Math.abs(G.speed)<0.05&&!gas&&!brake)G.speed=0;
-  var steerTarget=(left-right)*0.62;
-  G.steer+=(steerTarget-G.steer)*Math.min(1,7*dt);
-  var steerEffect=G.steer*clamp(Math.abs(G.speed)/9,0,1)*0.62*(G.speed<0?-1:1);
-  G.heading+=steerEffect*dt*(G.weather==="rain"?0.85:1);
-  var near=nearestSample(bus.position);
-  var offRoad=near.dist>9.5;
-  if(offRoad)G.speed-=G.speed*1.6*dt;
-  bus.position.x+=Math.sin(G.heading)*G.speed*dt;
-  bus.position.z+=Math.cos(G.heading)*G.speed*dt;
-  bus.position.x=clamp(bus.position.x,-620,620);bus.position.z=clamp(bus.position.z,-160,820);
-  bus.rotation.y=G.heading;
-  var roll=clamp(-steerEffect*G.speed*0.011,-0.14,0.14);
-  busBody.rotation.z+=(roll-busBody.rotation.z)*Math.min(1,5*dt);
-  busBody.rotation.x=clamp((prevSpeed-G.speed)*0.006,-0.05,0.07);
-  steeringWheel.rotation.z=-G.steer*2.2;
-  busWheels.forEach(function(w){w.rotation.x+=G.speed*dt/0.52});
-  var kmh=Math.abs(G.speed)*3.6;
-  if(kmh>70)complain("speed","超速 "+Math.round(kmh)+" km/h！限速 70",8);
-  var decel=(prevSpeed-G.speed)/Math.max(dt,0.001);
-  if(decel>8.5&&prevSpeed>6)complain("brake","急煞車，乘客仆親！",6);
-  var standing=Math.max(0,G.pax-40);
-  if(standing>45)complain("stand","企位 "+standing+" 人，太擠迫！",6);
-  if(Math.abs(roll)>0.105&&kmh>28)complain("roll","轉彎太快，車身傾側得好勁！",5);
-  var st=stops[G.nextStop];
-  if(st&&near.s.t>st.t+0.012&&!st.done){st.done=true;G.nextStop++;
-   complain("miss"+st.name,"飛站！冇停「"+st.name+"」",12);}
-  lights.forEach(function(L){
-   if(bus.position.z>-14&&bus.position.z<14&&L.prevBusX!==null){
-    if((L.prevBusX-L.x)*(bus.position.x-L.x)<0&&Math.abs(G.speed)>4&&lightState(L,G.time)==="red")
-     complain("red"+L.x,"衝紅燈！",15);}
-   L.prevBusX=bus.position.x;});
-  $("speed").textContent=Math.round(kmh);
-  $("gear").textContent=G.speed<-0.3?"R":(G.handbrake?"P":"D");
-  $("pax").textContent=G.pax;$("stand").textContent=standing;$("shards").textContent=G.shards;
-  if(st){$("nextStop").textContent=st.name;
-   $("stopDist").textContent="("+Math.round(bus.position.distanceTo(st.pos))+"m)";}
-  else{$("nextStop").textContent="總站到達 🏁";$("stopDist").textContent="";}
-  $("stateLine").textContent=(G.door?"🚪 門開緊 ":"")+(G.handbrake?"🅿️ 手掣 ":"")+
-   (offRoad?"⚠️ 離開路面 ":"")+(G.weather==="rain"?"🌧️ 路面濕滑":G.weather==="fog"?"🌫️ 大霧慢駛":"");
+let last=performance.now(),hudT=0;
+function animate(now){requestAnimationFrame(animate);
+ const dt=Math.min(0.05,(now-last)/1000);last=now;const t=now/1000;
+ // traffic lights cycle
+ lights.forEach(L=>{const cyc=(t+L.phase)%L.cycle;const state=cyc<L.cycle*0.45?'green':(cyc<L.cycle*0.55?'amber':'red');
+  L.state=state;Object.entries(L.lamps).forEach(([k,lamp])=>{
+   lamp.material.color.setHex(k===state?(k==='red'?0xff2222:k==='amber'?0xffaa00:0x22dd44):0x222222);});});
+ // AI tram + cars
+ tramU+=tramDir*dt*0.008;if(tramU>0.62){tramDir=-1;}if(tramU<0.02){tramDir=1;if(Math.random()<0.3)sndDing();}
+ {const p=pathPoint(tramU,tramDir>0?1.1:-1.1);tram.position.copy(p.pos);
+  tram.rotation.y=Math.atan2(p.tan.x*tramDir,p.tan.z*tramDir);}
+ cars.forEach(c=>{c.u+=c.dir*c.sp*dt;if(c.u>0.98)c.dir=-1;if(c.u<0.02)c.dir=1;
+  const p=pathPoint(c.u,c.dir>0?-3.4:3.4);c.m.position.copy(p.pos);
+  c.m.rotation.y=Math.atan2(p.tan.x*c.dir,p.tan.z*c.dir);});
+ if(rain.visible&&G){rain.position.set(G.pos.x,0,G.pos.z);rain.rotation.y+=dt*0.02;}
+ if(G&&bus&&!G.finished){
+  const gas=keys['w']||keys['arrowup']||hold.gas,brk=keys['s']||keys['arrowdown']||hold.brake;
+  const left=keys['a']||keys['arrowleft']||hold.left,right=keys['d']||keys['arrowright']||hold.right;
+  if(gas&&G.smallBrake){G.smallBrake=false;feed('細手掣自動釋放');}
+  const load=G.pax/G.cap,accel=(0.8-0.3*load)*G.grip; // 0.8 empty -> 0.5 full m/s2
+  const curU=nearestU(G.pos),slope=(curU>0.63&&curU<0.9)?0.3:0; // south 1:8-ish penalty
+  let a=0;
+  if(gas&&!G.bigBrake&&!G.doorF&&!G.doorR)a=accel-slope*0.4;
+  if(gas&&(G.doorF||G.doorR))warn('車門未閂，唔可以開車');
+  if(brk){a=G.speed>0.2?-3.5*G.grip:-1.2;if(G.speed>4)G.brakeT+=dt;else G.brakeT=0;
+   if(G.brakeT>1.2){complain('急煞 >3m/s²');G.brakeT=-4;}}
+  if(G.bigBrake||G.smallBrake)a=-G.speed*2.2;
+  G.speed+=a*dt;G.speed*=Math.pow(0.35,dt*0.35); // drag
+  if(!gas&&!brk)G.speed*=Math.pow(0.6,dt);
+  G.speed=THREE.MathUtils.clamp(G.speed,-4,26);
+  const steerTarget=(left?1:0)-(right?1:0);
+  G.steer+=(steerTarget-G.steer)*Math.min(1,dt*6);
+  const latAcc=Math.abs(G.steer)*G.speed*G.speed*0.012;
+  if(Math.abs(G.speed)>1)G.heading+=G.steer*dt*Math.min(1,Math.abs(G.speed)/7)*0.85*Math.sign(G.speed);
+  const prev=G.pos.clone();
+  G.pos.x+=Math.sin(G.heading)*G.speed*dt;G.pos.z+=Math.cos(G.heading)*G.speed*dt;
+  G.km+=prev.distanceTo(G.pos)/1000*8; // game scale km
+  bus.position.copy(G.pos);bus.position.y=G.kneeling?-0.22:0;
+  bus.rotation.y=G.heading;bus.rotation.z=THREE.MathUtils.clamp(-G.steer*G.speed*0.004,-0.09,0.09);
+  bus.userData.wheels.forEach(w=>w.rotation.x+=G.speed*dt*1.8);
+  bus.userData.wheel.rotation.z=-G.steer*1.6;
+  // manhole clunk
+  if(Math.abs(G.speed)>2&&manholes.some(m=>m.distanceTo(G.pos)<1.1)&&Math.random()<0.25)sndClunk();
+  // complaints
+  const kmh=Math.abs(G.speed*3.6);
+  if(kmh>70){G.overT+=dt;if(G.overT>3){complain('超速 >70km/h');G.overT=-6;}}else G.overT=Math.max(-6,G.overT-dt);
+  if(G.standing>0&&kmh>45){G.standT+=dt;if(G.standT>3){complain('站立乘客超 45km/h');G.standT=-6;}}else G.standT=Math.max(-6,G.standT-dt);
+  if(latAcc>2.94&&Math.random()<dt*0.5)complain('轉彎橫向力 >0.3g，乘客恐慌');
+  // tram track warning (north, near centre lat)
+  const pp=pathPoint(curU,0),latDist=G.pos.distanceTo(pp.pos);
+  if(curU<0.63&&latDist<1.6&&Math.abs(G.speed)>1)warn('⚠ 右輪壓軌，注意電車');
+  else if(gas&&(G.doorF||G.doorR)){}
+  else warn('');
+  // red light
+  lights.forEach(L=>{if(L.state==='red'&&G.pos.distanceTo(L.pos)<7&&Math.abs(G.speed)>6&&!L.hit){
+    L.hit=true;complain('衝紅燈：'+L.name);setTimeout(()=>L.hit=false,8000);}});
+  // collision with tram/cars (complaint + slow)
+  if(tram.position.distanceTo(G.pos)<7&&Math.abs(G.speed)>2){G.speed*=0.4;if(!G.colT||t-G.colT>6){complain('撞電車');G.colT=t;}}
+  cars.forEach(c=>{if(c.m.position.distanceTo(G.pos)<5&&Math.abs(G.speed)>2){G.speed*=0.5;
+    if(!G.colT||t-G.colT>6){complain('撞車');G.colT=t;}}});
+  // next stop prompts / missed
+  const s=G.route.stops[G.nextIdx];
+  if(s){const d=distToStop(s);
+   if(d<60&&!G.announced.has(G.nextIdx)){G.announced.add(G.nextIdx);
+    feed('前方站：'+s.name+'，距離 '+Math.round(d)+' 米','warn');beep(880,0.12);}
+   if(curU>s.u+0.012&&d>25&&!G.served.has(G.nextIdx)&&!G.missed.has(G.nextIdx)){
+    G.missed.add(G.nextIdx);complain('你已飛站：'+s.name);G.nextIdx++;
+    if(G.nextIdx>=G.route.stops.length)finish();}}
+  // junction turn hint
+  const nj=JUNCTIONS.find(J=>J[1]>curU&&J[1]-curU<0.02);
+  if(nj&&Math.abs(G.speed)>1)warn('↪ '+nj[0]+'：'+nj[2]);
+  // camera
+  const fwd=new THREE.Vector3(Math.sin(G.heading),0,Math.cos(G.heading));
+  if(G.cam===2){const target=G.pos.clone().addScaledVector(fwd,-17).add(new THREE.Vector3(0,8.5,0));
+   camera.position.lerp(target,Math.min(1,dt*4));camera.lookAt(G.pos.clone().addScaledVector(fwd,14).add(new THREE.Vector3(0,2,0)));
+   bus.visible=true;}
+  else{const back=G.cam===0?2.6:1.2,up=G.cam===0?3.1:2.35;
+   camera.position.copy(G.pos).addScaledVector(fwd,-back).add(new THREE.Vector3(0,up,0));
+   camera.lookAt(G.pos.clone().addScaledVector(fwd,40).add(new THREE.Vector3(0,1.6,0)));
+   bus.visible=true;bus.userData.dash.visible=G.cam===1;}
+  hudT+=dt;if(hudT>0.18){hudT=0;updateHUD();drawMap();}
+ } else {
+  const p=pathPoint(0.24,-3.4);camera.position.set(p.pos.x-26,13,p.pos.z-30);camera.lookAt(p.pos.x+30,3,p.pos.z+10);
  }
- tramX+=tramDir*tramSpeed*dt;
- if(tramX>290){tramX=290;tramDir=-1}if(tramX<-440){tramX=-440;tramDir=1}
- tram.position.set(tramX,0,tramDir>0?-3.4:3.4);
- tram.rotation.y=tramDir>0?Math.PI/2:-Math.PI/2;
- if(G.playing&&bus.position.distanceTo(tram.position)<8.5&&Math.abs(G.speed)>1)
-  complain("tramhit","撞到電車！",20);
- cars.forEach(function(car,idx){
-  car.t+=car.dir*car.speed*dt/roadLen;
-  if(car.t>0.995){car.t=0.995;car.dir=-1}if(car.t<0.005){car.t=0.005;car.dir=1}
-  var s=samples[Math.floor(car.t*SAMPLES)],lane=car.dir>0?3.6:-3.6;
-  car.mesh.position.set(s.p.x+s.n.x*lane,0,s.p.z+s.n.z*lane);
-  car.mesh.rotation.y=Math.atan2(s.tg.x*car.dir,s.tg.z*car.dir);
-  if(G.playing&&bus.position.distanceTo(car.mesh.position)<5.6&&Math.abs(G.speed)>1)
-   complain("carhit"+idx,car.taxi?"撞到的士！":"撞到私家車！",15);
- });
- lights.forEach(function(L){var stt=lightState(L,G.time);L.state=stt;
-  ["red","amber","green"].forEach(function(k){
-   L.lamps[k].mesh.material.color.setHex(k===stt?L.lamps[k].on:0x333333);});});
- if(rain.visible){rain.position.set(bus.position.x,0,bus.position.z);
-  var arr=rainGeo.attributes.position.array;
-  for(var i=0;i<1500;i++){arr[i*3+1]-=38*dt;if(arr[i*3+1]<0)arr[i*3+1]=45;}
-  rainGeo.attributes.position.needsUpdate=true;}
- if(G.playing&&G.view===1){
-  var eye=new THREE.Vector3(-0.62,2.15,4.2).applyAxisAngle(new THREE.Vector3(0,1,0),G.heading);
-  camera.position.copy(bus.position).add(eye);
-  var look=new THREE.Vector3(Math.sin(G.heading)*40,1.9,Math.cos(G.heading)*40);
-  camera.lookAt(bus.position.clone().add(look));
- }else{
-  var back=G.playing?17:34,up=G.playing?7.5:13;
-  var target=new THREE.Vector3(
-   bus.position.x-Math.sin(G.heading)*back,up,
-   bus.position.z-Math.cos(G.heading)*back);
-  camPos.lerp(target,Math.min(1,(G.playing?3.2:0.8)*dt));
-  camera.position.copy(camPos);
-  camera.lookAt(bus.position.x,2.4,bus.position.z);
- }
- sun.position.set(bus.position.x+180,320,bus.position.z+120);
- sun.target.position.copy(bus.position);
  renderer.render(scene,camera);
 }
-bus.position.set(-420,0,3.6);G.heading=Math.PI/2;bus.rotation.y=G.heading;
-buildStops("6");
-animate();
+requestAnimationFrame(animate);
 </script></body></html>
