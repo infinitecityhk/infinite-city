@@ -41,7 +41,7 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 #bagTop.res{font-weight:800;font-size:14px}
 #closeBag{border:0;border-radius:10px;background:#e33;color:#fff;font-weight:900;padding:9px 16px;font-size:15px}
 #stats{font-size:13px;color:#cdd6f4;line-height:1.55;background:#ffffff10;border-radius:12px;padding:9px 12px;margin:10px 0}
-#eqRow{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+#eqRow{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:10px}
 .eqSlot{background:#ffffff12;border:1px solid #ffffff33;border-radius:11px;padding:7px;font-size:11px;line-height:1.45;min-height:64px}
 .eqSlot b{font-size:12px}
 #bagList{flex:0 0 auto;min-height:0;overflow:visible;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:block;padding-bottom:24px}
@@ -61,7 +61,7 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 .item input[type=checkbox]{width:19px;height:19px;accent-color:#ff9800}
 .item button.smelt{background:#e65100}.item button.lock{background:#455a64}
 .eqSlot button{border:0;border-radius:7px;padding:5px 8px;font-weight:900;font-size:11px;background:#e65100;color:#fff;margin:5px 4px 0 0}
-.eqSlot button.unequip{background:#37474f}.eqSlot button.enh{background:#6a4bc4}
+.eqSlot button.unequip{background:#37474f}.eqSlot button.enh{background:#6a4bc4}.eqSlot button.eqlv,.item button.eqlv{background:#ffd23f;color:#111;display:block;width:100%;margin:6px 0 0;padding:8px;font-size:12px}
 .eqSlot button:disabled{opacity:.4}
 #smeltFx{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,#ff980055,transparent 65%)}
 #smeltFx .flame{font-size:74px;animation:smeltPop .9s ease-out forwards;text-shadow:0 0 34px #ff9800}
@@ -98,7 +98,7 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 <div class="btn" id="joy"><div id="stick"></div></div>
 <div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div>
 <div id="dropCard"><span class="dn" id="dropName"></span><button id="pickBtn">拾取</button></div>
-<div id="start"><h1>無限城</h1>
+<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 hp-fix-20261219-2</div>
 <div class="menu">
 <button id="arenaBtn">百層擂台<small>真人即時對戰・每晚 20:00–21:00</small></button>
 <button id="fieldBtn" class="primary">野外打怪<small>即時動作・打怪跌裝</small></button>
@@ -107,7 +107,7 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 </div>
 <div id="giftRow"><input id="giftCode" maxlength="32" placeholder="輸入禮包碼" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="giftBtn">兌換</button></div>
 <p id="giftMsg" role="status"></p>
-<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵；全套神話最多越 10 級，+11 起打唔贏<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、B 背包、F 拾取</p></div>
+<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、B 背包、F 拾取</p></div>
 <div id="smeltFx"><div class="flame">🔥</div></div>
 <div id="bag">
 <div id="bagTop"><div class="res" id="res"></div><h2>背包</h2><button id="closeBag">關閉</button></div>
@@ -233,8 +233,8 @@ if(raw){const d=JSON.parse(raw);if(d&&typeof d==='object'){S=sanitizeSave(d);sav
 if(!S.pid)S.pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function setSaveState(t,bad){const el=document.getElementById('saveState');
 if(el){el.textContent=t;el.classList.toggle('bad',!!bad)}}
-function syncHpToSave(){try{if(typeof mode!=='undefined'&&mode==='arena')return; // 擂台血量同野外分開，唔覆寫野外血量
-if(P&&ST.maxhp)S.hp=Math.max(0,Math.min(ST.maxhp,P.hp))}catch(e){}}
+function syncHpToSave(){try{if(typeof mode==='undefined'||mode!=='field'||typeof running==='undefined'||!running)return; // 只喺野外進行中先同步，menu/擂台/載入唔覆寫存檔血量
+if(P&&ST.maxhp&&isFinite(P.hp))S.hp=Math.max(0,Math.min(ST.maxhp,P.hp))}catch(e){}}
 function save(){
 syncHpToSave();
 S.savedAt=Date.now();
@@ -310,8 +310,8 @@ const P={x:0,y:0,vx:0,vy:0,face:1,lockFace:1,hp:100,atkT:0,atkCD:0,dodgeT:0,dodg
 let ST={};
 function calcStats(){
 const lv=S.lv;
-const P=lvPow(lv);
-ST={maxhp:Math.round(105*P),atk:Math.round(12*P),
+const PW=lvPow(lv);
+ST={maxhp:Math.round(105*PW),atk:Math.round(12*PW),
 def:0,crit:5,critDmg:150,speed:270,range:88,atkSpd:1,dodgeCDMax:1.5,ultCDMax:5};
 let atkPct=0,dodgeCut=0,ultCut=0;
 for(const k of SLOT_KEYS){const it=S.eq[k];if(!it)continue;const f=1+it.enh*.05,m=it.main;
@@ -326,11 +326,11 @@ else if(s.k==='dodgeCD')dodgeCut+=v/100;else if(s.k==='ultCD')ultCut+=v/100}}
 ST.atk=Math.round(ST.atk*(1+atkPct/100));ST.maxhp=Math.round(ST.maxhp);ST.def=+ST.def.toFixed(1);
 ST.crit=Math.min(60,ST.crit);ST.dodgeCDMax=Math.max(.6,1.5*(1-dodgeCut));
 ST.ultCDMax=Math.max(2,5*(1-ultCut));ST.range=Math.round(ST.range);
-if(P.hp>ST.maxhp)P.hp=ST.maxhp;
-syncHpToSave();
+if(isFinite(P.hp)&&P.hp>ST.maxhp)P.hp=ST.maxhp; // 只夾上限，永不回血
 return ST;
 }
 P.hp=S.hp==null?Infinity:S.hp;calcStats();if(S.hp==null)P.hp=ST.maxhp; // 載入存檔血量，唔自動回滿（舊存檔冇記錄先滿血）
+try{updateMenuHp()}catch(e){}
 if(save())setSaveState((saveLoaded?'✓ 已載入存檔':'✓ 新存檔已建立')+' Lv.'+S.lv+'・背包 '+S.bag.length+' 件・第 '+S.floor+' 層');
 
 /* ===== 畫面 / 輸入 ===== */
@@ -366,18 +366,18 @@ function msg(t){const m=document.getElementById('msg');m.textContent=t;
 clearTimeout(msgTimer);msgTimer=setTimeout(()=>{if(m.textContent===t)m.textContent=''},1600)}
 
 /* ===== 主畫面三掣 ===== */
+function updateMenuHp(){calcStats();const cur=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));const el=document.getElementById('menuHp');if(el)el.textContent='Lv.'+S.lv+'　HP '+Math.ceil(cur)+'/'+ST.maxhp}
 function restoreFieldHp(){calcStats();P.hp=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));return P.hp}
 function startField(){mode='field';document.body.classList.remove('menu');document.getElementById('start').style.display='none';closeBagFn();
-calcStats();P.x=WORLD_W/2;P.y=GROUND();P.vx=P.vy=0;
-// 返主選單再入嚟唔回血：用存檔血量；只有死亡（hp<=0）復活或者舊存檔冇記錄先回滿，升級回滿喺 gainXP
-P.hp=(S.hp==null||S.hp<=0)?ST.maxhp:Math.min(ST.maxhp,S.hp);S.hp=P.hp;
+const savedHp=S.hp;calcStats();P.x=WORLD_W/2;P.y=GROUND();P.vx=P.vy=0;
+P.hp=(savedHp==null||savedHp<=0)?ST.maxhp:Math.min(ST.maxhp,savedHp);S.hp=P.hp;
 camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
 P.atkT=P.atkCD=P.dodgeT=P.dodgeCD=P.ultCD=0;enemies=[];nums=[];parts=[];
 for(let i=0;i<4;i++)spawn();save();
 if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}}
-function goHome(){save();const wasArena=mode==='arena';if(wasArena)leaveArena(false);mode='field';
+function goHome(){syncHpToSave();running=false;save();updateMenuHp();const wasArena=mode==='arena';if(wasArena)leaveArena(false);mode='field';
 if(wasArena)restoreFieldHp(); // 擂台血量唔帶返野外，野外血量照存檔
-save();running=false;document.body.classList.add('menu');document.getElementById('start').style.display='flex';draw()}
+save();running=false;updateMenuHp();document.body.classList.add('menu');document.getElementById('start').style.display='flex';draw()}
 document.getElementById('fieldBtn').onclick=startField;
 document.getElementById('arenaBtn').onclick=openArena;
 document.getElementById('questBtn').onclick=()=>msg('隱藏任務・即將開放');
@@ -565,7 +565,7 @@ mainText(it)+(it.subs.length?'<br><span style="color:#9fd8ff">'+subText(it)+'</s
 '<div class="ops">'+ops+'</div></div>';
 }
 function renderBag(){
-calcStats();
+calcStats();try{updateMenuHp()}catch(e){}
 document.getElementById('res').textContent='金幣 '+S.coins+'・強化石 '+S.stones;
 document.getElementById('stats').innerHTML=
 'Lv.'+S.lv+'　攻擊 '+ST.atk+'　血量 '+ST.maxhp+'　防禦 '+ST.def+
@@ -584,7 +584,7 @@ return '<div class="eqSlot" style="border-color:'+q.color+'"><b>'+SLOTS[k].name+
    '<br><button class="unequip" data-equnequip="'+k+'">卸下</button>'+
    '<button class="enh" data-eqenh="'+k+'" '+(it.enh>=20?'disabled':'')+'>'+
    (it.enh>=20?'已滿 +20':'強化 +'+target+'（'+ENH_COST(target)+'石・成功'+ENH_SUCCESS(target)+'%）')+'</button>'+
-   '<button class="enh" data-eqlv="'+k+'" '+(it.lv>=S.lv?'disabled style="opacity:.45"':'')+'>'+
+   '<button class="eqlv" data-eqlv="'+k+'" '+(it.lv>=S.lv?'disabled style="opacity:.45"':'')+'>'+
    (it.lv>=S.lv?'裝備等級上限 Lv.'+S.lv:'升裝備等級 Lv.'+(it.lv+1)+'（'+EQ_LV_COST(it)+'金幣）')+'</button>'+
    '<button data-eqsmelt="'+k+'">熔煉 +'+smeltValue(it)+'石</button></div>'}).join('');
  document.querySelectorAll('[data-equnequip]').forEach(b=>b.onclick=()=>unequip(b.dataset.equnequip));
@@ -615,7 +615,7 @@ const selItems=S.bag.filter(it=>selected.has(it.id));
    '<button data-act="equip" data-id="'+it.id+'" '+(it.lv>S.lv?'disabled style="opacity:.45"':'')+'>'+(it.lv>S.lv?'等級不足':equipped?'替換':'裝備')+'</button>'+
    '<button class="enh" data-act="enh" data-id="'+it.id+'" '+(it.enh>=20?'disabled':'')+'>'+
    (it.enh>=20?'已滿 +20':'強化 +'+target+'（'+ENH_COST(target)+'石・成功'+ENH_SUCCESS(target)+'%）')+'</button>'+
-   '<button class="enh" data-act="eqlv" data-id="'+it.id+'" '+(it.lv>=S.lv?'disabled style="opacity:.45"':'')+'>'+
+   '<button class="eqlv" data-act="eqlv" data-id="'+it.id+'" '+(it.lv>=S.lv?'disabled style="opacity:.45"':'')+'>'+
    (it.lv>=S.lv?'裝備等級上限 Lv.'+S.lv:'升裝備等級 Lv.'+(it.lv+1)+'（'+EQ_LV_COST(it)+'金幣）')+'</button>'+
    '<button class="smelt" data-act="smelt" data-id="'+it.id+'">熔煉 +'+smeltValue(it)+'石</button>'+
    '<button class="lock" data-act="lock" data-id="'+it.id+'">'+(it.locked?'🔒 解鎖':'鎖定')+'</button>';
