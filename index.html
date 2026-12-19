@@ -23,7 +23,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e17;font-family:sy
 .cd{opacity:.45}
 #bagBtn{position:absolute;top:44px;right:12px;z-index:7;border:2px solid #ffd23f88;background:#000a;color:#ffd23f;font-weight:900;border-radius:12px;padding:8px 12px;font-size:14px}
 #homeBtn{position:absolute;top:88px;right:12px;z-index:7;border:2px solid #ffffff55;background:#000a;color:#fff;font-weight:900;border-radius:12px;padding:8px 12px;font-size:14px}
-#start{position:absolute;inset:0;background:linear-gradient(#0b0e17b8,#0b0e17e8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;z-index:10}
+#start{position:absolute;inset:0;background:linear-gradient(#0b0e17f2,#0b0e17fa);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;text-align:center;padding:24px 20px;z-index:10;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.menu #bagBtn,body.menu #homeBtn,body.menu .btn,body.menu #dropCard{display:none!important}
 #start h1{font-size:52px;margin:0;letter-spacing:8px;color:#ffd23f;text-shadow:0 3px 12px #000}
 #start p{margin:0;color:#cdd6f4;line-height:1.6;font-size:14px}
 .menu{display:flex;flex-direction:column;gap:12px;width:min(86vw,340px)}
@@ -84,7 +85,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e17;font-family:sy
 #giftMsg{margin:0;min-height:20px;font-size:14px;font-weight:800;line-height:1.45;max-width:min(92vw,420px)}
 #giftMsg.ok{color:#9f9}#giftMsg.bad{color:#f88}
 @media(max-height:560px){#start h1{font-size:38px}.menu button{padding:11px;font-size:19px}#start p{display:none}#giftCode{padding:9px 12px}#giftBtn{padding:9px 16px}}
-</style></head><body>
+</style></head><body class="menu">
 <div id="wrap"><canvas id="cv"></canvas>
 <div id="hud"><div><div class="bar" id="hpbar"><div id="hpfill"></div></div><div class="bar" id="xpbar"><div id="xpfill"></div></div></div><div id="info">Lv.1</div></div>
 <div id="title">無限城</div><div id="msg"></div><div id="saveState">存檔載入中…</div>
@@ -324,13 +325,13 @@ function msg(t){const m=document.getElementById('msg');m.textContent=t;
 clearTimeout(msgTimer);msgTimer=setTimeout(()=>{if(m.textContent===t)m.textContent=''},1600)}
 
 /* ===== 主畫面三掣 ===== */
-function startField(){mode='field';document.getElementById('start').style.display='none';closeBagFn();
+function startField(){mode='field';document.body.classList.remove('menu');document.getElementById('start').style.display='none';closeBagFn();
 calcStats();P.x=WORLD_W/2;P.y=GROUND();P.vx=P.vy=0;P.hp=ST.maxhp;camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
 P.atkT=P.atkCD=P.dodgeT=P.dodgeCD=P.ultCD=0;enemies=[];nums=[];parts=[];
 for(let i=0;i<4;i++)spawn();save();
 if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}}
 function goHome(){save();if(mode==='arena')leaveArena(false);mode='field';
-running=false;document.getElementById('start').style.display='flex';draw()}
+running=false;document.body.classList.add('menu');document.getElementById('start').style.display='flex';draw()}
 document.getElementById('fieldBtn').onclick=startField;
 document.getElementById('arenaBtn').onclick=openArena;
 document.getElementById('questBtn').onclick=()=>msg('隱藏任務・即將開放');
@@ -360,9 +361,20 @@ function giftMsg(t,ok){const el=document.getElementById('giftMsg');
 el.textContent=t;el.className=ok?'ok':'bad'}
 let giftPending=false;
 async function claimGlobalGift(code){
-await fbReq('players?documentId='+encodeURIComponent('giftclaim_'+code),'POST',
-{fields:fbFields({name:('GIFT:'+code+':'+S.pid).slice(0,30),floor:0,wins:0,
-updatedAt:new Date(0)})});
+/* 用 PATCH + currentDocument.exists=false 原子建立（已存在回 409）。
+   之前 POST createDocument 喺 Firestore 回應極慢／逾時，手機會誤報連唔到。 */
+const doc='players/giftclaim_'+encodeURIComponent(code);
+const mine=('GIFT:'+code+':'+S.pid).slice(0,30);
+try{
+await fbReq(doc+'?currentDocument.exists=false','PATCH',
+{fields:fbFields({name:mine,floor:0,wins:0,updatedAt:new Date(0)})});
+}catch(e){
+/* 回應遺失但伺服器已建立：查返文件，係自己 pid 就當成功 */
+try{const got=await fbGet(doc);
+if(got&&got.name===mine)return;
+if(got){const err=new Error('already claimed');err.status=409;err.code='ALREADY_EXISTS';throw err}
+}catch(e2){if(e2.status===409)throw e2}
+throw e}
 }
 async function redeemGiftCode(raw){
 if(giftPending)return{ok:false,reason:'pending'};
@@ -381,7 +393,7 @@ catch(e){
 if(e.status===409||e.code==='ALREADY_EXISTS'){
 giftMsg('呢個禮包碼已經俾人兌換咗（全球只可兌換一次）',false);
 return{ok:false,reason:'used-global',code}}
-giftMsg('連唔到伺服器驗證名額，未兌換。檢查網絡後再試',false);
+giftMsg('連唔到伺服器驗證名額，未兌換。檢查網絡後再試'+(e.status?'（'+e.status+'）':''),false);
 return{ok:false,reason:'claim-failed',code}}
 finally{giftPending=false;document.getElementById('giftBtn').disabled=false}
 }
@@ -907,7 +919,7 @@ loadBoard();
 }
 function markUnavailable(){const d=boardDoc();d.updatedAt=new Date(Date.now()-120000);
 fbSet('players/'+S.pid,d).catch(()=>{})}
-function closeArena(){leaveArena(false);document.getElementById('arena').style.display='none'}
+function closeArena(){leaveArena(false);document.getElementById('arena').style.display='none';document.body.classList.add('menu');document.getElementById('start').style.display='flex'}
 function arenaTimersClear(){arena.timers.forEach(t=>clearInterval(t));arena.timers=[]}
 function leaveArena(keepPanel){
 arenaTimersClear();if(arena.queue||arena.opp)markUnavailable();arena.queue=false;arena.opp=null;arena.matchId='';arena.oppId='';
@@ -977,7 +989,7 @@ arena.hitSeq=0;arena.lastHitDmg=0;arena.syncT=0;arena.pollT=0;
 arena.lastOppSeen=Date.now();
 arena.opp={name:String(oppInfo.name||'無名武者'),lv:1,hp:100,maxhp:100,face:-1,
 sx:W*0.75,sy:GROUND(),tx:W*0.75,ty:GROUND(),run:0,atkT:0,hurtT:0,weaponQ:0};
-document.getElementById('arena').style.display='none';
+document.getElementById('arena').style.display='none';document.body.classList.remove('menu');
 document.getElementById('start').style.display='none';closeBagFn();
 calcStats();camX=0;P.x=W*0.25;P.y=GROUND();P.vx=P.vy=0;P.hp=ST.maxhp;P.face=1;
 P.atkT=P.atkCD=P.dodgeT=P.dodgeCD=P.ultCD=0;enemies=[];nums=[];parts=[];
