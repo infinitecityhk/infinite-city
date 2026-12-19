@@ -109,7 +109,6 @@ body.dungeon #monLvBar{display:none!important}
 #giftMsg{margin:0;min-height:20px;font-size:14px;font-weight:800;line-height:1.45;max-width:min(92vw,420px)}
 #giftMsg.ok{color:#9f9}#giftMsg.bad{color:#f88}
 #interactBtn{position:absolute;right:22px;bottom:222px;width:78px;height:78px;border-radius:50%;background:#2e7d32cc;border:3px solid #a5d6a7;color:#fff;font-weight:900;font-size:20px;display:none;align-items:center;justify-content:center;z-index:8}
-#questLogBtn{position:absolute;left:12px;top:122px;z-index:8;border:2px solid #ffd23f88;background:#000a;color:#ffd23f;font-weight:900;border-radius:12px;padding:8px 14px;font-size:14px;display:none}
 #outsidePanel{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:18px}
 #outsidePanel .card{width:min(92vw,440px);background:#1c2440;border:2px solid #ffd23f88;border-radius:18px;padding:20px;box-shadow:0 8px 32px #000;max-height:86dvh;overflow-y:auto}
 #outsidePanel h3{margin:0 0 10px;color:#ffd23f;font-size:22px}
@@ -125,21 +124,21 @@ body.dungeon #monLvBar{display:none!important}
 <div id="title">無限城</div><div id="msg"></div><div id="saveState">存檔載入中…</div>
 <div id="monLvBar">怪物<button id="monMinus">−</button><span id="monLvVal">Lv.1</span><button id="monPlus">＋</button><button id="monFollow">跟我</button></div>
 <button id="bagBtn">背包</button><button id="homeBtn">主畫面</button>
-<button id="questLogBtn">任務</button><button id="interactBtn">調查</button>
+<button id="interactBtn">調查</button>
 <div class="btn" id="joy"><div id="stick"></div></div>
 <div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div><div class="btn" id="potion">紅藥<br>×3</div>
 <div id="dropCard"><span class="dn" id="dropName"></span><button id="pickBtn">拾取</button></div>
-<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 outside-bigmap-20261219</div>
+<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 outside-noquests-20261220</div>
 <div class="menu">
 <button id="arenaBtn">百層擂台<small>真人即時對戰・每晚 20:00–21:00</small></button>
 <button id="fieldBtn" class="primary">野外打怪<small>即時動作・打怪跌裝</small></button>
-<button id="questBtn">副本<small>10級一層・團隊敵人・爆率×5</small></button>
+<button id="dungeonBtn">副本<small>10級一層・團隊敵人・爆率×5</small></button>
 <button id="menuBagBtn">背包／裝備</button>
 <button id="shopBtn">商店<small>用金幣買紅藥水回血</small></button>
 </div>
 <div id="giftRow"><input id="giftCode" maxlength="32" placeholder="輸入禮包碼" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="giftBtn">兌換</button></div>
 <p id="giftMsg" role="status"></p>
-<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵<br>城內右邊有城門：Lv.100 先出得城外。城外係大地圖，同城內一樣即時打怪（Lv.100+，精英同 Boss 更多），右上角有小地圖；任務要自己探索先會發現，獎勵金幣／經驗／裝備／強化石<br>副本：10／20／…／100 級（出城後可自訂更高），敵人五種職業配合，10 普通＋3 精英＋超級 Boss，最多飲 3 支紅藥，爆率×5<br>野外普通怪會混入魔法師（紫色，遠程範圍技睇紫圈閃）<br>紅藥水回 40% 血、冷卻 8 秒（野外撳紅藥掣／H）：商店買，怪物都會跌（普通 6%・精英 30%・Boss 必跌 2 支）<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、H 飲紅藥、B 背包、F 拾取、E 調查／交談、Q 任務</p></div>
+<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵<br>城內右邊有城門：Lv.100 先出得城外。城外係大地圖，同城內一樣即時打怪（Lv.100+，精英同 Boss 更多），右上角有小地圖<br>副本：10／20／…／100 級（出城後可自訂更高），敵人五種職業配合，10 普通＋3 精英＋超級 Boss，最多飲 3 支紅藥，爆率×5<br>野外普通怪會混入魔法師（紫色，遠程範圍技睇紫圈閃）<br>紅藥水回 40% 血、冷卻 8 秒（野外撳紅藥掣／H）：商店買，怪物都會跌（普通 6%・精英 30%・Boss 必跌 2 支）<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、H 飲紅藥、B 背包、F 拾取、E 調查</p></div>
 <div id="outsidePanel"><div class="card"><h3 id="opTitle"></h3><div id="opBody"></div><div id="opBtns"></div><div id="opBtns2" style="display:none"><button id="opClose">關閉</button></div></div></div>
 <div id="smeltFx"><div class="flame">🔥</div></div>
 <div id="bag">
@@ -286,7 +285,7 @@ if(!s.out||typeof s.out!=='object')s.out=null;
 else{const o=s.out;
 o.gx=isFinite(+o.gx)?Math.max(0,Math.min(11,+o.gx)):1;
 o.gy=isFinite(+o.gy)?Math.max(0,Math.min(11,+o.gy)):6;
-for(const k of['quests','prog','flags'])if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};
+delete o.quests;delete o.prog;delete o.flags;delete o.escort;delete o.timedDeadline;delete o.eventCd;delete o.eventDist;
 if(!o.hidden||typeof o.hidden!=='object')o.hidden={path:null,stage:0,got:[]};
 if(!Array.isArray(o.hidden.got))o.hidden.got=[];
 o.hidden.stage=Math.max(0,Math.min(4,Math.floor(+o.hidden.stage)||0));
@@ -452,7 +451,7 @@ let zone='city',gateMsgT=0;const GATE_X=3380,OUT_GATE_X=220,GATE_LV=100; // 城�
 const keys={};addEventListener('keydown',e=>{
 if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return; // 打字入禮包碼／名字時唔觸發遊戲按鍵
 const k=e.key.toLowerCase();keys[k]=1;
-if(k==='b')toggleBag();if(k==='f')pickup();if(k==='escape')closeBagFn();if(k==='e')outsideInteract();if(k==='q'&&zone==='outside')openQuestLog();
+if(k==='b')toggleBag();if(k==='f')pickup();if(k==='escape')closeBagFn();if(k==='e')outsideInteract();
 if([' ','arrowup'].includes(k))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 let joy={x:0,y:0,id:null};
@@ -488,7 +487,7 @@ if(wasArena)restoreFieldHp(); // 擂台血量唔帶返野外，野外血量照�
 save();running=false;updateMenuHp();document.body.classList.add('menu');document.getElementById('start').style.display='flex';updateInteractBtn();draw()}
 document.getElementById('fieldBtn').onclick=startField;
 document.getElementById('arenaBtn').onclick=openArena;
-document.getElementById('questBtn').onclick=openDungeon;
+document.getElementById('dungeonBtn').onclick=openDungeon;
 document.getElementById('homeBtn').onclick=goHome;
 document.getElementById('bagBtn').onclick=()=>toggleBag();
 document.getElementById('menuBagBtn').onclick=()=>toggleBag();
@@ -569,7 +568,7 @@ side=Math.max(50,Math.min(WORLD_W-50,side));
 if(Math.abs(side-P.x)<W*.45)side=Math.max(50,Math.min(WORLD_W-50,P.x+(P.x<WORLD_W/2?1:-1)*rnd(W*.55,W*.55+700)));
 // 玩家揀嘅怪物等級（0=跟玩家），每隻 ±2 級浮動；血量／攻擊／經驗跟怪物等級
 const target=S.monLv>0?S.monLv:S.lv;const lv=zone==='outside'?Math.max(100,target+ri(-2,5)):Math.min(99,Math.max(1,target+ri(-2,2))); // 100級以上怪只喺城外
-const isWolf=zone==='outside'&&kind==='normal'&&side>=2400&&side<=4600&&Math.random()<(questState('wolves')==='active'?.75:.45); // 森林一帶有野狼
+const isWolf=zone==='outside'&&kind==='normal'&&side>=2400&&side<=4600&&Math.random()<.45; // 森林一帶有野狼
 const mul=kind==='boss'?10:kind==='elite'?3:1;
 // 普通怪混合法師：約25%，場上未有法師時保底出1隻（最多2隻），遠程放範圍技
 const mageCount=enemies.filter(e=>e.role==='mage'&&e.kind==='normal').length;
@@ -653,7 +652,7 @@ goHome()},1000)}}
 
 /* ===== 掉落 / 拾取 ===== */
 function onKill(e){
-S.kills++;try{questKillTick(e)}catch(err){}if(e.kind==='normal')S.normalSinceBoss++;
+S.kills++;try{hiddenKillTick(e)}catch(err){}if(e.kind==='normal')S.normalSinceBoss++;
 const mlv=e.lv||S.lv,diff=levelDiff(mlv),bonus=overBonus(mlv);
 const xp=Math.round((12+mlv*5)*(e.kind==='boss'?15:e.kind==='elite'?3:1)*bonus);
 const coins=Math.round((ri(2,6)+Math.floor(mlv/3))*(e.kind==='boss'?30:e.kind==='elite'?5:1)*bonus);
@@ -998,7 +997,6 @@ const o=outState();hiddenShadowSpawned=false;
 enemies=[];nums=[];parts=[];projectiles=[];zones=[];
 P.x=460;P.y=GROUND();P.vx=P.vy=0;P.face=1;
 camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
-if(questState('timed')==='active'&&o.timedDeadline&&Date.now()>o.timedDeadline)failTimed();
 for(let i=0;i<4;i++)spawn();
 updateInteractBtn();save();
 msg('出咗城門！城外大地圖，自己探索');shake=Math.max(shake,4)}
@@ -1086,7 +1084,7 @@ document.getElementById('xpfill').style.width=(S.xp/need*100)+'%';
 document.getElementById('info').innerHTML='Lv.'+S.lv+'　HP '+Math.ceil(P.hp)+'/'+ST.maxhp+
 (mode==='arena'?'<br>擂台第 '+S.floor+' 層・對手 '+(arena.opp?arena.opp.name+' Lv.'+(arena.opp.lv||'?'):'…')
 :mode==='dungeon'?'<br>副本 Lv.'+dungeon.lv+'・第 '+dungeon.wave+'/4 波・剩怪 '+enemies.length+'・紅藥 '+Math.max(0,3-dungeon.potionsUsed)+'/3・金幣 '+S.coins
-:'<br>'+(zone==='outside'?'城外 Lv.100+・':'城內・')+'擊殺 '+S.kills+'　金幣 '+S.coins+'　石 '+S.stones+'　紅藥 ×'+S.potions+(zone==='outside'?questTrackerHTML():''));
+:'<br>'+(zone==='outside'?'城外 Lv.100+・':'城內・')+'擊殺 '+S.kills+'　金幣 '+S.coins+'　石 '+S.stones+'　紅藥 ×'+S.potions);
 const atkEl=document.getElementById('atk');
 atkEl.classList.toggle('cd',P.atkT>0||P.atkCD>0);
 document.getElementById('dodge').classList.toggle('cd',P.dodgeCD>0);
@@ -1173,7 +1171,7 @@ ctx.font='900 15px system-ui';ctx.fillStyle=zone==='city'?(S.lv>=100?'#7f7':'#f8
 ctx.strokeStyle='#000';ctx.lineWidth=3;
 const gt=zone==='city'?(S.lv>=100?'行入去出城 →':'Lv.100 先出得'):'行埋撳調查返城';
 ctx.strokeText(gt,gx,gy-286);ctx.fillText(gt,gx,gy-286)}}
-// 小地圖（右上角）：只顯示地形、玩家、怪物同城門，唔顯示任何人物／任務標記
+// 小地圖（右上角）：只顯示地形、玩家、怪物同城門，唔顯示任何人物標記
 if(mode!=='arena'){const mw=Math.min(250,W*.46),mh=zone==='outside'?46:20,mx=W-mw-12,my=132;
 ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(mx-3,my-3,mw+6,mh+22);
 if(zone==='outside'){for(const r of OUT_REGIONS){ctx.fillStyle=r.color;
@@ -1247,7 +1245,7 @@ P.x=innerWidth/2;P.y=GROUND();draw();showDrop();
 
 /* ===== 城外：12000px 連續大地圖（Lv.100 出城後） =====
    同城內一樣即時打怪，怪物喺大地圖遊走；右上角小地圖只顯示地形／玩家／怪物／城門，
-   唔顯示任何人物或任務標記——任務靠自己探索，行埋先知。 */
+   唔顯示任何人物標記。 */
 const CLASS_INFO={
 nameless:{name:'無名劍客',title:'劍下無名',color:'#e8f4ff',desc:'攻擊有機率破防；閃避後下一擊必暴擊'},
 warden:{name:'守碑人',title:'守碑之人',color:'#ffb74d',desc:'血量低過 30% 時防禦大增，受擊會反擊 ×3'},
@@ -1261,7 +1259,7 @@ function outState(){if(!S.out||typeof S.out!=='object')S.out={};
 const o=S.out;
 if(!isFinite(o.gx))o.gx=1;if(!isFinite(o.gy))o.gy=6;
 o.gx=Math.max(0,Math.min(11,o.gx));o.gy=Math.max(0,Math.min(11,o.gy));
-for(const k of['quests','prog','flags'])if(!o[k]||typeof o[k]!=='object')o[k]={};
+delete o.quests;delete o.prog;delete o.flags;delete o.escort;delete o.timedDeadline;delete o.eventCd;delete o.eventDist;
 if(!o.hidden||typeof o.hidden!=='object')o.hidden={path:null,stage:0,got:[]};
 if(!Array.isArray(o.hidden.got))o.hidden.got=[];
 return o}
@@ -1271,135 +1269,28 @@ const OUT_REGIONS=[
 {from:5650,to:6400,color:'#79a95c'},{from:6400,to:8000,color:'#8a7f72'},
 {from:8000,to:9300,color:'#a9a06d'},{from:9300,to:11000,color:'#9c8a6d'},
 {from:11000,to:12000,color:'#7d9db0'}];
-/* 地點／人物喺大地圖嘅位置：只會喺行到嗰度先見到，唔會喺小地圖或畫面標示邊個喺邊 */
+/* 地點喺大地圖嘅位置：只會喺行到嗰度先見到，唔會喺小地圖標示 */
 const POIS=[
 {id:'gate',name:'城門',x:OUT_GATE_X,icon:'🏯'},
-{id:'chief',name:'村長',x:1050,icon:'👴',npc:true},
-{id:'granny',name:'阿婆',x:1380,icon:'👵',npc:true},
-{id:'merchant',name:'商人',x:1700,icon:'🧳',npc:true},
-{id:'hunter',name:'獵人',x:3300,icon:'🏹',npc:true},
-{id:'miner',name:'礦工',x:6850,icon:'⛏️',npc:true},
 {id:'mine',name:'礦洞',x:7350,icon:'🕳️'},
 {id:'temple',name:'舊廟',x:8600,icon:'⛩️'},
-{id:'traveler',name:'旅人',x:9650,icon:'🎒',npc:true},
-{id:'villager',name:'失蹤村民',x:10400,icon:'🧑',npc:true},
 {id:'chest',name:'舊木箱',x:10780,icon:'📦'},
 {id:'dock',name:'碼頭',x:11450,icon:'⚓'}];
 const STELE={x:11820};
-const SHARD_PTS=[7450,7780,8080];
-const HERB_PTS=[2750,3680,4320];
 const HIDDEN_PTS={
-warden:{items:[350,6050,11200],monster:4980,questName:'石碑的低語'},
-nameless:{items:[11150,8950,1950],monster:9250,questName:'無名嘅低語'},
-night:{items:[2150,11050,6320],monster:2520,questName:'夜半嘅低語'}};
+warden:{items:[350,6050,11200],monster:4980,whisper:'石碑的低語'},
+nameless:{items:[11150,8950,1950],monster:9250,whisper:'無名嘅低語'},
+night:{items:[2150,11050,6320],monster:2520,whisper:'夜半嘅低語'}};
 let hiddenShadowSpawned=false;
 function poiAt(id){return POIS.find(p=>p.id===id)}
 function nearPoi(maxD){let best=null,bd=1e9;
 for(const p of POIS){const d=Math.abs(p.x-P.x);if(d<bd){bd=d;best=p}}
 return bd<=(maxD||115)?best:null}
-function questState(id){return outState().quests[id]||'none'}
-function questProg(id){return outState().prog[id]||0}
-const QUESTS=[
-{id:'shards',title:'古代碎片',giver:'chief',turnin:'chief',type:'find',
- desc:'礦洞入面散落咗 3 塊古代碎片，幫我搵返嚟。碎片喺礦洞一帶會閃光，行埋去撳「調查」執起。',
- objective:()=>'古代碎片（'+questProg('shards')+'/3）'+(questState('shards')==='ready'?'，齊咗，返去交俾委託人':''),
- reward:{coins:6000,xp:9000,stones:35}},
-{id:'villager',title:'失蹤村民',giver:'granny',turnin:'granny',type:'find',
- desc:'我個仔去咗廢墟之後冇返嚟，你幫我去廢墟搵下佢啦。',
- objective:()=>questState('villager')==='ready'?'返去報平安':'搵失蹤嘅人',
- reward:{coins:5000,xp:8000,stones:25,itemQ:2}},
-{id:'wolves',title:'清剿野狼',giver:'hunter',turnin:'hunter',type:'kill',
- desc:'森林啲野狼越嚟越多，入森林行會遇到佢哋。打低 10 隻，森林先安全。',
- objective:()=>'打低野狼（'+questProg('wolves')+'/10）'+(questState('wolves')==='ready'?'，返去領獎':''),
- reward:{coins:7000,xp:11000,stones:40}},
-{id:'mineElite',title:'礦洞精英怪',giver:'miner',turnin:'miner',type:'kill',
- desc:'礦洞深處有隻精英怪霸住條礦脈。你準備好就嚟搵我，我帶你入去打佢。',
- objective:()=>questState('mineElite')==='ready'?'返去領獎':'打低精英怪',
- reward:{coins:10000,xp:15000,stones:60,itemQ:2}},
-{id:'escort',title:'護送商人',giver:'merchant',turnin:'merchant',type:'escort',
- desc:'我要過橋去東邊做生意，路上怕有埋伏。你護送我過橋，唔好行太遠，我會跟住你。',
- objective:()=>'護送佢過橋（留意埋伏）',
- reward:{coins:9000,xp:12000,stones:45}},
-{id:'timed',title:'限時去舊廟',giver:'chief',turnin:'temple',type:'timed',
- desc:'舊廟嗰邊有急事，要喺 10 分鐘內趕到舊廟。記住要經橋過河，唔好喺路上打太多怪。',
- objective:()=>{const o=outState();const left=o.timedDeadline?Math.max(0,Math.ceil((o.timedDeadline-Date.now())/1000)):600;
-  return '限時到達目的地（剩 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+'）'},
- reward:{coins:8000,xp:13000,stones:50,itemQ:2}},
-{id:'chain1',title:'旅人嘅信',giver:'traveler',turnin:'chief',type:'chain',
- desc:'我喺廢墟受咗傷行唔郁。呢封信麻煩你交俾村莊嘅村長，好重要㗎。',
- objective:()=>'將信交到委託人講嘅人手上',
- reward:{coins:3000,xp:5000,stones:15}},
-{id:'chain2',title:'森林草藥',giver:'hunter',turnin:'hunter',type:'chain',prereq:'chain1',
- desc:'村長話旅人傷得好重，要森林入面 3 棵止血草。草藥會閃光，行埋去撳「調查」採。',
- objective:()=>'採止血草（'+questProg('chain2')+'/3）'+(questState('chain2')==='ready'?'，返去交俾委託人':''),
- reward:{coins:6000,xp:9000,stones:35}},
-{id:'chain3',title:'廢墟嘅源頭',giver:'traveler',turnin:'traveler',type:'chain',prereq:'chain2',
- desc:'多謝你嘅草藥。廢墟入面仲有隻精英怪，就係佢整傷我嘅。你準備好就同我講，我指路俾你打佢。',
- objective:()=>questState('chain3')==='ready'?'返去領獎':'打低精英怪',
- reward:{coins:14000,xp:20000,stones:80,itemQ:3}}];
-function questDef(id){return QUESTS.find(q=>q.id===id)}
-function questAvailable(q){const st=questState(q.id);
-if(st!=='none')return false;
-if(q.prereq&&questState(q.prereq)!=='done')return false;
-return true}
-function rewardText(r){const parts=[];
-if(r.coins)parts.push('金幣 +'+r.coins);
-if(r.xp)parts.push('經驗 +'+r.xp);
-if(r.stones)parts.push('強化石 +'+r.stones);
-if(r.itemQ!=null)parts.push(QUALITY[r.itemQ].name+'裝備一件');
-return parts.join('・')}
-function grantReward(r,label){
-const got=[];
-if(r.coins){S.coins+=r.coins;got.push('金幣 +'+r.coins)}
-if(r.stones){S.stones+=r.stones;got.push('強化石 +'+r.stones)}
-if(r.potions){S.potions=Math.min(POTION.cap,S.potions+r.potions);got.push('紅藥水 +'+r.potions)}
-let item=null;
-if(r.itemQ!=null){item=makeItem('dungeon',S.lv,r.itemQ);S.bag.push(item);
-got.push('裝備「'+item.name+'」入背包')}
-save();updateMenuHp();
-if(r.xp){got.push('經驗 +'+r.xp);gainXP(r.xp)}
-save();
-return got.join('・')}
-function acceptQuest(id){
-const q=questDef(id),o=outState();
-if(!q||!questAvailable(q))return false;
-o.quests[id]='active';o.prog[id]=0;
-if(id==='escort')o.escort={x:poiAt('merchant').x,ambush1:false,ambush2:false};
-if(id==='timed')o.timedDeadline=Date.now()+10*60*1000;
-save();msg('接咗任務「'+q.title+'」');return true}
-function completeQuest(id){
-const q=questDef(id),o=outState();
-if(!q||questState(id)==='done')return false;
-o.quests[id]='done';
-if(id==='escort')o.escort=null;
-if(id==='timed')o.timedDeadline=null;
-const got=grantReward(q.reward,q.title);
-save();
-openPanel('任務完成「'+q.title+'」','<p>獎勵：<b style="color:#ffd23f">'+got+'</b></p>'+
-(id==='chain1'?'<p>「佢傷得好重，要止血草先得。邊度有……要你自己探索喇。」</p>':
- id==='chain2'?'<p>「草藥齊喇，拎返去俾傷者啦，佢好似仲有嘢講。」</p>':''),
-[{label:'好',primary:true}]);
-msg('任務完成「'+q.title+'」');return true}
-function failTimed(){const o=outState();
-if(questState('timed')==='active'){delete o.quests.timed;o.timedDeadline=null;save();
-msg('限時任務失敗：唔夠時間去舊廟，可以再接')}}
-function questKillTick(e){
+function hiddenKillTick(e){
 const o=outState();
-if(e.tag==='mineEliteTarget'&&questState('mineElite')==='active'){
-o.quests.mineElite='ready';save();msg('打贏精英怪，返去領獎')}
-if(e.tag==='chain3Target'&&questState('chain3')==='active'){
-o.quests.chain3='ready';save();msg('打贏精英怪，返去領獎')}
 if(e.tag==='hiddenShadow'&&o.hidden.stage===2){
-o.hidden.stage=3;save();msg('……返去最初嗰度')}
-if(e.tag==='stoneGuard'){
-const got=grantReward({coins:8000,stones:50});
-setTimeout(()=>openPanel('石門後面','<p>打贏守衛，寶箱係你嘅。</p><p>'+got+'</p>',[{label:'好',primary:true}]),600)}
-if(e.tag==='wolf'&&questState('wolves')==='active'){
-o.prog.wolves=Math.min(10,questProg('wolves')+1);
-if(o.prog.wolves>=10){o.quests.wolves='ready';msg('野狼清剿完成，返去領獎')}
-else msg('野狼 '+o.prog.wolves+'/10');save()}
-}
-/* 面板（NPC 對話／任務／隨機事件） */
+o.hidden.stage=3;save();msg('……返去最初嗰度')}}
+/* 面板（調查） */
 let panelOpen=false;
 function openPanel(title,html,buttons){
 const el=document.getElementById('outsidePanel');
@@ -1414,56 +1305,6 @@ row.appendChild(btn)});
 el.style.display='flex';panelOpen=true;paused=true}
 function closePanel(){document.getElementById('outsidePanel').style.display='none';
 panelOpen=false;paused=false;last=performance.now()}
-function openQuestLog(){
-const o=outState(),lines=[];
-for(const q of QUESTS){const st=questState(q.id);
-if(st==='active'||st==='ready')lines.push('<p><b style="color:#ffd23f">'+q.title+'</b>'+(st==='ready'?'（可領獎）':'')+'<br>'+q.objective()+'</p>')}
-if(o.hidden.stage>0&&o.hidden.stage<4)
-lines.push('<p><b style="color:#aab">'+HIDDEN_PTS[o.hidden.path].questName+'</b><br>……</p>');
-openPanel('任務',lines.length?lines.join(''):'<p>未接任務。城外自己探索下啦。</p>',
-[{label:'關閉',primary:true}])}
-function npcTalk(poi){
-const o=outState();
-// 領獎優先
-for(const q of QUESTS)if(q.turnin===poi.id&&questState(q.id)==='ready'){
-openPanel(poi.name,'<p>「'+q.title+'」做得好！呢啲係你嘅獎勵。</p><p>'+rewardText(q.reward)+'</p>',
-[{label:'領獎',primary:true,fn:()=>completeQuest(q.id)},{label:'等陣先'}]);return}
-// 交信（連環一）
-if(poi.id==='chief'&&questState('chain1')==='active'){
-openPanel('村長','<p>旅人嘅信？多謝你送嚟。佢喺廢墟受咗傷……</p>',
-[{label:'交信',primary:true,fn:()=>completeQuest('chain1')},{label:'等陣先'}]);return}
-// 特殊戰鬥任務入口
-if(poi.id==='miner'&&questState('mineElite')==='active'){
-openPanel('礦工','<p>精英怪就喺附近，準備好未？</p>',
-[{label:'打啦',primary:true,fn:()=>{spawnOutsideEnemies([
-{kind:'elite',role:'warrior',lv:Math.max(100,S.lv+1),label:'礦洞精英',tag:'mineEliteTarget'},
-{kind:'normal',role:'mage',lv:Math.max(100,S.lv)}]);msg('精英怪出現！')}},
-{label:'未準備好'}]);return}
-if(poi.id==='traveler'&&questState('chain3')==='active'){
-openPanel('旅人','<p>精英怪就喺附近，佢有幫手，小心啲。</p>',
-[{label:'打啦',primary:true,fn:()=>{spawnOutsideEnemies([
-{kind:'elite',role:'warrior',lv:Math.max(100,S.lv+2),label:'廢墟精英',tag:'chain3Target'},
-{kind:'normal',role:'priest',lv:Math.max(100,S.lv)},
-{kind:'normal',role:'archer',lv:Math.max(100,S.lv)}]);msg('精英怪出現！')}},
-{label:'未準備好'}]);return}
-if(poi.id==='villager'){
-if(questState('villager')==='active'){o.quests.villager='ready';save();
-openPanel('失蹤村民','<p>你係阿媽叫嚟搵我嘅？我喺廢墟迷咗路，唔該你返去話俾阿婆知我冇事。</p>',
-[{label:'好',primary:true}]);return}
-openPanel('失蹤村民','<p>廢墟好危險，小心啲行。</p>',[{label:'好'}]);return}
-// 接任務
-for(const q of QUESTS)if(q.giver===poi.id&&questAvailable(q)){
-openPanel(poi.name+'・任務「'+q.title+'」','<p>'+q.desc+'</p><p>目標：'+q.objective()+
-'</p><p>獎勵：<b style="color:#ffd23f">'+rewardText(q.reward)+'</b></p>',
-[{label:'接任務',primary:true,fn:()=>acceptQuest(q.id)},{label:'唔接住'}]);return}
-// 進行中提醒
-for(const q of QUESTS)if((q.giver===poi.id||q.turnin===poi.id)&&questState(q.id)==='active'){
-openPanel(poi.name,'<p>「'+q.title+'」：'+q.objective()+'</p>',[{label:'知道',primary:true}]);return}
-const generic={chief:'城外唔同城入面，行路小心，森林同礦洞都有怪。',
-granny:'後生仔，飲啖茶先啦。',merchant:'過橋去東邊有舊廟，嗰邊啲貨好賣啲。',
-hunter:'森林入面野狼多，魔法師怪要睇紫圈閃。',miner:'礦洞啲礦脈俾怪霸住，唉。',
-traveler:'廢墟入面唔好亂行。',villager:'廢墟好危險，小心啲行。'};
-openPanel(poi.name,'<p>'+(generic[poi.id]||'……')+'</p>',[{label:'好'}])}
 function hasRustySword(){
 const all=[...S.bag,...Object.values(S.eq).filter(Boolean)];
 return all.some(it=>it.slot==='weapon'&&it.q===0&&it.name.includes('生鏽鐵劍'))}
@@ -1471,7 +1312,7 @@ function hiddenStart(path){
 const o=outState();
 if(S.job||o.hidden.path)return false;
 o.hidden={path,stage:1,got:[]};save();
-openPanel(HIDDEN_PTS[path].questName,'<p>……</p><p style="color:#aab">風聲停咗。你記住咗啲乜，但講唔出。</p>',
+openPanel(HIDDEN_PTS[path].whisper,'<p>……</p><p style="color:#aab">風聲停咗。你記住咗啲乜，但講唔出。</p>',
 [{label:'……',primary:true}]);
 msg('……');return true}
 function hiddenComplete(){
@@ -1495,12 +1336,6 @@ const o=outState();
 if(o.hidden.stage===1){const pts=HIDDEN_PTS[o.hidden.path].items;
 for(let i=0;i<pts.length;i++){if(o.hidden.got.includes(i))continue;
 if(Math.abs(pts[i]-P.x)<=115)return{kind:'hiddenItem',idx:i}}}
-if(questState('shards')==='active'){const got=o.flags.shardGot||[];
-for(let i=0;i<SHARD_PTS.length;i++){if(got.includes(i))continue;
-if(Math.abs(SHARD_PTS[i]-P.x)<=115)return{kind:'shard',idx:i}}}
-if(questState('chain2')==='active'){const got=o.flags.herbGot||[];
-for(let i=0;i<HERB_PTS.length;i++){if(got.includes(i))continue;
-if(Math.abs(HERB_PTS[i]-P.x)<=115)return{kind:'herb',idx:i}}}
 if(Math.abs(STELE.x-P.x)<=125)return{kind:'stele'};
 const poi=nearPoi(115);
 return poi?{kind:'poi',poi}:null}
@@ -1509,14 +1344,6 @@ if(mode!=='field'||zone!=='outside'||panelOpen)return;
 const o=outState(),it=findInteract();
 if(!it)return;
 if(it.kind==='hiddenItem'){collectHiddenItem(it.idx);return}
-if(it.kind==='shard'){const got=o.flags.shardGot||[];got.push(it.idx);
-o.flags.shardGot=got;o.prog.shards=got.length;
-if(got.length>=3){o.quests.shards='ready';msg('古代碎片齊喇，返去交俾委託人')}
-else msg('古代碎片 '+got.length+'/3');save();return}
-if(it.kind==='herb'){const got=o.flags.herbGot||[];got.push(it.idx);
-o.flags.herbGot=got;o.prog.chain2=got.length;
-if(got.length>=3){o.quests.chain2='ready';msg('止血草齊喇，返去交俾委託人')}
-else msg('止血草 '+got.length+'/3');save();return}
 if(it.kind==='stele'){
 if(o.hidden.stage===3){hiddenComplete();return}
 if(!S.job&&!o.hidden.path&&!S.eq.accessory){hiddenStart('warden');return}
@@ -1532,44 +1359,14 @@ item.name='普通・生鏽鐵劍';S.bag.push(item);save();
 openPanel('舊木箱','<p>箱入面有一把生鏽鐵劍，放入背包。</p>',[{label:'好',primary:true}]);return}
 openPanel('舊木箱','<p>箱入面空空如也。</p>',[{label:'好'}]);return}
 if(poi.id==='temple'){
-if(questState('timed')==='active'){completeQuest('timed');return}
 if(!S.job&&!o.hidden.path&&hasRustySword()){hiddenStart('nameless');return}
 openPanel('舊廟','<p>舊廟好靜，香爐仲有少少煙。</p>',[{label:'離開'}]);return}
 if(poi.id==='dock'){
 const h=hktHour();
 if(!S.job&&!o.hidden.path&&h>=0&&h<3){hiddenStart('night');return}
 openPanel('碼頭','<p>河水好靜，船都泊晒喺度。</p>',[{label:'離開'}]);return}
-if(poi.npc){npcTalk(poi);return}
 if(poi.id==='mine'){openPanel('礦洞','<p>礦洞口黑漆漆，入面有怪聲。</p>',[{label:'離開'}]);return}
 openPanel(poi.name,'<p>……</p>',[{label:'好'}])}
-/* 隨機事件 */
-function randomEvent(){
-const o=outState(),r=Math.random();
-o.eventCd=Date.now()+45000;save();
-if(r<0.34){
-openPanel('神秘商人','<p>「後生仔，我啲貨平過城入面。紅藥水半價，強化石都有。」</p>',
-[{label:'買紅藥水 ×5（'+Math.ceil(potionPrice(5)/2)+'金）',primary:true,fn:()=>{
-const cost=Math.ceil(potionPrice(5)/2);
-if(S.coins<cost){msg('金幣不足');return}
-S.coins-=cost;S.potions=Math.min(POTION.cap,S.potions+5);save();msg('紅藥水 +5')}},
-{label:'買強化石 ×20（3000金）',fn:()=>{
-if(S.coins<3000){msg('金幣不足');return}
-S.coins-=3000;S.stones+=20;save();msg('強化石 +20')}},
-{label:'唔買'}]);return}
-if(r<0.67){
-openPanel('受傷旅人','<p>路邊有個旅人受咗傷：「有冇紅藥水……我會報答你。」</p>',
-[{label:'俾一支紅藥水',primary:true,fn:()=>{
-if(S.potions<=0){msg('你冇紅藥水');return}
-S.potions--;const got=grantReward({coins:4000,xp:6000,stones:20});
-openPanel('受傷旅人','<p>「多謝你，呢啲俾你。」</p><p>'+got+'</p>',[{label:'好',primary:true}])}},
-{label:'行開'}]);return}
-openPanel('被封印嘅石門','<p>一扇石門，上面有封印嘅紋。推開佢可能有寶物，亦可能有怪。</p>',
-[{label:'推開',primary:true,fn:()=>{
-if(Math.random()<0.5){const got=grantReward({coins:6000,stones:40,itemQ:2});
-openPanel('石門後面','<p>入面有個寶箱！</p><p>'+got+'</p>',[{label:'好',primary:true}])}
-else{spawnOutsideEnemies([{kind:'elite',role:'mage',lv:Math.max(100,S.lv+1),label:'石門守衛',tag:'stoneGuard'}]);
-msg('石門守衛出現！')}}},
-{label:'唔好搞佢'}])}
 /* 城外特殊敵人：直接喺大地圖出現，同野外怪一樣即時打 */
 function makeOutsideEnemy(spec,offset){
 const lv=spec.lv||Math.max(100,S.lv+ri(-2,5));
@@ -1587,45 +1384,21 @@ label:spec.label,tag:spec.tag})}
 function spawnOutsideEnemies(list){
 (list||[]).forEach((spec,i)=>makeOutsideEnemy(spec,(i%2?1:-1)*(330+i*190)));
 return true}
-function questTrackerHTML(){
-const active=QUESTS.filter(q=>['active','ready'].includes(questState(q.id))).slice(0,3);
-return active.length?'<br>'+active.map(q=>'📌 '+q.title+'：'+q.objective()).join('<br>'):''}
-/* 城外每幀：護送跟隨／埋伏、限時、隨機事件、嗰隻影 */
+/* 城外每幀：嗰隻影 */
 function outsideTick(dt){
 const o=outState();
-if(questState('escort')==='active'&&o.escort&&!panelOpen){
-const e=o.escort,d=P.x-e.x,ad=Math.abs(d);
-if(ad>95)e.x+=Math.sign(d)*Math.min(ad-85,275*dt);
-if(!e.ambush1&&P.x>=4950){e.ambush1=true;save();msg('埋伏！保護商人！');
-spawnOutsideEnemies([{kind:'normal',role:'soldier',lv:Math.max(100,S.lv)},
-{kind:'normal',role:'archer',lv:Math.max(100,S.lv)}])}
-else if(!e.ambush2&&P.x>=5800){e.ambush2=true;save();msg('橋邊埋伏！');
-spawnOutsideEnemies([{kind:'elite',role:'warrior',lv:Math.max(100,S.lv+1),label:'埋伏頭目'},
-{kind:'normal',role:'mage',lv:Math.max(100,S.lv)}])}
-else if(P.x>=6250&&e.x>=5700){completeQuest('escort');return}}
-if(questState('timed')==='active'&&o.timedDeadline){
-if(Date.now()>o.timedDeadline){failTimed();return}
-if(Math.abs(poiAt('temple').x-P.x)<=115){completeQuest('timed');return}}
 if(o.hidden.stage===2&&!hiddenShadowSpawned&&!panelOpen){
 const mx=HIDDEN_PTS[o.hidden.path].monster;
 if(Math.abs(mx-P.x)<=430){hiddenShadowSpawned=true;msg('……');
 spawnOutsideEnemies([{kind:'elite',role:'warrior',lv:Math.max(100,S.lv+3),label:'無名影子',tag:'hiddenShadow'},
 {kind:'normal',role:'mage',lv:Math.max(100,S.lv+1)}])}}
-if(!panelOpen){o.eventDist=(o.eventDist||0)+Math.abs(P.vx)*dt;
-if(o.eventDist>850){o.eventDist=0;
-const near=enemies.filter(e=>Math.abs(e.x-P.x)<520).length;
-if(P.x>2100&&(!o.eventCd||Date.now()>o.eventCd)&&near<2&&Math.random()<0.22)randomEvent()}}
 updateInteractBtn()}
-function interactLabel(){const it=findInteract();
-return it&&it.kind==='poi'&&it.poi.npc?'交談':'調查'}
 function updateInteractBtn(){
 const b=document.getElementById('interactBtn');if(!b)return;
 const inOutside=mode==='field'&&zone==='outside'&&!document.body.classList.contains('menu');
 const it=inOutside?findInteract():null;
 b.style.display=it?'flex':'none';
-if(it)b.textContent=interactLabel();
-const q=document.getElementById('questLogBtn');
-if(q)q.style.display=inOutside?'block':'none'}
+if(it)b.textContent='調查'}
 /* 城外景觀：大地圖各段唔同地貌，行到先見到，冇名牌冇標記 */
 function drawOutsideScenery(){
 const gy=GROUND(),night=isNightHKT();
@@ -1652,37 +1425,18 @@ for(let wx=6500;wx<=7950;wx+=360){const x=wx-camX;if(x<-130||x>W+130)continue;
 ctx.fillText('⛰️',x,gy-2)}
 // 地點建築（行到先見，冇名牌）
 ctx.font='84px system-ui';
-for(const poi of POIS){if(poi.npc||poi.id==='gate')continue;
+for(const poi of POIS){if(poi.id==='gate')continue;
 const x=poi.x-camX;if(x<-120||x>W+120)continue;
 ctx.fillText(poi.icon,x,gy-4)}
 // 角落舊石（冇標記）
 {const x=STELE.x-camX;if(x>-90&&x<W+90){ctx.font='58px system-ui';ctx.fillText('🪨',x,gy-2)}}
-// 任務收集物：行近先見到閃光，唔上小地圖
+// 行近先見到嘅微光，唔上小地圖
 const o=outState();
-function sparkle(wx){const x=wx-camX;if(x<-60||x>W+60)return;
-ctx.font='34px system-ui';ctx.fillText('✨',x,gy-26+Math.sin(time*4+wx)*4)}
-if(questState('shards')==='active'){const got=o.flags.shardGot||[];
-SHARD_PTS.forEach((wx,i)=>{if(!got.includes(i))sparkle(wx)})}
-if(questState('chain2')==='active'){const got=o.flags.herbGot||[];
-HERB_PTS.forEach((wx,i)=>{if(!got.includes(i))sparkle(wx)})}
 if(o.hidden.stage===1){const pts=HIDDEN_PTS[o.hidden.path].items;
 pts.forEach((wx,i)=>{if(o.hidden.got.includes(i))return;const x=wx-camX;
 if(x<-60||x>W+60)return;
 ctx.fillStyle='rgba(255,255,255,'+(0.35+0.3*Math.sin(time*3+i))+')';
 ctx.beginPath();ctx.arc(x,gy-18,4,0,7);ctx.fill()})}
-// 人物：企喺大地圖，冇名牌、冇！？標記，行埋撳交談先知係邊個
-ctx.font='46px system-ui';
-for(const poi of POIS){if(!poi.npc)continue;
-if(poi.id==='merchant'&&questState('escort')==='active')continue;
-const x=poi.x-camX;if(x<-80||x>W+80)continue;
-ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();
-ctx.ellipse(x,gy+8,22,6,0,0,7);ctx.fill();
-ctx.fillText(poi.icon,x,gy-2+Math.sin(time*2+poi.x)*2)}
-if(questState('escort')==='active'&&o.escort){
-const x=o.escort.x-camX;
-if(x>-80&&x<W+80){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();
-ctx.ellipse(x,gy+8,22,6,0,0,7);ctx.fill();
-ctx.font='46px system-ui';ctx.fillText('🧳',x,gy-2)}}
 }
 function drawOutsideGround(){
 const gy=GROUND();
@@ -1692,7 +1446,6 @@ ctx.fillRect(x,gy,w,H-gy);ctx.globalAlpha=1}
 ctx.fillStyle='rgba(0,0,0,.18)';
 for(let x=-54;x<W+54;x+=54)ctx.fillRect(x-(camX%54),gy+18+((x+540)%3)*12,30,5)}
 document.getElementById('interactBtn').onclick=()=>outsideInteract();
-document.getElementById('questLogBtn').onclick=()=>openQuestLog();
 document.getElementById('opClose').onclick=()=>closePanel();
 
 
@@ -1925,8 +1678,8 @@ try{await navigator.clipboard.writeText(ARENA_RULES);arenaStatus('✓ Rules 已�
 catch(e){prompt('複製呢段 Rules：',ARENA_RULES)}};
 
 window.__ic={update,draw,lvPow,levelDiff,dealtFactor,takenFactor,overBonus,dropBonus,WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,myArenaState,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,unequip,enhanceEquipped,enhanceItem,renderBag,EQ_LV_COST,raiseItemLevel,raiseEquippedLevel,goHome,restoreFieldHp,POTION,POTION_PRICE,potionPrice,buyPotion,usePotion,renderShop,openShop,zone:()=>zone,dungeon,ROLES,startDungeon,openDungeon,projectiles:()=>projectiles,zones:()=>zones,enterOutside,enterCity,gateTick,GATE_X,OUT_GATE_X,GATE_LV,
-doAtk,doDodge,doUlt,outState,QUESTS,questDef,questState,questProg,questAvailable,acceptQuest,completeQuest,
-outsideInteract,openQuestLog,openPanel,closePanel,npcTalk,randomEvent,
+doAtk,doDodge,doUlt,outState,hiddenStart,hiddenComplete,collectHiddenItem,hiddenKillTick,
+outsideInteract,openPanel,closePanel,
 spawnOutsideEnemies,makeOutsideEnemy,outsideTick,findInteract,nearPoi,poiAt,OUT_W,CITY_W,OUT_REGIONS,POIS,worldW:()=>WORLD_W,
 zoneSet:z=>{zone=z},drawOutsideScenery};
 </script></body></html>
