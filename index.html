@@ -61,18 +61,34 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e17;font-family:sy
 #smeltFx{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,#ff980055,transparent 65%)}
 #smeltFx .flame{font-size:74px;animation:smeltPop .9s ease-out forwards;text-shadow:0 0 34px #ff9800}
 @keyframes smeltPop{0%{transform:scale(.4) rotate(-8deg);opacity:0}35%{transform:scale(1.25) rotate(4deg);opacity:1}100%{transform:scale(1.7) translateY(-46px);opacity:0}}
+#saveState{position:absolute;left:12px;top:54px;z-index:7;background:#000a;border:1px solid #ffffff44;border-radius:10px;padding:5px 9px;font-size:12px;font-weight:700;color:#9f9;pointer-events:none;max-width:62vw}
+#saveState.bad{color:#f88;border-color:#f88}
+#monLvBar{position:absolute;left:12px;top:88px;z-index:12;background:#000a;border:1px solid #ffffff44;border-radius:10px;padding:5px 8px;font-size:13px;font-weight:800;display:flex;gap:6px;align-items:center}
+#monLvBar button{border:0;border-radius:8px;background:#37474f;color:#fff;font-weight:900;padding:5px 10px;font-size:14px}
+#monLvVal{color:#ffd23f;min-width:52px;text-align:center}
+#arena{position:absolute;inset:0;z-index:20;background:#0b0e17f5;display:none;flex-direction:column;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#arena h2{margin:0;text-align:center;color:#ffd23f;letter-spacing:4px;font-size:26px}
+#arena .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+#arena button{border:0;border-radius:11px;padding:11px 16px;font-weight:900;font-size:15px;background:#37474f;color:#fff}
+#arena button.primary{background:#c62828}#arena button:disabled{opacity:.45}
+#arena input{font-size:16px;padding:10px 12px;border-radius:11px;border:2px solid #ffffff55;background:#1c2440;color:#fff;width:min(70vw,260px);text-align:center}
+#arenaStatus{background:#ffffff10;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6;color:#cdd6f4;min-height:44px}
+#arenaList{font-size:14px;line-height:1.7;color:#e8ecff;padding-left:26px}
+#arena details{font-size:13px;color:#cdd6f4;line-height:1.6}
+#arena pre{white-space:pre-wrap;background:#0008;border-radius:10px;padding:10px;font-size:11px;overflow-x:auto}
 @media(max-height:560px){#start h1{font-size:38px}.menu button{padding:11px;font-size:19px}#start p{display:none}}
 </style></head><body>
 <div id="wrap"><canvas id="cv"></canvas>
 <div id="hud"><div><div class="bar" id="hpbar"><div id="hpfill"></div></div><div class="bar" id="xpbar"><div id="xpfill"></div></div></div><div id="info">Lv.1</div></div>
-<div id="title">無限城</div><div id="msg"></div>
+<div id="title">無限城</div><div id="msg"></div><div id="saveState">存檔載入中…</div>
+<div id="monLvBar">怪物<button id="monMinus">−</button><span id="monLvVal">Lv.1</span><button id="monPlus">＋</button><button id="monFollow">跟我</button></div>
 <button id="bagBtn">背包</button><button id="homeBtn">主畫面</button>
 <div class="btn" id="joy"><div id="stick"></div></div>
 <div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div>
 <div id="dropCard"><span class="dn" id="dropName"></span><button id="pickBtn">拾取</button></div>
 <div id="start"><h1>無限城</h1>
 <div class="menu">
-<button id="arenaBtn">百層擂台<small>即將開放</small></button>
+<button id="arenaBtn">百層擂台<small>真人即時對戰・每晚 20:00–21:00</small></button>
 <button id="fieldBtn" class="primary">野外打怪<small>即時動作・打怪跌裝</small></button>
 <button id="questBtn">隱藏任務<small>即將開放</small></button>
 <button id="menuBagBtn">背包／裝備</button>
@@ -83,17 +99,34 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e17;font-family:sy
 <div id="bagTop"><div class="res" id="res"></div><h2>背包</h2><button id="closeBag">關閉</button></div>
 <div id="stats"></div><div id="eqRow"></div><div id="bagBar"></div><div id="bagList"></div>
 </div>
+<div id="arena">
+<h2>百層擂台</h2>
+<div class="row"><input id="arenaName" maxlength="12" placeholder="你嘅名字（排行榜顯示）"></div>
+<div id="arenaStatus">真人即時對戰：配對另一位在線玩家，唔係打電腦。<br>正式擂台每晚 20:00–21:00（香港時間）開放，贏升 1 層、輸跌 1 層（最低第 1 層）。</div>
+<div class="row">
+<button id="queueBtn" class="primary">加入配對</button>
+<button id="testQueueBtn">測試配對（唔計層數）</button>
+<button id="cancelQueueBtn" style="display:none">取消配對</button>
+<button id="closeArena">返回</button>
+</div>
+<div class="row"><button id="refreshBoardBtn">刷新排行榜</button><button id="copyRulesBtn">複製 Firestore Rules</button></div>
+<h3 style="color:#ffd23f;margin:8px 0 0">排行榜（前 100）</h3>
+<ol id="arenaList"><li>載入中…</li></ol>
+<details><summary>即時對戰需要嘅 Firestore Rules（管理員設定）</summary>
+<p>現有 Rules 只准 leaderboard／players／arena 文件有 name／floor／wins／updatedAt 四個欄位，同步位置／血量／出招會被拒絕（403）。要真人即時對戰，管理員要喺 Firebase Console 將 arena 集合改用下面規則。改之前配對會顯示錯誤，唔會用電腦對手冒充真人。</p>
+<pre id="rulesText"></pre></details>
+</div>
 </div>
 <script>
 'use strict';
 /* ===== 防連撳放大（iOS 雙擊 zoom） ===== */
 ['touchstart','touchmove','touchend'].forEach(t=>document.addEventListener(t,e=>{
-if(e.target.closest&&e.target.closest('button,#bagList'))return;
+if(e.target.closest&&e.target.closest('button,input,#bagList,#arena'))return;
 if(e.cancelable)e.preventDefault()},{passive:false}));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
 let lastTouchEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();
-if(!(e.target.closest&&e.target.closest('button'))&&n-lastTouchEnd<350)e.preventDefault();lastTouchEnd=n},{passive:false});
+if(!(e.target.closest&&e.target.closest('button,input,#arena'))&&n-lastTouchEnd<350)e.preventDefault();lastTouchEnd=n},{passive:false});
 
 /* ===== 掉落率（%）：[普通白, 稀有藍, 史詩紫, 傳說金, 神話紅] ===== */
 const DROP_RATES={
@@ -132,12 +165,57 @@ const ENH_COST=t=>t<=10?1:2+Math.floor((t-11)/3);        // 強化石消耗
 const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
 let uid=1;
 
-/* ===== 存檔 ===== */
+/* ===== 存檔（localStorage；只屬於呢個瀏覽器 + 呢個網址，換 app／瀏覽器唔會跟過去） ===== */
 const SAVE_KEY='infinite-city-v2';
-let S={lv:1,xp:0,coins:0,stones:0,bag:[],eq:{weapon:null,armor:null,shoes:null,accessory:null},
-pityRare:0,pityLegend:0,normalSinceBoss:0,kills:0};
-try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const d=JSON.parse(raw);if(d&&d.eq)S=Object.assign(S,d)}}catch(e){}
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+const SAVE_KEYS=[SAVE_KEY,'infinite-city-v1','infinite-city'];
+function defaultSave(){return{lv:1,xp:0,coins:0,stones:0,bag:[],eq:{weapon:null,armor:null,shoes:null,accessory:null},
+pityRare:0,pityLegend:0,normalSinceBoss:0,kills:0,name:'',floor:1,wins:0,pid:'',savedAt:0,monLv:0}}
+let S=defaultSave(),saveLoaded=false,saveOK=true;
+function sanitizeSave(d){
+const s=Object.assign(defaultSave(),d||{});
+s.lv=Math.max(1,Math.floor(+s.lv)||1);s.xp=Math.max(0,+s.xp||0);
+s.coins=Math.max(0,Math.floor(+s.coins)||0);s.stones=Math.max(0,Math.floor(+s.stones)||0);
+s.kills=Math.max(0,Math.floor(+s.kills)||0);
+s.floor=Math.max(1,Math.floor(+s.floor)||1);s.wins=Math.max(0,Math.floor(+s.wins)||0);
+s.monLv=Math.min(999,Math.max(0,Math.floor(+s.monLv)||0)); // 0 = 跟玩家等級
+if(!Array.isArray(s.bag))s.bag=[];
+const eq={weapon:null,armor:null,shoes:null,accessory:null};
+if(s.eq&&typeof s.eq==='object')for(const k in eq)if(s.eq[k]&&typeof s.eq[k]==='object')eq[k]=s.eq[k];
+s.eq=eq;if(typeof s.name!=='string')s.name='';if(typeof s.pid!=='string')s.pid='';
+return s;
+}
+try{for(const k of SAVE_KEYS){const raw=localStorage.getItem(k);
+if(raw){const d=JSON.parse(raw);if(d&&typeof d==='object'){S=sanitizeSave(d);saveLoaded=true;break}}}}catch(e){saveOK=false}
+if(!S.pid)S.pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function setSaveState(t,bad){const el=document.getElementById('saveState');
+if(el){el.textContent=t;el.classList.toggle('bad',!!bad)}}
+function save(){
+S.savedAt=Date.now();
+try{const raw=JSON.stringify(S);localStorage.setItem(SAVE_KEY,raw);
+if(localStorage.getItem(SAVE_KEY)!==raw)throw new Error('read-back mismatch');
+saveOK=true;
+const d=new Date(S.savedAt),p=n=>String(n).padStart(2,'0');
+setSaveState('✓ 已儲存 Lv.'+S.lv+'・背包 '+S.bag.length+' 件・'+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()));
+return true;
+}catch(e){saveOK=false;
+setSaveState('⚠ 存檔失敗：呢個瀏覽器唔俾儲存（私隱模式？）進度只留喺今次',true);
+return false}}
+addEventListener('pagehide',()=>save());
+addEventListener('beforeunload',()=>save());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
+setInterval(()=>{if(typeof running!=='undefined'&&running)save()},5000);
+function exportSave(){
+save();
+const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+prompt('複製呢段存檔碼，喺另一個瀏覽器／app 用「匯入存檔」貼返：',code);
+}
+function importSave(){
+const code=prompt('貼上存檔碼（會覆蓋而家嘅進度）：');if(!code)return false;
+try{const d=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+if(!d||typeof d!=='object'||!('lv'in d))throw new Error('bad');
+S=sanitizeSave(d);save();calcStats();P.hp=ST.maxhp;
+msg('匯入成功！Lv.'+S.lv);return true;
+}catch(e){msg('存檔碼唔正確，冇匯入');return false}}
 
 /* ===== 裝備生成 ===== */
 function rollQuality(kind){
@@ -153,8 +231,8 @@ S.pityRare=q>=1?0:S.pityRare+1;
 S.pityLegend=q>=3?0:S.pityLegend+1;
 return q;
 }
-function makeItem(kind){
-const q=rollQuality(kind),m=QUALITY[q].mult,lv=S.lv;
+function makeItem(kind,itemLv){
+const q=rollQuality(kind),m=QUALITY[q].mult,lv=Math.max(1,itemLv||S.lv);
 const slot=SLOT_KEYS[ri(0,3)],base=8+lv*2.2;
 const it={id:Date.now()+'-'+(uid++),slot,q,enh:0,lv,
 name:QUALITY[q].name+'・'+SLOTS[slot].names[Math.min(q+ (Math.random()<.3?1:0),4)],main:{},subs:[]};
@@ -178,7 +256,7 @@ return out.join('・')}
 function subText(it){return it.subs.map(s=>{const p=SUB_POOL.find(x=>x.k===s.k);return s.label+' '+(p?p.fmt(s.v):s.v)}).join('・')}
 
 /* ===== 角色數值（等級 + 裝備，強化每級+5%） ===== */
-const P={x:0,y:0,vx:0,vy:0,face:1,lockFace:1,hp:100,atkT:0,atkCD:0,dodgeT:0,dodgeCD:0,ultCD:0,hurtT:0,onGround:true,run:0};
+const P={x:0,y:0,vx:0,vy:0,face:1,lockFace:1,hp:100,atkT:0,atkCD:0,dodgeT:0,dodgeCD:0,ultCD:0,hurtT:0,onGround:true,run:0,kb:0,kbT:0};
 let ST={};
 function calcStats(){
 const lv=S.lv;
@@ -201,13 +279,14 @@ if(P.hp>ST.maxhp)P.hp=ST.maxhp;
 return ST;
 }
 calcStats();P.hp=ST.maxhp;
+if(save())setSaveState((saveLoaded?'✓ 已載入存檔':'✓ 新存檔已建立')+' Lv.'+S.lv+'・背包 '+S.bag.length+' 件・第 '+S.floor+' 層');
 
 /* ===== 畫面 / 輸入 ===== */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let W,H;function rs(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
 cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}addEventListener('resize',rs);rs();
 const GROUND=()=>H-92;
-let running=false,paused=false,last=0,time=0,shake=0,spawnT=0;
+let running=false,paused=false,last=0,time=0,shake=0,spawnT=0,mode='field';
 let enemies=[],nums=[],parts=[],drops=[];
 const keys={};addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;
 if(k==='b')toggleBag();if(k==='f')pickup();if(k==='escape')closeBagFn();
@@ -232,38 +311,50 @@ function msg(t){const m=document.getElementById('msg');m.textContent=t;
 clearTimeout(msgTimer);msgTimer=setTimeout(()=>{if(m.textContent===t)m.textContent=''},1600)}
 
 /* ===== 主畫面三掣 ===== */
-function startField(){document.getElementById('start').style.display='none';closeBagFn();
+function startField(){mode='field';document.getElementById('start').style.display='none';closeBagFn();
 calcStats();P.x=W/2;P.y=GROUND();P.vx=P.vy=0;P.hp=ST.maxhp;
 P.atkT=P.atkCD=P.dodgeT=P.dodgeCD=P.ultCD=0;enemies=[];nums=[];parts=[];
-for(let i=0;i<4;i++)spawn();
+for(let i=0;i<4;i++)spawn();save();
 if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}}
-function goHome(){running=false;document.getElementById('start').style.display='flex';draw()}
+function goHome(){save();if(mode==='arena')leaveArena(false);mode='field';
+running=false;document.getElementById('start').style.display='flex';draw()}
 document.getElementById('fieldBtn').onclick=startField;
-document.getElementById('arenaBtn').onclick=()=>msg('百層擂台・即將開放');
+document.getElementById('arenaBtn').onclick=openArena;
 document.getElementById('questBtn').onclick=()=>msg('隱藏任務・即將開放');
 document.getElementById('homeBtn').onclick=goHome;
 document.getElementById('bagBtn').onclick=()=>toggleBag();
 document.getElementById('menuBagBtn').onclick=()=>toggleBag();
+/* 怪物等級選擇：主畫面同野外打緊都可以改，新出嘅怪即時跟新等級 */
+function refreshMonLv(){document.getElementById('monLvVal').textContent=
+S.monLv>0?'Lv.'+S.monLv:'Lv.'+S.lv+'（跟我）'}
+function setMonLv(v){S.monLv=v===0?0:Math.min(999,Math.max(1,v));refreshMonLv();save();
+msg(S.monLv>0?'怪物等級：Lv.'+S.monLv+'（±2）':'怪物等級跟你：Lv.'+S.lv+'（±2）')}
+document.getElementById('monMinus').onclick=()=>setMonLv((S.monLv>0?S.monLv:S.lv)-1);
+document.getElementById('monPlus').onclick=()=>setMonLv((S.monLv>0?S.monLv:S.lv)+1);
+document.getElementById('monFollow').onclick=()=>setMonLv(0);
+refreshMonLv();
 
 /* ===== 怪物：精英1%・Boss為精英嘅10%／1000隻普通保底 ===== */
 function spawn(){
 let kind='normal';
 if(S.normalSinceBoss>=1000)kind='boss';
 else if(Math.random()<0.01)kind=Math.random()<0.10?'boss':'elite';
-const side=Math.random()<.5?-40:W+40,lv=S.lv;
+const side=Math.random()<.5?-40:W+40;
+// 玩家揀嘅怪物等級（0=跟玩家），每隻 ±2 級浮動；血量／攻擊／經驗跟怪物等級
+const target=S.monLv>0?S.monLv:S.lv,lv=Math.max(1,target+ri(-2,2));
 const mul=kind==='boss'?10:kind==='elite'?3:1;
 const hp=Math.round((34+lv*7)*mul);
-enemies.push({kind,x:side,y:GROUND(),vx:0,vy:0,face:side<0?1:-1,hp,maxhp:hp,
+enemies.push({kind,lv,x:side,y:GROUND(),vx:0,vy:0,face:side<0?1:-1,hp,maxhp:hp,
 atk:(6+lv*1.4)*(kind==='boss'?2.6:kind==='elite'?1.7:1),
-sp:(kind==='boss'?62:75+Math.random()*55)+lv*2,atkT:0,cd:rnd(.2,.8),hurtT:0,run:rnd(0,6),
-scale:kind==='boss'?1.55:kind==='elite'?1.2:1});
+sp:(kind==='boss'?62:75+Math.random()*55)+Math.min(120,lv*2),atkT:0,cd:rnd(.2,.8),hurtT:0,run:rnd(0,6),
+scale:kind==='boss'?1.55:kind==='elite'?1.2:1,kb:0});
 if(kind==='boss'){S.normalSinceBoss=0;msg('⚠ Boss 出現！');shake=Math.max(shake,7)}
 }
 function dmgNum(x,y,t,c){nums.push({x,y,t,c,life:.85})}
 function burst(x,y,c,n){for(let i=0;i<(n||10);i++)parts.push({x,y,vx:rnd(-130,130),vy:-rnd(0,220),life:.5,c})}
 function gainXP(v){S.xp+=v;let need=Math.round(100*Math.pow(S.lv,1.35));
 while(S.xp>=need){S.xp-=need;S.lv++;need=Math.round(100*Math.pow(S.lv,1.35));
-calcStats();P.hp=ST.maxhp;msg('升級！ Lv.'+S.lv);burst(P.x,P.y-60,'#4cf',26)}save()}
+calcStats();P.hp=ST.maxhp;msg('升級！ Lv.'+S.lv);burst(P.x,P.y-60,'#4cf',26)}refreshMonLv();save()}
 
 /* ===== 攻擊：動畫播完 + 0.15秒冷卻，期間鎖定朝向 ===== */
 const ATK_ANIM=0.24;
@@ -271,11 +362,18 @@ function doAtk(){
 if(P.atkT>0||P.atkCD>0)return; // 動畫未播完／冷卻中唔可以再攻
 P.atkT=ATK_ANIM/ST.atkSpd;P.lockFace=P.face; // 鎖定朝向
 let hit=false;
+if(mode==='arena'&&arena.opp){const dx=arena.opp.sx-P.x;
+if(Math.sign(dx)===P.lockFace&&Math.abs(dx)<ST.range+24&&Math.abs(arena.opp.sy-P.y)<80){
+const crit=Math.random()*100<ST.crit;
+const d=Math.round(ST.atk*(crit?ST.critDmg/100:1)*rnd(.9,1.1));
+arenaHit(d,crit,false);hit=true}}
 for(const e of enemies){const dx=e.x-P.x;
 if(Math.sign(dx)===P.lockFace&&Math.abs(dx)<ST.range+18*e.scale&&Math.abs(e.y-P.y)<76){
 const crit=Math.random()*100<ST.crit;
 const d=Math.round(ST.atk*(crit?ST.critDmg/100:1)*rnd(.9,1.1));
-e.hp-=d;e.hurtT=.18;e.vx=P.lockFace*(e.kind==='boss'?40:200);
+e.hp-=d;e.hurtT=.18;
+// 擊退：獨立速度唔受怪物移速上限影響；Boss 抗擊退，精英退少啲
+e.kb=P.lockFace*(e.kind==='boss'?70:e.kind==='elite'?240:380)*(crit?1.35:1);e.vx=e.kb;
 dmgNum(e.x,e.y-96*e.scale-14,(crit?'暴擊 ':'')+d,crit?'#ffd23f':'#fff');
 burst(e.x,e.y-55,'#f66',7);hit=true}}
 if(hit)shake=Math.max(shake,3);
@@ -283,9 +381,12 @@ if(hit)shake=Math.max(shake,3);
 function doDodge(){if(P.dodgeCD>0)return;P.dodgeT=.3;P.dodgeCD=ST.dodgeCDMax;
 P.vx=(P.atkT>0?P.lockFace:P.face)*560;burst(P.x,P.y-30,'#8cf',8)}
 function doUlt(){if(P.ultCD>0)return;P.ultCD=ST.ultCDMax;shake=9;msg('大招・城牆斬！');
+if(mode==='arena'&&arena.opp&&Math.abs(arena.opp.sx-P.x)<235&&Math.abs(arena.opp.sy-P.y)<90)
+arenaHit(Math.round(ST.atk*3.2),false,true);
 for(const e of enemies){if(Math.abs(e.x-P.x)<235){
 const d=Math.round(ST.atk*3.2);e.hp-=d;e.hurtT=.25;
-e.vx=Math.sign(e.x-P.x||1)*(e.kind==='boss'?90:430);e.vy=e.kind==='boss'?0:-270;
+e.kb=Math.sign(e.x-P.x||1)*(e.kind==='boss'?130:e.kind==='elite'?420:620);
+e.vx=e.kb;e.vy=e.kind==='boss'?0:-270;
 dmgNum(e.x,e.y-110,d,'#fa0');burst(e.x,e.y-55,'#fa0',16)}}}
 /* ===== 死亡懲罰：扣 1 級，屬性按新等級重算；Lv.1 唔再扣 ===== */
 function applyDeathPenalty(){
@@ -298,7 +399,9 @@ function hurtPlayer(raw){if(P.dodgeT>0||P.hp<=0)return;
 const d=Math.max(1,raw*100/(100+ST.def));
 P.hp-=d;P.hurtT=.25;shake=Math.max(shake,5);
 dmgNum(P.x,P.y-112,'-'+Math.round(d),'#f44');burst(P.x,P.y-60,'#f44',8);
-if(P.hp<=0){P.hp=0;running=false;
+if(P.hp<=0){P.hp=0;
+if(mode==='arena'){arenaLose('你被擊敗');return}
+running=false;
 const pen=applyDeathPenalty();P.hp=0;save();
 msg(pen.dropped?'你死了… Lv.'+pen.before.lv+' → Lv.'+pen.after.lv:'你死了… Lv.1 唔再扣級');
 setTimeout(()=>{document.getElementById('desc').innerHTML=
@@ -312,14 +415,15 @@ goHome()},1000)}}
 /* ===== 掉落 / 拾取 ===== */
 function onKill(e){
 S.kills++;if(e.kind==='normal')S.normalSinceBoss++;
-const xp=Math.round((12+S.lv*5)*(e.kind==='boss'?15:e.kind==='elite'?3:1));
-const coins=ri(2,6)*(e.kind==='boss'?30:e.kind==='elite'?5:1);
+const mlv=e.lv||S.lv;
+const xp=Math.round((12+mlv*5)*(e.kind==='boss'?15:e.kind==='elite'?3:1));
+const coins=(ri(2,6)+Math.floor(mlv/3))*(e.kind==='boss'?30:e.kind==='elite'?5:1);
 S.coins+=coins;
 dmgNum(e.x,e.y-120,'+'+xp+' 經驗','#4cf');
 dmgNum(e.x,e.y-100,'+'+coins+' 金幣','#ffd23f');
 burst(e.x,e.y-50,e.kind==='boss'?'#ffd23f':e.kind==='elite'?'#c6f':'#9f9',e.kind==='boss'?42:18);
 gainXP(xp);
- if(Math.random()<DROP_CHANCE[e.kind]){const it=makeItem(e.kind);drops.push(it);showDrop()}
+ if(Math.random()<DROP_CHANCE[e.kind]){const it=makeItem(e.kind,mlv);drops.push(it);showDrop()}
  save();
 }
 function showDrop(){
@@ -358,7 +462,8 @@ document.getElementById('stats').innerHTML=
 '　暴擊 '+ST.crit.toFixed(1)+'%／'+Math.round(ST.critDmg)+'%<br>'+
 '移速 '+Math.round(ST.speed)+'　攻速 ×'+ST.atkSpd.toFixed(2)+'　範圍 '+ST.range+
 '　閃避冷卻 '+ST.dodgeCDMax.toFixed(2)+'秒　大招冷卻 '+ST.ultCDMax.toFixed(2)+'秒<br>'+
-'<span style="color:#aab">保底：稀有 '+S.pityRare+'/10・傳說 '+S.pityLegend+'/50・Boss '+S.normalSinceBoss+'/1000</span>';
+'<span style="color:#aab">保底：稀有 '+S.pityRare+'/10・傳說 '+S.pityLegend+'/50・Boss '+S.normalSinceBoss+'/1000<br>'+
+'存檔只存在呢個瀏覽器＋呢個網址；換 app／瀏覽器開會係新存檔，用「匯出／匯入存檔」搬進度。固定用同一條連結玩。</span>';
 document.getElementById('eqRow').innerHTML=SLOT_KEYS.map(k=>{
 const it=S.eq[k];
 if(!it)return '<div class="eqSlot"><b>'+SLOTS[k].name+'</b><br><span style="color:#888">未裝備</span></div>';
@@ -372,9 +477,13 @@ const selItems=S.bag.filter(it=>selected.has(it.id));
  document.getElementById('bagBar').innerHTML=
   '<button id="selWhite">全選白裝</button><button id="selBlue">全選白+藍</button>'+
   '<button id="selClear">清除選擇</button>'+
-  '<button class="hot" id="smeltSel" '+(selItems.length?'':'disabled style="opacity:.45"')+'>批量熔煉（'+selItems.length+'件・+'+selStones+'石）</button>';
+  '<button class="hot" id="smeltSel" '+(selItems.length?'':'disabled style="opacity:.45"')+'>批量熔煉（'+selItems.length+'件・+'+selStones+'石）</button>'+
+  '<button id="expSave">匯出存檔</button><button id="impSave">匯入存檔</button>';
  const bw=document.getElementById('selWhite'),bb=document.getElementById('selBlue'),
        bc=document.getElementById('selClear'),bs=document.getElementById('smeltSel');
+ const be=document.getElementById('expSave'),bi=document.getElementById('impSave');
+ if(be)be.onclick=exportSave;
+ if(bi)bi.onclick=()=>{if(importSave())renderBag()};
  if(bw)bw.onclick=()=>{S.bag.forEach(it=>{if(it.q===0)selected.add(it.id)});renderBag()};
  if(bb)bb.onclick=()=>{S.bag.forEach(it=>{if(it.q<=1)selected.add(it.id)});renderBag()};
  if(bc)bc.onclick=()=>{selected.clear();renderBag()};
@@ -456,13 +565,16 @@ else if(P.atkCD>0)P.atkCD-=dt;
 P.dodgeT-=dt;P.dodgeCD-=dt;P.ultCD-=dt;P.hurtT-=dt;
 let mx=joy.x;if(keys['a']||keys['arrowleft'])mx=-1;if(keys['d']||keys['arrowright'])mx=1;
 const jump=joy.y<-.55||keys['w']||keys[' ']||keys['arrowup'];
-if(P.dodgeT<=0)P.vx=mx*ST.speed;
+if(P.kbT>0){P.kbT-=dt;P.vx=P.kb;P.kb*=Math.pow(.001,dt)}
+else if(P.dodgeT<=0)P.vx=mx*ST.speed;
 if(mx&&P.atkT<=0)P.face=Math.sign(mx); // 攻擊期間鎖定朝向，唔俾轉身
 if(jump&&P.onGround){P.vy=-570;P.onGround=false}
 P.vy+=1500*dt;P.x+=P.vx*dt;P.y+=P.vy*dt;
 if(P.y>=GROUND()){P.y=GROUND();P.vy=0;P.onGround=true}
 P.x=Math.max(24,Math.min(W-24,P.x));P.run+=Math.abs(P.vx)*dt*.055;
 if(press.atk||keys['j'])doAtk();if(press.dodge||keys['k'])doDodge();if(press.ult||keys['l'])doUlt();
+if(mode==='arena')arenaTick(dt);
+else{
 spawnT-=dt;
 const hasBoss=enemies.some(e=>e.kind==='boss');
 if(enemies.length<3&&spawnT<=0){spawn();spawnT=.7}
@@ -471,10 +583,17 @@ enemies.forEach((e,i)=>{
 e.hurtT-=dt;e.cd-=dt;e.atkT-=dt;
 const dx=P.x-e.x,ad=Math.abs(dx);e.face=Math.sign(dx)||1;
 const slot=(i%2?1:-1)*(36+(i%3)*18)*e.scale,tx=P.x+slot;
+if(e.kb&&Math.abs(e.kb)>12){ // 擊退中：飛退，唔追擊、唔受移速上限
+e.x+=e.kb*dt;e.kb*=Math.pow(.0005,dt);e.vx=e.kb;
+if(Math.abs(e.kb)<=12)e.kb=0;
+}else{
 if(e.atkT<=0&&Math.abs(tx-e.x)>8)e.vx+=Math.sign(tx-e.x)*1000*dt;
 e.vx*=Math.pow(.002,dt);
 if(Math.abs(e.vx)>e.sp&&e.atkT<=0)e.vx=Math.sign(e.vx)*e.sp;
-e.vy+=1500*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;
+e.x+=e.vx*dt;
+}
+e.vy+=1500*dt;e.y+=e.vy*dt;
+e.x=Math.max(-60,Math.min(W+60,e.x));
 if(e.y>=GROUND()){e.y=GROUND();e.vy=0}
 e.run+=Math.abs(e.vx)*dt*.06;
 if(ad<54*e.scale&&Math.abs(e.y-P.y)<66&&e.cd<=0){e.atkT=.34;e.cd=.95+Math.random()*.5;
@@ -482,6 +601,7 @@ const atk=e.atk,reach=72*e.scale;
 setTimeout(()=>{if(running&&!paused&&Math.abs(P.x-e.x)<reach&&Math.abs(P.y-e.y)<76)hurtPlayer(atk)},170)}});
 for(const e of enemies.filter(e=>e.hp<=0))onKill(e);
 enemies=enemies.filter(e=>e.hp>0);
+}
 for(const n of nums){n.y-=46*dt;n.life-=dt}nums=nums.filter(n=>n.life>0);
 for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=700*dt;p.life-=dt}parts=parts.filter(p=>p.life>0);
 shake=Math.max(0,shake-40*dt);
@@ -489,7 +609,8 @@ document.getElementById('hpfill').style.width=Math.max(0,P.hp/ST.maxhp*100)+'%';
 const need=Math.round(100*Math.pow(S.lv,1.35));
 document.getElementById('xpfill').style.width=(S.xp/need*100)+'%';
 document.getElementById('info').innerHTML='Lv.'+S.lv+'　HP '+Math.ceil(P.hp)+'/'+ST.maxhp+
-'<br>擊殺 '+S.kills+'　金幣 '+S.coins+'　石 '+S.stones;
+(mode==='arena'?'<br>擂台第 '+S.floor+' 層・對手 '+(arena.opp?arena.opp.name:'…')
+:'<br>擊殺 '+S.kills+'　金幣 '+S.coins+'　石 '+S.stones);
 const atkEl=document.getElementById('atk');
 atkEl.classList.toggle('cd',P.atkT>0||P.atkCD>0);
 document.getElementById('dodge').classList.toggle('cd',P.dodgeCD>0);
@@ -557,11 +678,19 @@ drawFigure(e.x,e.y,e.face,e.run,e.atkT,e.hurtT,e.kind,e.scale,null);
 const bw=(e.kind==='boss'?92:48)*e.scale,bh=e.kind==='boss'?11:7,by=e.y-122*e.scale;
 ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(e.x-bw/2-1,by-1,bw+2,bh+2);
 ctx.fillStyle=BAR[e.kind];ctx.fillRect(e.x-bw/2,by,bw*Math.max(0,e.hp/e.maxhp),bh);
-if(e.kind!=='normal'){ctx.fillStyle=BAR[e.kind];ctx.font='900 '+(e.kind==='boss'?17:13)+'px system-ui';
+{ctx.fillStyle=e.kind==='normal'?'#fff':BAR[e.kind];
+ctx.font='900 '+(e.kind==='boss'?17:13)+'px system-ui';
 ctx.textAlign='center';ctx.strokeStyle='#000';ctx.lineWidth=3;
-const label=e.kind==='boss'?'BOSS':'精英';
+const label='Lv.'+(e.lv||1)+(e.kind==='boss'?' BOSS':e.kind==='elite'?' 精英':'');
 ctx.strokeText(label,e.x,by-6);ctx.fillText(label,e.x,by-6)}}
 const wq=S.eq.weapon?S.eq.weapon.q:null;
+if(mode==='arena'&&arena.opp){const o=arena.opp;
+drawFigure(o.sx,o.sy,o.face,o.run,o.atkT,o.hurtT,'player',1,o.weaponQ);
+ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(o.sx-32,o.sy-132,64,9);
+ctx.fillStyle='#e33';ctx.fillRect(o.sx-32,o.sy-132,64*Math.max(0,o.hp/o.maxhp),9);
+ctx.fillStyle='#ffd23f';ctx.font='900 14px system-ui';ctx.textAlign='center';
+ctx.strokeStyle='#000';ctx.lineWidth=3;
+ctx.strokeText(o.name+' Lv.'+o.lv,o.sx,o.sy-140);ctx.fillText(o.name+' Lv.'+o.lv,o.sx,o.sy-140)}
 if(P.dodgeT>0){ctx.globalAlpha=.35;
 drawFigure(P.x-P.face*34,P.y,P.face,P.run,0,0,'player',1,wq);ctx.globalAlpha=1}
 drawFigure(P.x,P.y,P.atkT>0?P.lockFace:P.face,P.run,P.atkT,P.hurtT,'player',1,wq);
@@ -580,5 +709,235 @@ if(!paused){update(dt);draw()}
 requestAnimationFrame(loop);
 }
 P.x=innerWidth/2;P.y=GROUND();draw();showDrop();
-window.__ic={DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST};
+
+/* ===== 百層擂台：真人即時 PvP（Firestore 同步，唔係電腦／快照對手） =====
+   配對：players 集合做在線 presence（欄位啱現有 Rules）→ 搵到另一位真人
+   對戰：arena 集合寫 match + 雙方狀態（位置／血量／出招）。現有 Rules 只准
+   name/floor/wins/updatedAt，呢啲寫入會 403，要管理員更新 Rules（見擂台頁）
+   先打到。Firestore 輪詢同步約 150–500ms 延遲，係休閒即時，唔係電競級。 */
+const FIREBASE_CONFIG={"apiKey": "AIzaSyDZrWAoHxHRKX5c9eYQlCLMTYi8xa61ljE", "appId": "1:760393301633:web:0dbed18223035c25c85780", "authDomain": "infinite-city-game.firebaseapp.com", "messagingSenderId": "760393301633", "projectId": "infinite-city-game", "storageBucket": "infinite-city-game.firebasestorage.app"};
+const ARENA_RULES=[
+"rules_version = '2';",
+"service cloud.firestore {",
+"  match /databases/{database}/documents {",
+"    function boardDoc() {",
+"      return request.resource.data.keys().hasOnly(['name','floor','wins','updatedAt'])",
+"        && request.resource.data.name is string",
+"        && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 30",
+"        && request.resource.data.floor is int",
+"        && request.resource.data.floor >= 0 && request.resource.data.floor <= 10000",
+"        && request.resource.data.wins is int",
+"        && request.resource.data.wins >= 0 && request.resource.data.wins <= 100000;",
+"    }",
+"    match /leaderboard/{doc} { allow read: if true; allow create, update: if boardDoc(); allow delete: if false; }",
+"    match /players/{doc} { allow read: if true; allow create, update: if boardDoc(); allow delete: if false; }",
+"    match /arena/{doc} {",
+"      allow read: if true;",
+"      allow create, update: if request.resource.data.keys().hasOnly([",
+"        'host','guest','status','official','name','lv','x','yOff','face','hp','maxhp',",
+"        'atk','weaponQ','atkT','dodgeT','hurtT','hitSeq','hitDmg','hitCrit','hitUlt','run','updatedAt'])",
+"        && request.resource.data.updatedAt is timestamp;",
+"      allow delete: if false;",
+"    }",
+"    match /{document=**} { allow read, write: if false; }",
+"  }",
+"}"
+].join('\n');
+const arena={queue:false,official:false,matchId:'',oppId:'',opp:null,timers:[],
+hitSeq:0,lastHitDmg:0,lastHitCrit:false,lastHitUlt:false,seenHitSeq:0,
+syncT:0,pollT:0,lastOppSeen:0,finished:false,startedAt:0};
+function arenaStatus(t){document.getElementById('arenaStatus').innerHTML=t}
+function hktNow(){return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Hong_Kong'}))}
+function arenaOpenNow(d){const h=(d||hktNow()).getHours();return h>=20&&h<21}
+function fbBase(){return 'https://firestore.googleapis.com/v1/projects/'+FIREBASE_CONFIG.projectId+
+'/databases/(default)/documents'}
+function fbFields(obj){const f={};for(const k in obj){const v=obj[k];
+if(v instanceof Date)f[k]={timestampValue:v.toISOString()};
+else if(typeof v==='string')f[k]={stringValue:v};
+else if(typeof v==='boolean')f[k]={booleanValue:v};
+else if(Number.isInteger(v))f[k]={integerValue:String(v)};
+else if(typeof v==='number')f[k]={doubleValue:v};
+else if(v==null)f[k]={nullValue:null}}
+return f}
+function fbParse(doc){if(!doc||!doc.fields)return null;const o={_id:(doc.name||'').split('/').pop()};
+for(const k in doc.fields){const v=doc.fields[k];
+if('stringValue'in v)o[k]=v.stringValue;
+else if('integerValue'in v)o[k]=+v.integerValue;
+else if('doubleValue'in v)o[k]=+v.doubleValue;
+else if('booleanValue'in v)o[k]=v.booleanValue;
+else if('timestampValue'in v)o[k]=Date.parse(v.timestampValue);
+else if('nullValue'in v)o[k]=null}
+return o}
+async function fbReq(path,method,body){
+const r=await fetch(fbBase()+'/'+path+(path.includes('?')?'&':'?')+'key='+FIREBASE_CONFIG.apiKey,
+{method:method||'GET',headers:{'Content-Type':'application/json'},
+body:body?JSON.stringify(body):undefined});
+const data=await r.json().catch(()=>({}));
+if(!r.ok){const e=new Error((data.error&&data.error.message)||('HTTP '+r.status));
+e.status=r.status;e.code=data.error&&data.error.status;throw e}
+return data}
+const fbGet=p=>fbReq(p).then(fbParse);
+const fbSet=(p,obj)=>fbReq(p,'PATCH',{fields:fbFields(obj)});
+async function fbList(coll,pageSize){
+const d=await fbReq(coll+'?pageSize='+(pageSize||100));
+return(d.documents||[]).map(fbParse).filter(Boolean)}
+function boardDoc(){return{name:(S.name||'無名武者').slice(0,30),floor:S.floor,wins:S.wins,updatedAt:new Date()}}
+async function publishBoard(){try{await fbSet('leaderboard/'+S.pid,boardDoc())}catch(e){}}
+async function loadBoard(){
+const list=document.getElementById('arenaList');
+try{const rows=await fbList('leaderboard',100);
+rows.sort((a,b)=>(b.floor-a.floor)||(b.wins-a.wins));
+list.innerHTML=rows.length?rows.slice(0,100).map(r=>
+'<li>'+String(r.name||'無名武者').replace(/[<>&"]/g,'')+'・第 '+r.floor+' 層・勝 '+r.wins+'</li>').join('')
+:'<li>未有紀錄，打贏第一場就上榜</li>';
+}catch(e){list.innerHTML='<li>排行榜載入失敗：'+e.message+'</li>'}}
+function openArena(){
+document.getElementById('arena').style.display='flex';
+document.getElementById('arenaName').value=S.name||'';
+document.getElementById('rulesText').textContent=ARENA_RULES;
+arenaStatus('真人即時對戰：配對另一位在線玩家，唔係打電腦。<br>'+
+'你而家第 <b>'+S.floor+'</b> 層・勝 '+S.wins+' 場・Lv.'+S.lv+'<br>'+
+(arenaOpenNow()?'🟢 正式擂台開放中（20:00–21:00），贏升 1 層、輸跌 1 層。'
+:'⚪ 而家唔係擂台時段（每晚 20:00–21:00 香港時間）。可以用「測試配對」同朋友試打，唔計層數。'));
+loadBoard();
+}
+function markUnavailable(){const d=boardDoc();d.updatedAt=new Date(Date.now()-120000);
+fbSet('players/'+S.pid,d).catch(()=>{})}
+function closeArena(){leaveArena(false);document.getElementById('arena').style.display='none'}
+function arenaTimersClear(){arena.timers.forEach(t=>clearInterval(t));arena.timers=[]}
+function leaveArena(keepPanel){
+arenaTimersClear();if(arena.queue||arena.opp)markUnavailable();arena.queue=false;arena.opp=null;arena.matchId='';arena.oppId='';
+arena.finished=false;
+document.getElementById('cancelQueueBtn').style.display='none';
+document.getElementById('queueBtn').disabled=false;
+document.getElementById('testQueueBtn').disabled=false;
+if(!keepPanel&&mode==='arena')mode='field';
+}
+function rulesError(e){
+arenaStatus('⚠ <b>配對到真人，但 Firestore Rules 拒絕同步（'+(e.status||'')+' '+(e.code||'')+'）。</b><br>'+
+'現有 Rules 只准 name／floor／wins／updatedAt，位置／血量／出招寫唔入，所以即時對戰未打得。<br>'+
+'管理員要去 Firebase Console → Firestore → Rules，貼上下面「即時對戰需要嘅 Rules」先得。'+
+'喺改好之前，唔會用電腦對手冒充真人。');
+}
+async function joinQueue(official){
+if(arena.queue)return;
+const name=document.getElementById('arenaName').value.trim().slice(0,12);
+if(name){S.name=name;save()}
+if(official&&!arenaOpenNow()){
+arenaStatus('⚪ 正式擂台每晚 20:00–21:00（香港時間）先開放。而家可以用「測試配對」試打，唔計層數。');return}
+arena.queue=true;arena.official=official;arena.finished=false;arena.startedAt=Date.now();
+document.getElementById('cancelQueueBtn').style.display='';
+document.getElementById('queueBtn').disabled=true;
+document.getElementById('testQueueBtn').disabled=true;
+arenaStatus('搵緊真人對手…（叫朋友同一時間撳配對）<br>你：第 '+S.floor+' 層・Lv.'+S.lv);
+try{await fbSet('players/'+S.pid,boardDoc())}
+catch(e){leaveArena(true);arenaStatus('⚠ 連唔到 Firebase：'+e.message);return}
+const heartbeat=setInterval(()=>{fbSet('players/'+S.pid,boardDoc()).catch(()=>{})},5000);
+arena.timers.push(heartbeat);
+const poll=setInterval(async()=>{
+if(!arena.queue)return;
+try{
+const players=await fbList('players',100),now=Date.now();
+const others=players.filter(p=>p._id!==S.pid&&p.updatedAt&&now-p.updatedAt<20000)
+.sort((a,b)=>a.updatedAt-b.updatedAt);
+const secs=Math.round((now-arena.startedAt)/1000);
+if(!others.length){arenaStatus('搵緊真人對手…已等 '+secs+' 秒<br>叫朋友開同一條連結，入百層擂台撳「'+
+(official?'加入配對':'測試配對')+'」。');return}
+const opp=others[0];
+arena.oppId=opp._id;
+arena.matchId='m_'+[S.pid,opp._id].sort().join('_').replace(/[^A-Za-z0-9_]/g,'');
+arenaTimersClear();
+arenaStatus('配對到真人對手 <b>'+String(opp.name||'無名武者').replace(/[<>&"]/g,'')+
+'</b>（第 '+opp.floor+' 層）！建立對戰中…');
+try{
+await fbSet('arena/'+arena.matchId,{host:[S.pid,opp._id].sort()[0],
+guest:[S.pid,opp._id].sort()[1],status:'playing',official:!!official,updatedAt:new Date()});
+startArenaMatch(opp);
+}catch(e){const q=arena.queue;leaveArena(true);arena.queue=false;
+if(e.status===403)rulesError(e);else arenaStatus('⚠ 建立對戰失敗：'+e.message)}
+}catch(e){arenaStatus('搵緊真人對手…（網絡重試中：'+e.message+'）')}
+},2000);
+arena.timers.push(poll);
+}
+function myArenaState(){
+return{name:(S.name||'無名武者').slice(0,30),lv:S.lv,
+x:Math.round(P.x/Math.max(1,W)*1000),yOff:Math.round(GROUND()-P.y),
+face:P.atkT>0?P.lockFace:P.face,hp:Math.max(0,Math.ceil(P.hp)),maxhp:ST.maxhp,
+atk:ST.atk,weaponQ:S.eq.weapon?S.eq.weapon.q:0,
+atkT:+(P.atkT||0).toFixed(3),dodgeT:+(P.dodgeT||0).toFixed(3),hurtT:+(P.hurtT||0).toFixed(3),
+hitSeq:arena.hitSeq,hitDmg:arena.lastHitDmg,hitCrit:!!arena.lastHitCrit,
+hitUlt:!!arena.lastHitUlt,run:+(P.run||0).toFixed(2),updatedAt:new Date()}}
+function startArenaMatch(oppInfo){
+mode='arena';arena.queue=false;markUnavailable();arena.finished=false;arena.seenHitSeq=0;
+arena.hitSeq=0;arena.lastHitDmg=0;arena.syncT=0;arena.pollT=0;
+arena.lastOppSeen=Date.now();
+arena.opp={name:String(oppInfo.name||'無名武者'),lv:1,hp:100,maxhp:100,face:-1,
+sx:W*0.75,sy:GROUND(),tx:W*0.75,ty:GROUND(),run:0,atkT:0,hurtT:0,weaponQ:0};
+document.getElementById('arena').style.display='none';
+document.getElementById('start').style.display='none';closeBagFn();
+calcStats();P.x=W*0.25;P.y=GROUND();P.vx=P.vy=0;P.hp=ST.maxhp;P.face=1;
+P.atkT=P.atkCD=P.dodgeT=P.dodgeCD=P.ultCD=0;enemies=[];nums=[];parts=[];
+msg('真人對戰開始！對手 '+arena.opp.name);
+fbSet('arena/'+arena.matchId+'_'+S.pid,myArenaState()).catch(e=>{
+if(e.status===403){running=false;mode='field';
+document.getElementById('arena').style.display='flex';leaveArena(true);rulesError(e)}});
+if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}
+}
+function arenaHit(dmg,crit,ult){
+arena.hitSeq++;arena.lastHitDmg=dmg;arena.lastHitCrit=crit;arena.lastHitUlt=ult;
+if(arena.opp){arena.opp.hurtT=.18;
+dmgNum(arena.opp.sx,arena.opp.sy-110,(crit?'暴擊 ':'')+dmg,crit?'#ffd23f':'#fff');
+burst(arena.opp.sx,arena.opp.sy-55,'#f66',7)}
+shake=Math.max(shake,3);
+fbSet('arena/'+arena.matchId+'_'+S.pid,myArenaState()).catch(()=>{});
+}
+async function arenaEnd(win,reason){
+if(arena.finished)return;arena.finished=true;running=false;
+const official=arena.official,before=S.floor;
+if(official){if(win){S.floor++;S.wins++}else S.floor=Math.max(1,S.floor-1)}
+else if(win)S.wins++;
+save();publishBoard();
+try{await fbSet('arena/'+arena.matchId+'_'+S.pid,myArenaState())}catch(e){}
+leaveArena(true);mode='field';
+document.getElementById('arena').style.display='flex';
+arenaStatus((win?'🏆 <b>你贏咗！</b>':'💀 <b>你輸咗。</b>')+' '+reason+'<br>'+
+(official?'第 '+before+' 層 → 第 '+S.floor+' 層・總勝場 '+S.wins
+:'測試配對唔計層數・而家第 '+S.floor+' 層・總勝場 '+S.wins)+
+'<br>擂台輸贏唔扣等級（野外死亡先扣 1 級）。');
+loadBoard();
+}
+function arenaLose(reason){arenaEnd(false,reason||'你被擊敗')}
+function arenaTick(dt){
+if(!arena.opp||arena.finished)return;
+const o=arena.opp;
+o.sx+=(o.tx-o.sx)*Math.min(1,dt*14);o.sy+=(o.ty-o.sy)*Math.min(1,dt*14);
+o.atkT=Math.max(0,o.atkT-dt);o.hurtT=Math.max(0,o.hurtT-dt);
+arena.syncT-=dt;arena.pollT-=dt;
+if(arena.syncT<=0){arena.syncT=.15;
+fbSet('arena/'+arena.matchId+'_'+S.pid,myArenaState()).catch(()=>{})}
+if(arena.pollT<=0){arena.pollT=.15;
+fbGet('arena/'+arena.matchId+'_'+arena.oppId).then(st=>{
+if(!st||arena.finished)return;
+arena.lastOppSeen=Date.now();
+o.name=st.name||o.name;o.lv=st.lv||1;o.hp=st.hp;o.maxhp=st.maxhp||100;
+o.tx=(st.x||500)/1000*W;o.ty=GROUND()-(st.yOff||0);o.face=st.face||-1;
+o.run=st.run||0;o.atkT=st.atkT||0;o.hurtT=st.hurtT||0;o.weaponQ=st.weaponQ||0;
+if(st.hitSeq>arena.seenHitSeq){arena.seenHitSeq=st.hitSeq;
+if(st.hitDmg>0&&P.dodgeT<=0){P.kb=(st.face||1)*(st.hitUlt?520:320);P.kbT=.22;hurtPlayer(st.hitDmg)}}
+if(st.hp<=0)arenaEnd(true,'對手血量歸零');
+}).catch(()=>{})}
+if(Date.now()-arena.lastOppSeen>12000&&Date.now()-arena.startedAt>0)
+arenaEnd(true,'對手離線／斷線超過 12 秒');
+}
+document.getElementById('queueBtn').onclick=()=>joinQueue(true);
+document.getElementById('testQueueBtn').onclick=()=>joinQueue(false);
+document.getElementById('cancelQueueBtn').onclick=()=>{
+leaveArena(true);arenaStatus('已取消配對。')};
+document.getElementById('closeArena').onclick=closeArena;
+document.getElementById('refreshBoardBtn').onclick=loadBoard;
+document.getElementById('copyRulesBtn').onclick=async()=>{
+try{await navigator.clipboard.writeText(ARENA_RULES);arenaStatus('✓ Rules 已複製，貼去 Firebase Console → Firestore → Rules → 發布。')}
+catch(e){prompt('複製呢段 Rules：',ARENA_RULES)}};
+
+window.__ic={DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,fbFields,fbParse,sanitizeSave};
 </script></body></html>
