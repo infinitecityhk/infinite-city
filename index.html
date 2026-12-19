@@ -118,7 +118,7 @@ body.dungeon #monLvBar{display:none!important}
 <div class="btn" id="joy"><div id="stick"></div></div>
 <div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div><div class="btn" id="potion">紅藥<br>×3</div>
 <div id="dropCard"><span class="dn" id="dropName"></span><button id="pickBtn">拾取</button></div>
-<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 boss-mage-20261219</div>
+<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 boss-drop-autobag-20261219</div>
 <div class="menu">
 <button id="arenaBtn">百層擂台<small>真人即時對戰・每晚 20:00–21:00</small></button>
 <button id="fieldBtn" class="primary">野外打怪<small>即時動作・打怪跌裝</small></button>
@@ -233,7 +233,7 @@ let uid=1;
 
 /* ===== 存檔（localStorage；只屬於呢個瀏覽器 + 呢個網址，換 app／瀏覽器唔會跟過去） ===== */
 const SAVE_KEY='infinite-city-v2';
-const SAVE_KEYS=[SAVE_KEY,'infinite-city-v1','infinite-city'];
+const SAVE_KEYS=[SAVE_KEY,'infinite-city-v2-backup','infinite-city-v1','infinite-city'];
 function defaultSave(){return{lv:1,xp:0,coins:0,stones:0,bag:[],eq:{weapon:null,armor:null,shoes:null,accessory:null},
 potions:3,pityRare:0,pityLegend:0,normalSinceBoss:0,kills:0,name:'',floor:1,wins:0,pid:'',savedAt:0,monLv:0,redeemed:[],balanceV:2,hp:null}} // hp=當前血量（null=舊存檔未記錄，當滿血）；返主選單再入野外唔回血
 let S=defaultSave(),saveLoaded=false,saveOK=true;
@@ -270,8 +270,7 @@ for(const k in s.eq)if(s.eq[k])s.eq[k]=migrateItem(s.eq[k]);
 s.balanceV=2;
 return s;
 }
-try{for(const k of SAVE_KEYS){const raw=localStorage.getItem(k);
-if(raw){const d=JSON.parse(raw);if(d&&typeof d==='object'){S=sanitizeSave(d);saveLoaded=true;break}}}}catch(e){saveOK=false}
+try{let best=null,bestScore=-1;for(const k of SAVE_KEYS){try{const raw=localStorage.getItem(k);if(!raw)continue;const d=JSON.parse(raw);if(!d||typeof d!=='object')continue;const cand=sanitizeSave(d);const score=cand.lv*100000+cand.bag.length*100+Object.values(cand.eq).filter(Boolean).length*100+cand.kills;if(score>bestScore){best=cand;bestScore=score}}catch(e){}}if(best){S=best;saveLoaded=true}}catch(e){saveOK=false} // 揀最完整存檔，空存檔唔會遮住有裝備嘅舊存檔
 if(!S.pid)S.pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function setSaveState(t,bad){const el=document.getElementById('saveState');
 if(el){el.textContent=t;el.classList.toggle('bad',!!bad)}}
@@ -280,7 +279,7 @@ if(P&&ST.maxhp&&isFinite(P.hp))S.hp=Math.max(0,Math.min(ST.maxhp,P.hp))}catch(e)
 function save(){
 syncHpToSave();
 S.savedAt=Date.now();
-try{const raw=JSON.stringify(S);localStorage.setItem(SAVE_KEY,raw);
+try{const raw=JSON.stringify(S);localStorage.setItem(SAVE_KEY,raw);try{localStorage.setItem('infinite-city-v2-backup',raw)}catch(e){}
 if(localStorage.getItem(SAVE_KEY)!==raw)throw new Error('read-back mismatch');
 saveOK=true;
 const d=new Date(S.savedAt),p=n=>String(n).padStart(2,'0');
@@ -460,7 +459,7 @@ camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
 P.atkT=P.atkCD=P.dodgeT=P.dodgeCD=P.ultCD=P.potCD=0;updatePotionBtn();enemies=[];nums=[];parts=[];
 for(let i=0;i<4;i++)spawn();save();
 if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}}
-function goHome(){syncHpToSave();dungeon.active=false;document.body.classList.remove('dungeon');projectiles=[];zones=[];running=false;save();updateMenuHp();const wasArena=mode==='arena';if(wasArena)leaveArena(false);mode='field';
+function goHome(){syncHpToSave();if(drops.length){drops.forEach(it=>S.bag.push(it));drops=[];showDrop()}dungeon.active=false;document.body.classList.remove('dungeon');projectiles=[];zones=[];running=false;save();updateMenuHp();const wasArena=mode==='arena';if(wasArena)leaveArena(false);mode='field';
 if(wasArena)restoreFieldHp(); // 擂台血量唔帶返野外，野外血量照存檔
 save();running=false;updateMenuHp();document.body.classList.add('menu');document.getElementById('start').style.display='flex';draw()}
 document.getElementById('fieldBtn').onclick=startField;
@@ -631,7 +630,9 @@ if(Math.random()<(POTION.drop[e.kind]||0)){const want=e.kind==='boss'?POTION.bos
 if(got>0){S.potions+=got;dmgNum(e.x,e.y-80,'紅藥水 +'+got+'（×'+S.potions+'）','#ff8a80');updatePotionBtn()}
 else dmgNum(e.x,e.y-80,'紅藥水已滿 '+POTION.cap,'#ff8a80')}
 gainXP(xp);
- if(Math.random()<Math.min(1,DROP_CHANCE[e.kind]*dropBonus(mlv)*(mode==='dungeon'?5:1))){const it=makeItem(mode==='dungeon'?'dungeon':e.kind,mlv);drops.push(it);showDrop();msg('跌咗裝備：'+it.name+'，撳拾取')} // 副本爆率×5；越級跌裝率加成，裝備等級=怪物等級
+ if(e.kind==='boss'||Math.random()<Math.min(1,DROP_CHANCE[e.kind]*dropBonus(mlv)*(mode==='dungeon'?5:1))){const it=makeItem(mode==='dungeon'?'dungeon':e.kind,mlv);
+ if(e.kind==='boss'){S.bag.push(it);dmgNum(e.x,e.y-160,'Boss裝備已入背包！','#ffd23f');msg('🎁 Boss必跌裝備已自動入背包：Lv.'+it.lv+' '+it.name+'（唔使拾取，去背包睇）')}
+ else{drops.push(it);showDrop();msg('跌咗裝備：'+it.name+'，撳拾取')}} // Boss必跌兼自動入背包；副本爆率×5；越級跌裝率加成，裝備等級=怪物等級
  save();
 }
 function showDrop(){
@@ -707,7 +708,7 @@ const selItems=S.bag.filter(it=>selected.has(it.id));
  if(bc)bc.onclick=()=>{selected.clear();renderBag()};
  if(bs)bs.onclick=smeltSelected;
  const list=document.getElementById('bagList');
- if(!S.bag.length){list.innerHTML='<div class="empty">背包空空如也<br>去野外打怪跌裝啦（普通1%・精英10%・Boss必跌）</div>';return}
+ if(!S.bag.length){const eqN=Object.values(S.eq).filter(Boolean).length;list.innerHTML='<div class="empty">背包入面冇未裝備嘅裝備'+(eqN?'<br>你有 '+eqN+' 件已裝備喺上面，唔會重複顯示喺背包':'')+'<br>去野外打怪跌裝啦（普通1%・精英10%・Boss必跌兼自動入背包）</div>';return}
  list.innerHTML=S.bag.map(it=>{
   const equipped=S.eq[it.slot],target=it.enh+1;
   const ops='<label class="sel"><input type="checkbox" data-sel="'+it.id+'" '+(selected.has(it.id)?'checked':'')+'>選</label>'+
