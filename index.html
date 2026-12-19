@@ -70,11 +70,12 @@ const STORIES=[
 [["阿強","搶修要快，但唔好亂。"],["陳爸爸","成村等住條橋。"],["陳婆婆","你哋辛苦啦，飲湯。"]]];
 const REPLIES=[["多謝你哋，我會認真起。",0],["放心，交畀我。",1],["我哋一齊睇住條橋長大。",2]];
 let S=JSON.parse(localStorage.getItem("bridgeBoss")||"null")||{level:0,risk:0,pocket:0,trust:{},replay:false,done:false,player:"",company:"",board:[]};S.board=S.board||[];
-let nodes=[],members=[],selected=null,sim=null,heat=true,slow=false,cam={x:0,y:0,z:1},drag=null,lastResult=null;
+let nodes=[],members=[],selected=null,sim=null,heat=true,slow=false,cam={x:0,y:0,z:1},drag=null,lastResult=null,talked=new Set();
 function save(){localStorage.setItem("bridgeBoss",JSON.stringify(S))}
 function level(){return LEVELS[S.level]}
 function setup(){
- const span=+level()[0],n=Math.min(14,7+Math.floor(S.level/2));nodes=[];members=[];selected=null;sim=null;
+ const span=+level()[0],n=Math.min(14,7+Math.floor(S.level/2));nodes=[];members=[];selected=null;sim=null;talked=new Set();
+ $("auto").disabled=S.level>0;$("auto").textContent=S.level>0?"範例結構（只限第1關教學）":"範例結構（教學）";
  for(let i=0;i<=n;i++){let x=i/n;nodes.push({x,y:0,deck:true,anchor:true});nodes.push({x,y:-0.22,anchor:true});nodes.push({x,y:0.22,anchor:true});}
  // blank start: no pre-built bridge, player builds from fixed anchors
  $("lvl").textContent=`第 ${S.level+1}/15 關`;
@@ -120,6 +121,7 @@ function draw(anim){
  }
 }
 function autoBuild(){
+ if(S.level>0){showMsg("範例只限第1關教學，之後要自己起。");return}
  members=[];let n=(nodes.length/3)-1,mat=S.level<2?10:12;
  for(let i=0;i<n;i++)members.push({a:i*3,b:(i+1)*3,mat:S.level<2?1:4,deck:true});
  for(let i=0;i<n;i++){members.push({a:i*3,b:i*3+4,mat});members.push({a:i*3+1,b:(i+1)*3,mat});members.push({a:i*3+1,b:(i+1)*3+1,mat});members.push({a:i*3,b:i*3+5,mat});members.push({a:i*3+2,b:(i+1)*3,mat});}
@@ -176,19 +178,20 @@ function runTest(isFinal){
 }
 function finish(failed,riskAdd,isFinal){
  lastResult={failed,riskAdd,isFinal};
- if(failed){if(isFinal){inspectorStage(Math.max(0,level()[3]-cost()),riskAdd);return}showMsg("試車失敗：構件應力爆紅／撓度太大。加支撐或用高級材料再試。");return}
+ if(failed){if(isFinal){inspectorStage(Math.max(0,level()[3]-cost()),riskAdd,true);return}showMsg("試車失敗：構件應力爆紅／撓度太大。加支撐或用高級材料再試。");return}
  let pocketGain=Math.max(0,level()[3]-cost());
- if(isFinal){inspectorStage(pocketGain,riskAdd);return}
+ if(isFinal){inspectorStage(pocketGain,riskAdd,false);return}
  S.risk+=Math.max(0,riskAdd);S.pocket+=pocketGain;
  let vague=S.risk<25?"橋身狀態：穩陣":S.risk<60?"橋身狀態：大致正常":"橋身狀態：有啲地方要留意";
  save();
  showModal(`<h2>${S.company} 第 ${S.level+1} 關完成</h2><p>${S.player}，呢關交到貨。</p><p>成本 $${cost().toLocaleString()}｜入袋 $${pocketGain.toLocaleString()}</p><p>${vague}</p><button class="primary" onclick="showStory()">夜晚返村莊</button>`);
 }
-function inspectorStage(pocketGain,riskAdd){
+function inspectorStage(pocketGain,riskAdd,failed){
  let bribe=Math.round(300+S.risk*12+pocketGain*0.15);
- showModal(`<h2>官方驗收</h2><p>驗收官到場，望住條世紀大橋，慢慢行咗一圈。</p><p>佢細細聲同 ${S.player} 講：「文件齊全嘅話，今日就可以通車。打點費 $${bribe.toLocaleString()}。」</p><button class="primary" onclick="villagersCross(${pocketGain},${riskAdd},0)">正常驗收</button> <button class="warn" onclick="villagersCross(${pocketGain},${riskAdd},${bribe})">俾打點費 $${bribe.toLocaleString()}</button>`);
+ showModal(`<h2>官方驗收</h2><p>驗收官到場，望住條世紀大橋，慢慢行咗一圈。</p><p>佢細細聲同 ${S.player} 講：「文件齊全嘅話，今日就可以通車。打點費 $${bribe.toLocaleString()}。」</p><button class="primary" onclick="villagersCross(${pocketGain},${riskAdd},0,${failed?1:0})">正常驗收</button> <button class="warn" onclick="villagersCross(${pocketGain},${riskAdd},${bribe},${failed?1:0})">俾打點費 $${bribe.toLocaleString()}</button>`);
 }
-window.villagersCross=(pocketGain,riskAdd,bribe)=>{
+window.villagersCross=(pocketGain,riskAdd,bribe,failed)=>{
+ if(failed&&!bribe){showModal(`<h2>驗收唔通過</h2><p>測試車過橋嗰陣橋身應力爆紅，驗收官搖頭：「咁樣唔可以通車，返去加固先。」</p><button class="primary" onclick="hideModal()">返去加固條橋</button>`);return}
  S.pocket=Math.max(0,S.pocket-bribe);save();
  showModal(`<h2>通車</h2><p>${bribe?"驗收官簽字，文件齊全。":"驗收完成。"}</p><p>村民企喺橋頭，陳小敏攞住手繪畫揮手。第一部小巴慢慢開上橋……</p><button class="primary" onclick="ending(${pocketGain},${riskAdd})">村民過橋</button>`);
 };
@@ -224,7 +227,7 @@ function showModal(html){$("card").innerHTML=html;$("modal").style.display="flex
 function hideModal(){$("modal").style.display="none"}
 function renderVillagers(){
  $("villagers").innerHTML=VILLAGERS.map((v,i)=>`<button class="villager" data-v="${i}">${portrait(v,56)}<span>${v.name}</span><small>${v.desc}</small></button>`).join("");
- document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{let v=VILLAGERS[+b.dataset.v];S.trust[v.name]=(S.trust[v.name]||0)+1;save();showMsg(`${v.name}：「${v.line}」信任 +1`);renderTrust()});
+ document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{let v=VILLAGERS[+b.dataset.v];if(talked.has(v.name)){showMsg(`${v.name}：「${v.line}」`);return}talked.add(v.name);S.trust[v.name]=(S.trust[v.name]||0)+1;save();showMsg(`${v.name}：「${v.line}」信任 +1`);renderTrust()});
  renderTrust();
 }
 function renderTrust(){$("trust").textContent=Object.entries(S.trust).map(([k,v])=>`${k}${v}`).join(" ")}
