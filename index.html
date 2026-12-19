@@ -1,247 +1,226 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>造橋老闆：村莊大橋</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>荒島電台</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:#87b5d6;color:#17324a}
-header{padding:8px 10px;background:#fff8;display:flex;gap:8px;align-items:center;flex-wrap:wrap}h1{font-size:18px;margin:0}
-.bar{height:12px;background:#ddd;border-radius:6px;overflow:hidden;flex:1;min-width:120px}.bar i{display:block;height:100%;background:#2e9e5b}
-main{padding:8px;max-width:1100px;margin:auto}canvas{width:100%;height:56vh;background:linear-gradient(#8ec9ee,#dff3ff 55%,#7db8d8);border-radius:12px;touch-action:none;display:block}
-.panel{background:#fff;border-radius:12px;padding:10px;margin-top:8px}button,select{font-size:15px;padding:9px 11px;border-radius:9px;border:1px solid #9db8c9;background:#fff;margin:3px}button.primary{background:#1769aa;color:#fff;border:0}button.warn{background:#fff3cd}button.on{background:#17324a;color:#fff}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.small{font-size:13px;color:#456}.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.card{background:#fff;border-radius:16px;padding:18px;max-width:560px;width:100%;max-height:88vh;overflow:auto}
-#msg{font-weight:700;min-height:24px}.villager{display:flex;flex-direction:column;align-items:center;gap:2px;background:#f4f9fc}.villager small{color:#456}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:#0d1b2a;color:#eef4f8}
+header{background:linear-gradient(#7ec8e3 0 55%,#1d6f8e 55% 72%,#e8d8a8 72%);color:#123;padding:14px 16px 10px}
+h1{margin:0;font-size:26px;letter-spacing:2px}.sub{font-size:13px;opacity:.85}
+main{max-width:860px;margin:0 auto;padding:14px}
+.card{background:#16283c;border:1px solid #2b435f;border-radius:14px;padding:16px;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:#0f2033;border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:#9fb6c9}
+.bar{height:8px;background:#263b52;border-radius:99px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:#f4c95d}
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.person{background:#0f2033;border-radius:12px;padding:10px;text-align:center}
+.person svg{width:74px;height:74px}.person b{display:block}.person small{color:#9fb6c9}
+.mini{font-size:12px;color:#c8d8e6;text-align:left;margin-top:6px;line-height:1.5}
+button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:11px;background:#f4c95d;color:#231a05;font-size:16px;font-weight:700;cursor:pointer}
+button.alt{background:#27435f;color:#eef4f8}
+.choice{text-align:left;font-weight:600}.choice small{display:block;font-weight:400;opacity:.8;margin-top:3px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #35526f;background:#0f2033;color:#fff;font-size:16px;margin:6px 0 12px}
+label{font-size:14px;color:#c8d8e6}
+.dialogue{display:flex;gap:14px;align-items:flex-start}.dialogue svg{width:96px;height:96px;flex:0 0 96px}
+.bubble{background:#0f2033;border-radius:12px;padding:14px;line-height:1.7;flex:1}
+.signal{background:#08131f;border:1px solid #3d5a76;border-radius:12px;padding:14px;font-family:ui-monospace,monospace;line-height:1.7;white-space:pre-wrap}
+.step{color:#f4c95d;font-weight:700;letter-spacing:1px}
+ul{line-height:1.8;padding-left:20px}.ending{font-size:17px;line-height:1.9}
+@media(max-width:560px){.people{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.dialogue svg{width:72px;height:72px;flex-basis:72px}}
 </style></head><body>
-<header><h1> 造橋老闆</h1><span id="lvl"></span><div class="bar"><i id="budgetBar"></i></div><span id="budgetTxt"></span><span id="pocket"></span></header>
-<main>
-<canvas id="cv" width="1000" height="560"></canvas>
-<div class="panel">
-<div id="info"></div><div id="msg">撳兩個節點拉出構件；再撳構件附近可拆走。</div>
-<div class="row">
-<label>材料 <select id="mat"></select></label>
-<label>樁基 <select id="pile"><option value="0">淺樁（平）</option><option value="1" selected>深樁</option><option value="2">岩樁（貴、穩）</option></select></label>
-<button id="auto">範例結構（教學）</button><button id="clear">清空橋面</button>
-<button id="heat" class="on">應力熱圖</button>
-<button id="test" class="primary">▶ 試車</button><button id="slow">慢動作 0.25×</button><button id="replay">重播</button>
-</div>
-<div class="row" id="shortcuts"></div>
-<div class="small">慳到嘅錢會入你袋。材料越平、樁越淺、工期越趕，橋面受力越接近紅色。節點係固定錨點，唔可以拖，只可以連接。</div>
-</div>
-<div class="panel" id="villagePanel"><b>村莊關係</b> <span id="trust"></span><div class="row" id="villagers"></div></div>
-</main>
-<div class="modal" id="modal"><div class="card" id="card"></div></div>
+<header><h1>荒島電台</h1><div class="sub">生存經營 · 訊號真假 · 十五日</div></header>
+<main id="app"></main>
 <script>
 "use strict";
-const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
-const LEVELS=[
-[20,"鄉村小橋","教學",150,""],["40","跨河石橋","水流橫向力",250,"縮短養護期"],[60,"市區天橋","夜間施工",1450,"趕工"],[80,"山谷拱橋","地質複雜",2000,"低標號混凝土"],[100,"跨海棧橋","鹽蝕",2700,"平價供應商"],[150,"高架公路橋","重車載重",4100,"減樁深"],[200,"懸索橋","風載振動",5950,"低級鋼纜"],[250,"斜拉橋","疲勞",7550,"跳過檢測"],[300,"跨峽谷橋","地震帶",9800,"減抗震"],[350,"雙層橋","雙重載重",11600,"趕工＋低料"],[400,"舊橋加固","結構老化",14300,"表面修補"],[450,"跨海大橋","颱風",16300,"減樁深＋低標號"],[500,"城市地標橋","公眾壓力",19500,"多項疊加"],[550,"緊急搶修橋","工期極短",21700,"極限趕工"],[600,"世紀大橋","連接島上村莊",25350,"預算極緊"]];
-const MATS=[
-["木板 G1",18,0.012,"#a9743f"],["木板 G2",26,0.018,"#8d5a2b"],["混凝土 C20",45,0.030,"#9aa3a8"],["混凝土 C30",62,0.042,"#7f8b92"],["混凝土 C40",82,0.056,"#66737c"],["混凝土 C50",108,0.072,"#4e5b64"],["鋼板 Q235",95,0.065,"#5b7d99"],["鋼板 Q345",130,0.090,"#3f6485"],["鋼板 Q460",175,0.120,"#2d4d6e"],
-["木杆 G1",14,0.010,"#b98a52"],["木杆 G2",22,0.016,"#9a6a35"],["鋼管 Q235",55,0.045,"#789"],["鋼管 Q345",78,0.064,"#567"],["鋼管 Q420",105,0.085,"#345"],["鋼纜 1670MPa",85,0.075,"#222"],["鋼纜 1770MPa",112,0.095,"#111"],["鋼纜 1860MPa",145,0.120,"#000"]];
-const SHORTCUTS=[["低標號材料",0.10,7],["減少樁基深度",0.09,8],["縮短養護期",0.07,6],["趕工唔加錢",0.08,7],["平價供應商",0.11,9],["跳過第三方檢測",0.06,8]];
-const VILLAGERS=[
-{name:"陳爺爺",desc:"白髮老木匠",line:"橋要順住風起，木紋唔會呃人。",skin:"#e8b98a",hair:"#f2f2f2",shirt:"#6b4f2a",style:"oldman"},
-{name:"陳爸爸",desc:"小巴司機",line:"我每日揸小巴出入，條橋通車就方便晒。",skin:"#d99e6a",hair:"#222",shirt:"#2a6db0",style:"driver"},
-{name:"陳小敏",desc:"孭書包小女孩",line:"我畫咗條橋送畀你！",skin:"#f2c49b",hair:"#3a2415",shirt:"#e86a92",style:"girl"},
-{name:"陳婆婆",desc:"戴眼鏡",line:"飲碗湯先，唔好餓住做嘢。",skin:"#e8b98a",hair:"#ddd",shirt:"#7a5aa0",style:"granny"},
-{name:"阿強",desc:"後生仔",line:"條橋幾時起好？我想出去城市打工。",skin:"#d99e6a",hair:"#111",shirt:"#2e9e5b",style:"young"},
-{name:"阿花",desc:"紅書包小女孩",line:"我鍾意喺橋邊睇河！",skin:"#f2c49b",hair:"#222",shirt:"#e23b3b",style:"girl2"}];
-function portrait(v,size=64){
- let hair=v.style=="oldman"?`<path d="M14 26 Q32 4 50 26 L46 18 Q32 10 18 18Z" fill="${v.hair}"/><path d="M20 46 Q32 58 44 46 L42 56 Q32 62 22 56Z" fill="#eee"/>`:
- v.style=="granny"?`<circle cx="32" cy="14" r="9" fill="${v.hair}"/><path d="M15 28 Q32 8 49 28 L45 20 Q32 13 19 20Z" fill="${v.hair}"/><circle cx="25" cy="34" r="6" fill="none" stroke="#333" stroke-width="2"/><circle cx="39" cy="34" r="6" fill="none" stroke="#333" stroke-width="2"/>`:
- (v.style=="girl"||v.style=="girl2")?`<path d="M14 52 L16 24 Q32 6 48 24 L50 52 L42 52 L42 30 Q32 20 22 30 L22 52Z" fill="${v.hair}"/><rect x="${v.style=="girl2"?44:6}" y="44" width="14" height="16" rx="3" fill="${v.style=="girl2"?"#c62828":"#7a5aa0"}"/>`:
- `<path d="M15 27 Q32 8 49 27 L46 19 Q32 12 18 19Z" fill="${v.hair}"/>`;
- let extra=v.style=="driver"?`<rect x="16" y="52" width="32" height="6" fill="#ffd54f"/><rect x="28" y="58" width="8" height="6" fill="#fff"/>`:v.style=="oldman"?`<rect x="8" y="50" width="5" height="14" fill="#8d5a2b" transform="rotate(20 10 57)"/>`:"";
- return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="${v.name}"><rect width="64" height="64" rx="10" fill="#dff3ff"/><path d="M10 64 Q14 48 32 48 Q50 48 54 64Z" fill="${v.shirt}"/><circle cx="32" cy="32" r="17" fill="${v.skin}"/>${hair}<circle cx="26" cy="33" r="2" fill="#222"/><circle cx="38" cy="33" r="2" fill="#222"/><path d="M27 41 Q32 45 37 41" fill="none" stroke="#8a4b2a" stroke-width="2" stroke-linecap="round"/>${extra}</svg>`;
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const PEOPLE=[
+ {id:"captain",name:"阿海",role:"老船長",desc:"識睇海流同船隻燈號",skin:"#c98d64",hair:"#d9d9d9",cloth:"#27435f",kind:"captain"},
+ {id:"ling",name:"阿玲",role:"孕婦",desc:"需要穩定食物同休息",skin:"#f0c8a8",hair:"#3a2418",cloth:"#a85d7a",kind:"ling"},
+ {id:"bean",name:"小豆",role:"細路",desc:"成日守住收音機聽歌",skin:"#f2c49b",hair:"#222",cloth:"#e0a83c",kind:"child"},
+ {id:"wen",name:"阿文",role:"醫生",desc:"負責藥箱同大家健康",skin:"#e8b48f",hair:"#222",cloth:"#e8eef2",kind:"doctor"},
+ {id:"zhen",name:"阿珍",role:"廚師",desc:"識將有限食材煮到夠分",skin:"#d99a6c",hair:"#4a2a18",cloth:"#5d8a5a",kind:"chef"},
+ {id:"qiang",name:"阿強",role:"工程師",desc:"維修發電機同天線",skin:"#c98d64",hair:"#1c1c1c",cloth:"#c96a3b",kind:"engineer"}
+];
+function portrait(p){
+ let extra="";
+ if(p.kind==="captain")extra='<path d="M22 34 Q50 12 78 34 L74 24 Q50 8 26 24Z" fill="#f2f2f2"/><rect x="24" y="31" width="52" height="6" fill="#27435f"/><path d="M34 76 Q50 92 66 76 L62 96 Q50 102 38 96Z" fill="#ddd"/>';
+ if(p.kind==="ling")extra='<path d="M24 92 V42 Q24 16 50 16 Q76 16 76 42 V92 L64 92 V48 Q64 30 50 30 Q36 30 36 48 V92Z" fill="'+p.hair+'"/>';
+ if(p.kind==="child")extra='<circle cx="50" cy="24" r="7" fill="'+p.hair+'"/>';
+ if(p.kind==="doctor")extra='<circle cx="39" cy="50" r="10" fill="none" stroke="#333" stroke-width="3"/><circle cx="61" cy="50" r="10" fill="none" stroke="#333" stroke-width="3"/><rect x="44" y="86" width="12" height="4" fill="#c0392b"/><rect x="48" y="82" width="4" height="12" fill="#c0392b"/>';
+ if(p.kind==="chef")extra='<ellipse cx="50" cy="24" rx="24" ry="15" fill="#fff"/><rect x="30" y="28" width="40" height="10" fill="#fff"/>';
+ if(p.kind==="engineer")extra='<path d="M24 36 Q50 14 76 36 L76 42 L24 42Z" fill="#e0a83c"/><rect x="58" y="38" width="24" height="6" rx="3" fill="#c98a2c"/>';
+ return '<svg viewBox="0 0 100 110" role="img" aria-label="'+p.name+'"><rect width="100" height="110" rx="14" fill="#20384f"/><path d="M14 110 Q20 82 50 82 Q80 82 86 110Z" fill="'+p.cloth+'"/><circle cx="50" cy="52" r="27" fill="'+p.skin+'"/><path d="M23 50 Q24 22 50 22 Q76 22 77 50 Q68 32 50 32 Q32 32 23 50Z" fill="'+p.hair+'"/>'+extra+'<circle cx="40" cy="52" r="3" fill="#222"/><circle cx="60" cy="52" r="3" fill="#222"/><path d="M42 66 Q50 71 58 66" fill="none" stroke="#7a4632" stroke-width="3" stroke-linecap="round"/></svg>';
 }
-const STORIES=[
-[["陳小敏","我畫咗條橋送畀你，上面有太陽。"],["陳婆婆","飲碗湯先，唔好餓住。"],["陳爺爺","木紋要順住睇，急唔嚟。"]],
-[["陳爸爸","河水急嗰陣，小巴要繞好遠。"],["阿強","橋通咗，我去城市就快好多。"],["陳小敏","我喺畫入面加咗條河。"]],
-[["陳爸爸","夜晚揸車最怕睇唔清路。"],["陳婆婆","你哋夜晚做嘢，記得食宵夜。"],["阿花","天橋上面會唔會見到星星？"]],
-[["陳爺爺","山谷風大，橋要企得穩。"],["阿強","我想知山嗰邊係點。"],["陳小敏","我畫咗好多山。"]],
-[["陳爸爸","海邊條路成日塞。"],["陳婆婆","海風鹹，湯要煲淡啲。"],["阿花","我想去海邊執貝殼。"]],
-[["阿強","高架橋起好，我就可以去返工。"],["陳爸爸","重車多，要慢慢揸。"],["陳小敏","我數過，一日有好多車。"]],
-[["陳爺爺","風嚟嗰陣，橋會唱歌。"],["阿花","鋼纜好似結他線。"],["陳婆婆","大風天記得著多件衫。"]],
-[["陳小敏","斜拉橋好似一隻大蜘蛛。"],["陳爸爸","唔好咁形容，乘客會驚。"],["阿強","型就得啦。"]],
-[["陳爺爺","地郁嗰陣，人要冷靜。"],["陳婆婆","屋企要備定水同電筒。"],["阿花","我會拖住小敏隻手。"]],
-[["阿強","雙層橋，上面車下面人？"],["陳爸爸","咁我揸車要更加小心。"],["陳小敏","我畫咗兩層。"]],
-[["陳爺爺","舊橋都有佢嘅故事。"],["陳婆婆","舊嘢唔好隨便掉。"],["陳爸爸","修好佢，大家都安心。"]],
-[["陳爸爸","颱風天停駛，成村都困住。"],["陳婆婆","打風前要買定餸。"],["阿花","風好大，我頂帽飛走咗。"]],
-[["陳小敏","地標橋會唔會上電視？"],["阿強","到時我返嚟影相。"],["陳爺爺","出名唔緊要，穩陣先緊要。"]],
-[["阿強","搶修要快，但唔好亂。"],["陳爸爸","成村等住條橋。"],["陳婆婆","你哋辛苦啦，飲湯。"]]];
-const REPLIES=[["多謝你哋，我會認真起。",0],["放心，交畀我。",1],["我哋一齊睇住條橋長大。",2]];
-let S=JSON.parse(localStorage.getItem("bridgeBoss")||"null")||{level:0,risk:0,pocket:0,trust:{},replay:false,done:false,player:"",company:"",board:[]};S.board=S.board||[];
-let nodes=[],members=[],selected=null,sim=null,heat=true,slow=false,cam={x:0,y:0,z:1},drag=null,lastResult=null,talked=new Set();
-function save(){localStorage.setItem("bridgeBoss",JSON.stringify(S))}
-function level(){return LEVELS[S.level]}
-function setup(){
- const span=+level()[0],n=Math.min(14,7+Math.floor(S.level/2));nodes=[];members=[];selected=null;sim=null;talked=new Set();
- $("auto").disabled=S.level>0;$("auto").textContent=S.level>0?"範例結構（只限第1關教學）":"範例結構（教學）";
- for(let i=0;i<=n;i++){let x=i/n;nodes.push({x,y:0,deck:true,anchor:true});nodes.push({x,y:-0.22,anchor:true});nodes.push({x,y:0.22,anchor:true});}
- // blank start: no pre-built bridge, player builds from fixed anchors
- $("lvl").textContent=`第 ${S.level+1}/15 關`;
- $("info").innerHTML=`<b>${level()[1]}</b>｜跨度 ${span}m｜${level()[2]}｜預算 $${level()[3].toLocaleString()} ${level()[4]?"｜供應商話："+level()[4]+"可以慳好多":""}`;
- buildShortcuts();renderVillagers();updateBudget();draw();
- if(S.replay&&S.level==0)showMsg("陳爺爺：「今次條橋要起穩陣啲。」");
+const DAYS=[
+ {t:"漂流之後",w:"晴，海面平靜",who:"captain",say:"台長，部短波機仲用到。記住，海上面聽到嘅嘢，未必句句都係真。",c:[["請佢教我分辨船隻燈號",8,2,"阿海慢慢講咗成晚，你記低咗幾種燈號。"],["先搶修電台，傾偈遲啲",2,0,"電台穩咗少少，阿海冇再講落去。"]],sig:{from:"不明漁船",msg:"……聽到嗎？我們在附近捕魚，需要淡水嗎？",clues:["對方講得出附近礁石名","背景有真實海浪同引擎聲"],truth:"neutral"}},
+ {t:"第一餐",w:"微雨",who:"zhen",say:"食物唔多，但分得公平，大家先捱得落去。你想點分？",c:[["平均分，孕婦同細路多少少",7,4,"阿珍點頭，嗰晚冇人出聲抱怨。"],["做嘢嘅人分多啲",1,-2,"有人低頭食飯，氣氛靜咗。"]],sig:{from:"海岸電台（自稱）",msg:"請報告你們的人數和位置，我們登記救援。",clues:["呼號格式同舊紀錄有少少唔同","對方急住問人數，冇問傷者情況"],truth:"fake"}},
+ {t:"小豆嘅歌",w:"晴",who:"bean",say:"台長，今晚可唔可以播嗰首歌？我聽到就會瞓得着。",c:[["播俾佢聽",6,5,"小豆跟住哼，成個營地都靜落嚟。"],["柴油要留返求救",-2,-3,"小豆抱住收音機，冇再出聲。"]],sig:{from:"遠洋貨輪",msg:"收到微弱訊號。我們航線不在附近，已轉交海岸站。",clues:["對方冇要求你報位置","講得出自己航向同船名"],truth:"true"}},
+ {t:"發電機",w:"大風",who:"qiang",say:"短波頻道好食電。關咗佢，每日可以慳唔少柴油；開住，就可能聽到啲好細聲嘅訊號。",c:[["問清楚邊啲頻道最重要",7,1,"阿強圈起一個舊頻道，話嗰度以前成日有救援隊聯絡。"],["慳電最實際",0,0,"阿強聳聳肩，繼續整發電機。"]],sig:{from:"救援協調中心（自稱）",msg:"我們明天派船。請今晚把所有人集合到海灘。",clues:["時間講得太肯定，冇提天氣","冇講船名同到達方向"],truth:"fake"}},
+ {t:"阿玲唔舒服",w:"悶熱",who:"wen",say:"阿玲需要休息同夠營養。食物再減，佢會先頂唔住。",c:[["保證佢嗰份",7,3,"阿文鬆一口氣，阿玲瞓得安穩啲。"],["大家一齊捱",-4,-4,"阿文冇鬧你，只係默默將自己嗰份分俾阿玲。"]],sig:{from:"醫療船（自稱）",msg:"我們有藥物。先告訴我們島上有多少女人和孩子。",clues:["問嘅問題同醫療需要唔太對應","唔肯講船隻註冊地"],truth:"fake"}},
+ {t:"礁石邊",w:"退潮",who:"captain",say:"退潮嗰陣礁石邊有貝類，夠膽去執，今晚可以加餸。",c:[["跟佢去，順便學睇潮汐",8,3,"你哋執到一桶貝類，阿海笑住話你學得快。"],["留喺電台邊守住",2,0,"你守咗成日，只聽到雜音。"]],sig:{from:"真救援巡邏機",msg:"訊號收到。請在白天用鏡子反光，不要夜間暴露營地。",clues:["冇要求即刻報人數","提醒你注意安全，講法專業"],truth:"true"}},
+ {t:"邊個食多啲",w:"晴",who:"ling",say:"我唔想因為我，大家食少咗。你唔使特別照顧我。",c:[["照顧你唔係偏心，係需要",8,4,"阿玲眼濕濕，輕輕點頭。"],["好，咁平均分",-2,-1,"佢笑得好勉強。"]],sig:{from:"商船",msg:"我們可以放下食物，但需要你們先把柴油送出來交換。",clues:["對方位置含糊","要求先交物資，風險好高"],truth:"fake"}},
+ {t:"天線",w:"雷雨將至",who:"qiang",say:"天線再高啲，短波會清好多。不過要用一晚柴油試機。",c:[["試，訊號清楚先判斷到真假",8,2,"嗰晚雜音少咗，你聽到一段好短嘅舊呼號。"],["唔好浪費柴油",-3,0,"阿強收起工具，冇再提。"]],sig:{from:"不明電台",msg:"……重複，舊頻道……不要相信自稱救援的大船……",clues:["訊號好弱，斷斷續續","只喺短波頻道出現"],truth:"true"}},
+ {t:"阿珍嘅湯",w:"雨",who:"zhen",say:"落雨冇乜收穫。我煲咗湯，雖然稀，但熱嘅。",c:[["同大家一齊飲，講吓以前嘅事",7,6,"嗰晚笑聲多咗，雨聲都冇咁煩。"],["飲完即刻返去守台",2,0,"湯好熱，但你冇留低傾偈。"]],sig:{from:"救援船海星號（自稱）",msg:"我們已鎖定你們。請準備登船，老人和孩子優先。",clues:["船名之前從未出現","講法好似好了解島上人數"],truth:"fake"}},
+ {t:"藥箱",w:"晴",who:"wen",say:"藥唔多。邊個病，我哋要早啲知，唔好死撐。",c:[["每日檢查大家一次",7,3,"阿文逐個問，營地安心咗。"],["有事先算",-3,-2,"阿文皺眉，收好藥箱。"]],sig:{from:"海岸搜救",msg:"請用短波舊頻道回覆。我們不會要求你們夜間登船。",clues:["識講短波舊頻道","明確話唔會夜晚接人"],truth:"true"}},
+ {t:"小豆畫畫",w:"晴",who:"bean",say:"我畫咗我哋六個，同埋你部電台。等救援船嚟，我要送俾佢哋。",c:[["貼喺電台旁邊",8,5,"張畫貼咗喺牆上，每次開機都見到。"],["收好佢，唔好整濕",3,1,"小豆小心翼翼收起張畫。"]],sig:{from:"海星號",msg:"明天日落前到。請把食物和柴油都搬到海灘，船上會補給。",clues:["要求搬走所有物資","到達時間一改再改"],truth:"fake"}},
+ {t:"船長嘅擔心",w:"大風",who:"captain",say:"真救援唔會催你半夜上船。催得越急，越要小心。",c:[["記低，之後每個訊號都核實",8,2,"阿海拍吓你膊頭，話你終於似個台長。"],["有船嚟就好，唔好諗太多",-5,-2,"阿海望住海，冇再講。"]],sig:{from:"漁民電台",msg:"附近最近有假救援船，專揀落難嘅人。你們小心。",clues:["對方冇索取任何資料","講得出附近海流變化"],truth:"true"}},
+ {t:"最後嘅柴油",w:"陰天",who:"qiang",say:"柴油越嚟越少。短波開多一晚，就少一晚燈。你揀邊樣？",c:[["短波唔可以斷",7,1,"阿強點頭，嗰晚佢陪你守到天光。"],["熄短波，保住燈火",-2,2,"營地光咗，但電台靜咗。"]],sig:{from:"海星號",msg:"我們是唯一能到的船。再不回覆，我們就離開。",clues:["用離開嚟施壓","仍然講唔出救援編號"],truth:"fake"}},
+ {t:"第十四晚",w:"海面異常平靜",who:"ling",say:"如果真係有船嚟，我希望我哋可以一齊走，邊個都唔好留低。",c:[["我保證會核實清楚先上船",8,4,"阿玲握住你隻手，安心瞓咗。"],["有船就上，唔好錯過",-3,-2,"佢望住天花，成晚冇瞓好。"]],sig:{from:"短波舊頻道",msg:"……搜救隊……明日……聽到請用舊呼號回覆……",clues:["呼號同阿強圈起嗰個一致","訊號弱但講法克制"],truth:"true"}},
+ {t:"兩艘船",w:"黎明前",who:"captain",say:"台長，天光之前，兩個訊號一齊嚟。今次揀錯，冇得返轉頭。",c:[["先聽晒兩個訊號再決定",6,2,"大家圍喺電台邊，冇人出聲。"],["邊個近就去邊個",-4,-3,"阿海搖頭，望住你。"]],sig:null}
+];
+let S=null;
+function fresh(name,station){const s={name:name||"台長",station:station||"荒島電台",day:1,step:0,diesel:80,food:110,morale:60,trust:{},health:{},shortwaveDays:0,shortwaveOff:0,exposure:0,rescue:0,judge:0,todayLog:[],todayShortwave:false,done:false,ending:"",endingText:""};
+ PEOPLE.forEach(p=>{s.trust[p.id]=50;s.health[p.id]=80;});return s;}
+function save(){localStorage.setItem("island-radio",JSON.stringify(S));}
+function load(){try{return JSON.parse(localStorage.getItem("island-radio"));}catch(e){return null;}}
+function stats(){
+ return '<div class="stats">'+
+ '<div class="stat"><span>日子</span><b>'+Math.min(S.day,15)+' / 15</b></div>'+
+ '<div class="stat"><span>柴油</span><b>'+S.diesel+'</b><div class="bar"><i style="width:'+clamp(S.diesel,0,100)+'%"></i></div></div>'+
+ '<div class="stat"><span>食物</span><b>'+S.food+'</b><div class="bar"><i style="width:'+clamp(S.food,0,100)+'%"></i></div></div>'+
+ '<div class="stat"><span>士氣</span><b>'+S.morale+'</b><div class="bar"><i style="width:'+clamp(S.morale,0,100)+'%"></i></div></div></div>';
 }
-function buildShortcuts(){
- $("shortcuts").innerHTML="<b>慳成本：</b>"+SHORTCUTS.map((s,i)=>`<button data-sc="${i}">${s[0]}（慳${Math.round(s[1]*100)}%）</button>`).join("");
- document.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{b.classList.toggle("on");updateBudget()});
+function peopleHTML(){
+ return '<div class="card"><h3>島民</h3><div class="people">'+PEOPLE.map(p=>'<div class="person">'+portrait(p)+'<b>'+p.name+'</b><small>'+p.role+'</small><div class="mini">'+p.desc+'<br>信任 '+S.trust[p.id]+' · 健康 '+S.health[p.id]+'</div></div>').join("")+'</div></div>';
 }
-function activeShortcuts(){return [...document.querySelectorAll("[data-sc].on")].map(b=>+b.dataset.sc)}
-function cost(){
- let c=0;for(const m of members){let a=nodes[m.a],b=nodes[m.b];c+=Math.hypot(a.x-b.x,a.y-b.y)*level()[0]*MATS[m.mat][1]/40}
- c+=[0,level()[3]*0.06,level()[3]*0.13][+$("pile").value];
- let saveRate=activeShortcuts().reduce((t,i)=>t+SHORTCUTS[i][1],0);
- return Math.round(c*(1-Math.min(.4,saveRate)));
+function startScreen(){
+ const old=load();
+ $("app").innerHTML='<div class="card"><h2>你係荒島電台台長</h2><p>十五日入面，你每日要決定播咩、點分配柴油同食物、同邊個島民傾偈，仲要判斷海上面嘅訊號邊個真、邊個假。</p><p>訊號可以引嚟救援，亦可以引嚟唔應該知你哋喺邊嘅人。慳柴油、定係守住短波頻道，之後都會有後果。</p>'+
+ '<label>你嘅名</label><input id="pname" placeholder="例如：阿軒"><label>電台名</label><input id="sname" placeholder="例如：燈塔電台">'+
+ '<button onclick="newGame()">開始第一日</button>'+(old&&!old.done?'<button class="alt" onclick="continueGame()">繼續第 '+old.day+' 日</button>':"")+'</div>'+peoplePreview();
 }
-function updateBudget(){let c=cost(),b=level()[3];$("budgetBar").style.width=Math.min(100,c/b*100)+"%";$("budgetBar").style.background=c>b?"#d33":"#2e9e5b";$("budgetTxt").textContent=`成本 $${c.toLocaleString()} / $${b.toLocaleString()}`;$("pocket").textContent=` 袋 $${S.pocket.toLocaleString()}`}
-function showMsg(t){$("msg").textContent=t}
-function pos(n){let w=cv.width,h=cv.height;return[(90+n.x*(w-180))*cam.z+cam.x,(h*0.52+n.y*h*0.55)*cam.z+cam.y]}
-function draw(anim){
- ctx.clearRect(0,0,cv.width,cv.height);
- // sky, mountains, temple/pavilion, cliffs, river
- ctx.fillStyle="#fff3b0";ctx.beginPath();ctx.arc(880,70,34,0,7);ctx.fill();
- ctx.fillStyle="#ffffffcc";for(let x of[120,360,650]){ctx.beginPath();ctx.ellipse(x,70,55,18,0,0,7);ctx.fill()}
- ctx.fillStyle="#6d9b7a";ctx.beginPath();ctx.moveTo(0,300);ctx.lineTo(180,150);ctx.lineTo(360,300);ctx.lineTo(560,170);ctx.lineTo(760,300);ctx.lineTo(1000,180);ctx.lineTo(1000,560);ctx.lineTo(0,560);ctx.fill();
- ctx.fillStyle="#4a90c2";ctx.fillRect(70,430,860,130);ctx.strokeStyle="#dff3ff";for(let i=0;i<12;i++){ctx.beginPath();ctx.moveTo(90+i*75,470+(i%3)*22);ctx.lineTo(140+i*75,470+(i%3)*22);ctx.stroke()}
- ctx.fillStyle="#7a6a55";ctx.fillRect(0,290,95,270);ctx.fillRect(905,290,95,270);
- // temple left, pavilion right
- ctx.fillStyle="#b33";ctx.beginPath();ctx.moveTo(5,250);ctx.lineTo(48,215);ctx.lineTo(90,250);ctx.fill();ctx.fillStyle="#f4e3c1";ctx.fillRect(18,250,60,45);
- ctx.fillStyle="#345";ctx.beginPath();ctx.moveTo(915,245);ctx.lineTo(952,210);ctx.lineTo(990,245);ctx.fill();ctx.fillStyle="#dfe9ef";ctx.fillRect(925,245,55,50);
- let ns=sim?sim.nodes:nodes;
- for(const m of members){if(m.broken)continue;let a=pos(ns[m.a]),b=pos(ns[m.b]);let stress=m.stress||0;
-  ctx.strokeStyle=heat?(stress>0.85?"#e02020":stress>0.55?"#f2b705":"#2e9e5b"):MATS[m.mat][3];
-  ctx.lineWidth=m.deck?9:5;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
- ctx.fillStyle="#fff";ctx.strokeStyle="#17324a";
- ns.forEach((n,i)=>{let p=pos(n);ctx.beginPath();ctx.arc(p[0],p[1],selected==i?9:6,0,7);ctx.fillStyle=selected==i?"#ffcf3f":(i==0||i==ns.length-3?"#e23b3b":"#fff");ctx.fill();ctx.stroke()});
- ctx.fillStyle="#17324a";ctx.font="bold 15px sans-serif";ctx.fillText("左岸錨點",18,282);ctx.fillText("右岸／村莊",900,282);ctx.fillText("河",492,500);
- if(anim){let x=anim.x,y=anim.y;ctx.fillStyle="#f6c343";ctx.fillRect(x-34,y-34,68,30);ctx.fillStyle="#bfe3f5";for(let i=0;i<4;i++)ctx.fillRect(x-28+i*16,y-29,12,14);ctx.fillStyle="#222";for(let dx of[-20,20]){ctx.beginPath();ctx.arc(x+dx,y,9,0,7);ctx.fill()}
-  // villagers at right bridgehead / in scene
-  VILLAGERS.forEach((v,i)=>{let x=920+(i%3)*26,y=258+Math.floor(i/3)*34;ctx.fillStyle=v.shirt;ctx.fillRect(x-6,y+8,12,14);ctx.fillStyle=v.skin;ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.fillStyle=v.hair;ctx.beginPath();ctx.arc(x,y-3,7,Math.PI,0);ctx.fill()});
+function peoplePreview(){const keep=S;S=fresh("","");const h=peopleHTML();S=keep;return h;}
+function newGame(){S=fresh($("pname").value.trim(),$("sname").value.trim());save();render();}
+function continueGame(){S=load();render();}
+function render(){
+ if(!S)return startScreen();
+ if(S.done)return endingScreen();
+ const d=DAYS[S.day-1];
+ let h=stats()+'<div class="card"><div class="step">第 '+S.day+' 日 · '+d.t+'</div><p>天氣：'+d.w+'　|　'+S.station+'，台長 '+S.name+'</p>';
+ if(S.step===0){
+  const p=PEOPLE.find(x=>x.id===d.who);
+  h+='<div class="dialogue">'+portrait(p)+'<div class="bubble"><b>'+p.name+'（'+p.role+'）</b><br>「'+d.say+'」</div></div>';
+  d.c.forEach((c,i)=>{h+='<button class="choice" onclick="talk('+i+')">'+c[0]+'</button>';});
+ }else if(S.step===1){
+  h+='<h3>分配今日資源</h3><label>食物份量</label><select id="ration"><option value="save">慳住食（食物 -6，健康同信任受壓）</option><option value="normal" selected>正常分（食物 -9）</option><option value="rich">食好啲（食物 -13，士氣上升）</option></select>'+
+  '<label>優先照顧</label><select id="priority"><option value="ling">阿玲（孕婦）</option><option value="bean">小豆（細路）</option><option value="wen">阿文（醫生）</option><option value="all">平均，唔優先邊個</option></select>'+
+  '<label>短波頻道</label><select id="shortwave"><option value="on">開住短波收聽（柴油 -3，可能聽到弱訊號）</option><option value="off">關掉短波慳柴油（柴油 -0）</option></select>'+
+  '<label>營地燈火</label><select id="lights"><option value="2">基本燈火（柴油 -2）</option><option value="4">燈火通明（柴油 -4，士氣上升）</option><option value="0">熄燈（柴油 -0，士氣下降）</option></select>'+
+  '<button onclick="allocate()">決定分配</button>';
+ }else if(S.step===2){
+  h+='<h3>今日廣播</h3>'+
+  '<button class="choice" onclick="broadcast(\'song\')">播歌<small>柴油 -2，士氣同信任上升</small></button>'+
+  '<button class="choice" onclick="broadcast(\'weather\')">播天氣同島上消息<small>柴油 -2，大家有準備，可能搵到物資</small></button>'+
+  '<button class="choice" onclick="broadcast(\'sos\')">發 SOS 求救<small>柴油 -3，救援機會上升，但亦會暴露位置</small></button>'+
+  '<button class="choice" onclick="broadcast(\'silent\')">今日靜默<small>唔用柴油，但士氣下降</small></button>';
+ }else if(S.step===3){
+  if(S.day===15)h+=finalChoice();
+  else{
+   const sig=d.sig;
+   h+='<h3>收到訊號</h3><div class="signal">來源：'+sig.from+'\n「'+sig.msg+'」\n\n線索：\n- '+sig.clues.join("\n- ")+(S.todayShortwave?'\n- 短波收聽到額外雜音：頻率同舊救援頻道 '+(sig.truth==="true"?"接近":"唔太吻合"):"")+'</div>'+
+   '<button class="choice" onclick="judge(\'reveal\')">回覆並報真位置<small>如果對方係真救援，機會大增；如果係假，後果嚴重</small></button>'+
+   '<button class="choice" onclick="judge(\'listen\')">只聽，唔回覆<small>安全，但可能錯過機會</small></button>'+
+   '<button class="choice" onclick="judge(\'decoy\')">報一個假位置試探<small>可以試出對方反應，但真救援會被誤導</small></button>';
+  }
+ }else if(S.step===4){
+  h+='<h3>今晚結算</h3><ul>'+S.todayLog.map(x=>'<li>'+x+'</li>').join("")+'</ul><button onclick="nextDay()">進入第 '+(S.day+1)+' 日</button>';
  }
+ h+='</div>'+peopleHTML()+'<div class="card"><button class="alt" onclick="if(confirm(\'重新開始？\')){localStorage.removeItem(\'island-radio\');S=null;startScreen();}">重新開始</button></div>';
+ $("app").innerHTML=h;window.scrollTo(0,0);
 }
-function autoBuild(){
- if(S.level>0){showMsg("範例只限第1關教學，之後要自己起。");return}
- members=[];let n=(nodes.length/3)-1,mat=S.level<2?10:12;
- for(let i=0;i<n;i++)members.push({a:i*3,b:(i+1)*3,mat:S.level<2?1:4,deck:true});
- for(let i=0;i<n;i++){members.push({a:i*3,b:i*3+4,mat});members.push({a:i*3+1,b:(i+1)*3,mat});members.push({a:i*3+1,b:(i+1)*3+1,mat});members.push({a:i*3,b:i*3+5,mat});members.push({a:i*3+2,b:(i+1)*3,mat});}
- updateBudget();draw();showMsg("範例桁架已起好，可以試車，或者自己改材料慳成本。");
+function addTrust(id,v){S.trust[id]=clamp(S.trust[id]+v,0,100);}
+function allTrust(v){PEOPLE.forEach(p=>addTrust(p.id,v));}
+function talk(i){
+ const d=DAYS[S.day-1],c=d.c[i];
+ addTrust(d.who,c[1]);S.morale=clamp(S.morale+c[2],0,100);
+ S.todayLog=[c[3]];S.step=1;save();render();
 }
-function nearestNode(e){let r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height,best=-1,bd=1e9;
- nodes.forEach((n,i)=>{let p=pos(n),d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=i}});return bd<34?best:-1}
-// nodes are fixed anchors: no dragging nodes, no panning the canvas
-cv.addEventListener("pointerup",e=>{
- let i=nearestNode(e);if(i<0)return;
- if(selected===null){selected=i;showMsg("已揀節點，再撳另一個節點拉構件。")}
- else if(selected===i){selected=null}
- else{
-   let ex=members.findIndex(m=>(m.a==selected&&m.b==i)||(m.a==i&&m.b==selected));
-   if(ex>=0){members.splice(ex,1);showMsg("已拆走構件。")}
-   else{let isDeck=nodes[selected].deck&&nodes[i].deck&&Math.abs(selected-i)==3;members.push({a:selected,b:i,mat:+$("mat").value,deck:isDeck});showMsg("已加構件："+MATS[+$("mat").value][0])}
-   selected=null;updateBudget();
- }
- draw();
-});
-cv.addEventListener("wheel",e=>{e.preventDefault()},{passive:false}); // fixed view, nodes locked
-function runTest(isFinal){
- let n=(nodes.length/3)-1,deckOk=true;for(let i=0;i<n;i++)if(!members.some(m=>m.deck&&((m.a==i*3&&m.b==(i+1)*3)||(m.b==i*3&&m.a==(i+1)*3))))deckOk=false;
- if(!deckOk){showMsg("橋面未連通兩岸：先由左岸錨點逐段拉橋板去右岸。");return}
- if(cost()>level()[3]*1.15){showMsg("超支太多，會計唔批。減構件、用平啲材料，或者慳成本。");return}
- let riskAdd=activeShortcuts().reduce((t,i)=>t+SHORTCUTS[i][2],0)+[6,0,-4][+$("pile").value];
- let quality=Math.max(.45,1-(S.risk+riskAdd)/160);
- sim={nodes:nodes.map(n=>({...n,ox:n.x,oy:n.y,vx:0,vy:0})),t:0};
- members.forEach(m=>{m.broken=false;m.stress=0;m.rest=Math.hypot(nodes[m.a].x-nodes[m.b].x,nodes[m.a].y-nodes[m.b].y)});
- let vehicle=0,failed=false,maxDefl=0,start=performance.now();
- function frame(now){
-   let dt=slow?0.004:0.016;sim.t+=dt;vehicle+=dt*(isFinal?0.10:0.16);
-   // nodes are LOCKED fixed anchors: they never move. Stress is computed analytically.
-   let deckM=members.filter(m=>m.deck),supM=members.filter(m=>!m.deck);
-   let avg=a=>a.length?a.reduce((t,m)=>t+MATS[m.mat][2],0)/a.length:0.01;
-   let strength=(avg(deckM)+avg(supM))/2;
-   let supportFactor=Math.max(.25,Math.min(1.15,members.length/(6*n)));
-   let load=(0.011+S.level*0.0034)*(level()[2].includes("颱風")?1.15:level()[2].includes("地震")?1.12:1);
-   for(const m of members){if(m.broken)continue;
-     let midX=(nodes[m.a].x+nodes[m.b].x)/2;
-     let proximity=m.deck?Math.max(.35,1-Math.abs(midX-vehicle)*1.4):0.75;
-     m.stress=load*proximity/(strength*supportFactor*quality)*Math.min(1.6,0.7+0.3*strength/Math.max(MATS[m.mat][2],0.005));
-     if(m.stress>1.3&&Math.abs(midX-vehicle)<0.18)m.broken=true;
-   }
-   maxDefl=Math.max(maxDefl,Math.max(0,...members.map(m=>m.stress||0))*0.11);
-   let deckY=sim.nodes.reduce((best,n)=>Math.abs(n.ox-vehicle)<Math.abs(best.ox-vehicle)?n:best,sim.nodes[0]);
-   let p=pos({x:vehicle,y:deckY.y});
-   draw({x:p[0],y:p[1]-4});
-   if(members.some(m=>m.broken)||maxDefl>0.16)failed=true;
-   if(vehicle<1.05&&!failed){requestAnimationFrame(frame);return}
-   finish(failed||maxDefl>0.16,riskAdd,isFinal);
- }
- requestAnimationFrame(frame);
+function allocate(){
+ const ration=$("ration").value,pri=$("priority").value,sw=$("shortwave").value,lights=+$("lights").value;
+ S.todayShortwave=(sw==="on");
+ if(sw==="on"){S.diesel-=3;S.shortwaveDays++;S.todayLog.push("短波頻道開住，你守住啲好弱嘅訊號。");}
+ else{S.shortwaveOff++;S.todayLog.push("短波頻道關咗，慳返柴油，但嗰晚電台好靜。");}
+ S.diesel-=lights;
+ if(lights===4)S.morale=clamp(S.morale+4,0,100);
+ if(lights===0)S.morale=clamp(S.morale-5,0,100);
+ S.food-=(ration==="save"?6:ration==="rich"?13:9);
+ if(ration==="save"){
+   PEOPLE.forEach(p=>{if(p.id!==pri){S.health[p.id]=clamp(S.health[p.id]-6,0,100);addTrust(p.id,-3);}});
+   S.morale=clamp(S.morale-5,0,100);S.todayLog.push("食物慳住分，有人半夜肚餓瞓唔着。");
+ }else if(ration==="rich"){
+   PEOPLE.forEach(p=>S.health[p.id]=clamp(S.health[p.id]+4,0,100));
+   S.morale=clamp(S.morale+6,0,100);allTrust(2);S.todayLog.push("今晚食得好啲，大家講多咗幾句笑話。");
+ }else S.todayLog.push("食物正常分配，勉強夠。");
+ if(pri!=="all"){S.health[pri]=clamp(S.health[pri]+6,0,100);addTrust(pri,4);}
+ if(S.food<0){S.food=0;PEOPLE.forEach(p=>S.health[p.id]=clamp(S.health[p.id]-10,0,100));S.morale=clamp(S.morale-10,0,100);S.todayLog.push("食物唔夠分，有人要捱餓。");}
+ if(S.diesel<0){S.diesel=0;S.morale=clamp(S.morale-8,0,100);S.todayLog.push("柴油見底，發電機停咗一陣。");}
+ S.step=2;save();render();
 }
-function finish(failed,riskAdd,isFinal){
- lastResult={failed,riskAdd,isFinal};
- if(failed){if(isFinal){inspectorStage(Math.max(0,level()[3]-cost()),riskAdd,true);return}showMsg("試車失敗：構件應力爆紅／撓度太大。加支撐或用高級材料再試。");return}
- let pocketGain=Math.max(0,level()[3]-cost());
- if(isFinal){inspectorStage(pocketGain,riskAdd,false);return}
- S.risk+=Math.max(0,riskAdd);S.pocket+=pocketGain;
- let vague=S.risk<25?"橋身狀態：穩陣":S.risk<60?"橋身狀態：大致正常":"橋身狀態：有啲地方要留意";
- save();
- showModal(`<h2>${S.company} 第 ${S.level+1} 關完成</h2><p>${S.player}，呢關交到貨。</p><p>成本 $${cost().toLocaleString()}｜入袋 $${pocketGain.toLocaleString()}</p><p>${vague}</p><button class="primary" onclick="showStory()">夜晚返村莊</button>`);
+function broadcast(kind){
+ if(kind==="song"){S.diesel-=2;S.morale=clamp(S.morale+7,0,100);allTrust(2);S.todayLog.push("你播咗歌，小豆跟住唱，阿玲都笑咗。");}
+ if(kind==="weather"){S.diesel-=2;allTrust(2);if(S.day%3===0){S.food+=6;S.todayLog.push("天氣廣播之後，阿珍喺礁石邊搵到額外食物。");}else S.todayLog.push("你播咗天氣同島上消息，大家有個準備。");}
+ if(kind==="sos"){S.diesel-=3;S.rescue+=2;S.exposure+=1;S.todayLog.push("SOS 發出去了。邊個會聽到，你唔知。");}
+ if(kind==="silent"){S.morale=clamp(S.morale-6,0,100);S.todayLog.push("今日電台靜默，營地跟住靜落嚟。");}
+ S.diesel=Math.max(0,S.diesel);
+ S.step=3;save();render();
 }
-function inspectorStage(pocketGain,riskAdd,failed){
- let bribe=Math.round(300+S.risk*12+pocketGain*0.15);
- showModal(`<h2>官方驗收</h2><p>驗收官到場，望住條世紀大橋，慢慢行咗一圈。</p><p>佢細細聲同 ${S.player} 講：「文件齊全嘅話，今日就可以通車。打點費 $${bribe.toLocaleString()}。」</p><button class="primary" onclick="villagersCross(${pocketGain},${riskAdd},0,${failed?1:0})">正常驗收</button> <button class="warn" onclick="villagersCross(${pocketGain},${riskAdd},${bribe},${failed?1:0})">俾打點費 $${bribe.toLocaleString()}</button>`);
-}
-window.villagersCross=(pocketGain,riskAdd,bribe,failed)=>{
- if(failed&&!bribe){showModal(`<h2>驗收唔通過</h2><p>測試車過橋嗰陣橋身應力爆紅，驗收官搖頭：「咁樣唔可以通車，返去加固先。」</p><button class="primary" onclick="hideModal()">返去加固條橋</button>`);return}
- S.pocket=Math.max(0,S.pocket-bribe);save();
- showModal(`<h2>通車</h2><p>${bribe?"驗收官簽字，文件齊全。":"驗收完成。"}</p><p>村民企喺橋頭，陳小敏攞住手繪畫揮手。第一部小巴慢慢開上橋……</p><button class="primary" onclick="ending(${pocketGain},${riskAdd})">村民過橋</button>`);
-};
-function boardHtml(endingLabel){
- let roast=S.pocket>12000?"慳到咁多，會計都唔敢問。":S.pocket>5000?"入袋唔少，橋又企得住。":S.pocket>1200?"穩陣派，唔貪心。":"老實起橋，袋入面得返空氣。";
- let rows=[...S.board].sort((a,b)=>b.pocket-a.pocket).slice(0,8);
- return `<h3>貪污排行榜（本機）</h3><p>${S.company}｜${S.player}｜入袋 $${S.pocket.toLocaleString()}｜結局：${endingLabel}</p><p>${roast}</p>`+rows.map((r,i)=>`<p>${i+1}. ${r.company} ${r.player} — $${r.pocket.toLocaleString()}（${r.ending}）</p>`).join("");
-}
-function recordBoard(endingLabel){S.board.push({player:S.player,company:S.company,pocket:S.pocket,ending:endingLabel});save()}
-function ending(pocketGain,riskAdd){
- let totalRisk=S.risk+Math.max(0,riskAdd);
- if(totalRisk>=85){
-   recordBoard("塌橋");
-   showModal(`<div style="text-align:center;padding:20px 0"><p>橋面裂開，畫面慢慢暗落嚟，只剩河水聲。</p><h2>孩子來了你哭啥</h2><p class="small">你之前每一關慳落嘅錢，今日一次過還返。</p>${boardHtml("塌橋")}<button class="primary" onclick="restart()">由第 1 關重新開始</button></div>`);
+function judge(action){
+ const sig=DAYS[S.day-1].sig;
+ if(sig.truth==="fake"){
+   if(action==="reveal"){S.exposure+=3;S.judge-=2;S.todayLog.push("你報咗真位置。對方回覆得好快，快得有啲唔自然。");}
+   if(action==="listen"){S.judge+=1;S.todayLog.push("你冇回覆。對方催咗幾次，之後消失。");}
+   if(action==="decoy"){S.judge+=2;S.todayLog.push("你報咗假位置，對方即刻話已經去到嗰度——明顯講大話。");}
+ }else if(sig.truth==="true"){
+   if(action==="reveal"){S.rescue+=3;S.judge+=2;S.todayLog.push("對方冷靜核實資料，話會再聯絡。你覺得今次可能係真。");}
+   if(action==="listen"){S.rescue+=1;S.judge+=1;S.todayLog.push("你記低咗訊號內容，冇即刻回覆。");}
+   if(action==="decoy"){S.rescue-=1;S.judge-=1;S.todayLog.push("假位置誤導咗對方，訊號之後弱咗。");}
  }else{
-   S.pocket+=pocketGain;S.done=true;save();
-   recordBoard("全村平安");
-   showModal(`<h2>全村歡呼！</h2><p>陳小敏跳住過橋，陳爺爺摸住條橋話：「起得好。」</p><p><b>${S.player}，你默默救咗全村。</b></p>${boardHtml("全村平安")}<button class="primary" onclick="restart()">再玩一次</button>`);
+   if(action==="reveal"){S.food+=5;S.todayLog.push("漁船放低咗少少食物，冇問多餘嘢就走咗。");}
+   if(action==="listen")S.todayLog.push("你冇回覆，漁船慢慢駛遠。");
+   if(action==="decoy")S.todayLog.push("對方聽唔明你講邊度，之後冇再聯絡。");
  }
+ S.step=4;save();render();
 }
-window.showStory=()=>{
- let lines=STORIES[S.level]||STORIES[0];
- let html=`<h2>村莊夜晚</h2><p class="small">${S.player} 返到村，村民圍住傾偈。</p>`+lines.map(([name,text])=>{let v=VILLAGERS.find(x=>x.name==name);return `<div style="display:flex;gap:10px;align-items:center;margin:8px 0">${portrait(v,52)}<div><b>${name}</b><br>「${text}」</div></div>`}).join("");
- html+=`<p class="small">揀一句回覆（信任 +1）：</p>`+REPLIES.map((r,i)=>`<button data-reply="${i}">${r[0]}</button>`).join("");
- html+=`<div style="margin-top:12px"><button class="primary" id="storyNext" disabled>下一關</button></div>`;
- showModal(html);
- document.querySelectorAll("[data-reply]").forEach(b=>b.onclick=()=>{let name=lines[REPLIES[+b.dataset.reply][1]%lines.length][0];S.trust[name]=(S.trust[name]||0)+1;save();renderTrust();document.querySelectorAll("[data-reply]").forEach(x=>x.disabled=true);b.classList.add("on");$("storyNext").disabled=false;showMsg(name+" 信任 +1")});
- $("storyNext").onclick=()=>nextLevel();
-};
-window.nextLevel=()=>{S.level=Math.min(14,S.level+1);save();hideModal();cam={x:0,y:0,z:1};setup();showMsg(S.level==14?"最後一關：起橋連接島上村莊。起好撳通車。":"新一關開始。")};
-window.restart=()=>{let b=S.board,pl=S.player,co=S.company;S={level:0,risk:0,pocket:0,trust:{},replay:true,done:false,player:pl,company:co,board:b};save();hideModal();cam={x:0,y:0,z:1};setup()};
-function showModal(html){$("card").innerHTML=html;$("modal").style.display="flex"}
-function hideModal(){$("modal").style.display="none"}
-function renderVillagers(){
- $("villagers").innerHTML=VILLAGERS.map((v,i)=>`<button class="villager" data-v="${i}">${portrait(v,56)}<span>${v.name}</span><small>${v.desc}</small></button>`).join("");
- document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{let v=VILLAGERS[+b.dataset.v];if(talked.has(v.name)){showMsg(`${v.name}：「${v.line}」`);return}talked.add(v.name);S.trust[v.name]=(S.trust[v.name]||0)+1;save();showMsg(`${v.name}：「${v.line}」信任 +1`);renderTrust()});
- renderTrust();
+function finalChoice(){
+ const know=S.shortwaveDays>=6;
+ let clues="訊號 A（大船，海星號）：聲音清楚，話即刻可以登船，催你哋日落前集合。\n訊號 B（短波弱訊號）：斷斷續續，用舊呼號，叫你哋唔好夜晚登船，等天光核實。";
+ if(know)clues+="\n\n你守咗好多晚短波，認得出 B 嘅呼號同之前真訊號一致；A 嘅講法，同之前幾次假訊號好似。";
+ if(S.trust.captain>=60)clues+="\n阿海低聲講：「催人上船嗰艘，我唔信。」";
+ if(S.trust.qiang>=60)clues+="\n阿強指住頻率表：「B 先係舊救援頻道。」";
+ return '<h3>第十五日：兩個訊號</h3><div class="signal">'+clues+'</div>'+
+ '<button class="choice" onclick="finish(\'A\')">引導 A 大船靠岸，全員登船<small>佢哋話即刻走得</small></button>'+
+ '<button class="choice" onclick="finish(\'B\')">回覆 B 弱訊號，等天光核實<small>慢，但講法同真救援一致</small></button>'+
+ '<button class="choice" onclick="finish(\'verify\')">叫 A 停喺遠處，先核實身份<small>要對方講出救援編號同船隻資料</small></button>'+
+ '<button class="choice" onclick="finish(\'wait\')">兩個都唔信，繼續等<small>留喺島上，靠剩低物資捱</small></button>';
 }
-function renderTrust(){$("trust").textContent=Object.entries(S.trust).map(([k,v])=>`${k}${v}`).join(" ")}
-$("mat").innerHTML=MATS.map((m,i)=>`<option value="${i}">${m[0]}｜$${m[1]}｜強度 ${Math.round(m[2]*1000)}</option>`).join("");
-$("mat").value=12;
-$("auto").onclick=autoBuild;
-$("clear").onclick=()=>{members=[];updateBudget();draw()};
-$("heat").onclick=e=>{heat=!heat;e.target.classList.toggle("on",heat);draw()};
-$("slow").onclick=e=>{slow=!slow;e.target.classList.toggle("on",slow)};
-$("pile").onchange=updateBudget;
-$("test").onclick=()=>runTest(S.level==14);
-$("replay").onclick=()=>runTest(S.level==14);
-setup();
-if(!S.player)showModal(`<h2>造橋老闆</h2><p>你係建橋老闆，幫島上村莊起橋。預算內起好，慳到嘅錢入你袋。</p><p>第1關空白教學：由左岸紅色錨點逐段拉橋板去右岸，再加支撐，撳「試車」。</p><label>你個名 <input id="pname" placeholder="例如：阿軒" style="font-size:16px;padding:8px"></label><br><br><label>公司名 <input id="cname" placeholder="例如：軒記工程" style="font-size:16px;padding:8px"></label><br><br><button class="primary" onclick="startGame()">開始起橋</button>`);
-window.startGame=()=>{S.player=($("pname").value||"老闆").trim();S.company=($("cname").value||"無名工程").trim();save();hideModal();showMsg(S.company+" "+S.player+"，第1關：空白兩岸，自己起橋。")};
-window.hideModal=hideModal;
+function avgTrust(){return PEOPLE.reduce((a,p)=>a+S.trust[p.id],0)/PEOPLE.length;}
+function finish(choice){
+ const know=S.shortwaveDays>=5||S.judge>=6;
+ const trusted=avgTrust()>=55;
+ let title,text;
+ if(choice==="B"||(choice==="verify"&&(know||trusted))){
+   title="結局：天光之後";
+   text="天光嗰陣，真正嘅搜救船慢慢靠岸。船員逐個核實身份，冇催、冇亂問人數。阿玲第一個上船，阿文扶住佢；小豆將張畫送俾船員；阿海最後上船，回頭望住部電台。\n\n你之前守住短波、分辨訊號、照顧島民嘅每一個決定，令全員一齊離開。嗰艘自稱救援嘅大船，喺遠處停咗一陣，之後靜靜駛走，再冇出現。";
+ }else if(choice==="A"&&(trusted||S.trust.captain>=65)){
+   title="結局：險些上錯船";
+   text="大船靠岸嗰陣，阿海忽然拉住你：「唔對路，佢哋冇救生艇標誌。」你即刻叫大家退返入樹林。船上嘅人見事敗，搶走咗海灘邊少少物資就走。\n\n冇人受傷，但大家嚇到成晚冇瞓。之後幾日，短波弱訊號再次出現——真正嘅搜救隊終於搵到你哋。你救返全村，但你知，如果之前冇建立信任，嗰晚未必有人肯聽你一句停低。";
+ }else if(choice==="A"){
+   title="結局：孩子來了你哭啥";
+   text="你引導大船靠岸，島民帶住希望上船。船開出之後，電台先收到短波舊頻道嘅訊息：「唔好上嗰艘船，佢哋唔係救援隊。」\n\n之後幾日，冇人再收到阿海、阿玲、小豆、阿文、阿珍同阿強嘅消息。營地入面只剩低小豆貼喺電台旁邊嗰張畫，同埋一部再冇人答嘅收音機。\n\n你慳過嘅柴油、關掉過嘅短波、報過嘅位置，嗰一刻全部變成答案。";
+ }else if(choice==="verify"){
+   title="結局：核實唔到";
+   text="你叫大船停喺遠處核實，對方講唔出救援編號，之後發脾氣駛走。短波弱訊號亦因為柴油唔夠，慢慢消失。\n\n你哋冇上錯船，但亦錯過咗真正救援。島民繼續留喺島上，靠剩低物資捱落去。阿海講：「至少，我哋仲一齊。」";
+ }else{
+   title="結局：繼續等";
+   text="你兩個訊號都唔信。嗰晚好靜，靜到只聽到海浪。之後搜救訊號再冇出現，島民靠剩低嘅食物同柴油繼續捱。\n\n冇人怪你，因為邊個都知，海上面嘅聲音唔一定可信。但每次電台有雜音，小豆都會跑過嚟問：「係咪救援船呀？」";
+ }
+ S.done=true;S.ending=title;S.endingText=text;save();render();
+}
+function endingScreen(){
+ $("app").innerHTML=stats()+'<div class="card"><h2>'+S.ending+'</h2><div class="ending">'+S.endingText.replace(/\n/g,"<br>")+'</div><hr><p>短波開住 '+S.shortwaveDays+' 日 · 關掉 '+S.shortwaveOff+' 日 · 位置暴露程度 '+S.exposure+' · 訊號判斷分 '+S.judge+' · 平均信任 '+Math.round(avgTrust())+'</p><button onclick="localStorage.removeItem(\'island-radio\');S=null;startScreen();">重新開始十五日</button></div>'+peopleHTML();
+}
+function nextDay(){S.day++;S.step=0;S.todayLog=[];save();render();}
+startScreen();
 </script></body></html>
