@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>無限城</title>
+<title>無限城</title><!-- scroll-fix-2 -->
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0e17;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;color:#fff}
-#wrap{position:fixed;inset:0}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#wrap{position:fixed;inset:0;height:100dvh}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.btn{touch-action:none}
 #hud{position:absolute;top:0;left:0;right:0;padding:10px 12px;display:flex;gap:10px;pointer-events:none;text-shadow:0 1px 3px #000;z-index:4}
 .bar{height:14px;background:#222a;border:1px solid #fff6;border-radius:8px;overflow:hidden}
 #hpbar{width:min(42vw,320px)}#hpfill{height:100%;background:linear-gradient(90deg,#e33,#f66);width:100%}
@@ -23,7 +23,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0e17;font-family:sy
 .cd{opacity:.45}
 #bagBtn{position:absolute;top:44px;right:12px;z-index:7;border:2px solid #ffd23f88;background:#000a;color:#ffd23f;font-weight:900;border-radius:12px;padding:8px 12px;font-size:14px}
 #homeBtn{position:absolute;top:88px;right:12px;z-index:7;border:2px solid #ffffff55;background:#000a;color:#fff;font-weight:900;border-radius:12px;padding:8px 12px;font-size:14px}
-#start{position:absolute;inset:0;background:linear-gradient(#0b0e17f2,#0b0e17fa);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;text-align:center;padding:24px 20px;z-index:10;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#start{position:fixed;inset:0;height:100dvh;max-height:100dvh;overscroll-behavior:contain;background:linear-gradient(#0b0e17f2,#0b0e17fa);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;text-align:center;padding:24px 20px;z-index:10;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.menu #bagBtn,body.menu #homeBtn,body.menu .btn,body.menu #dropCard{display:none!important}
 #start h1{font-size:52px;margin:0;letter-spacing:8px;color:#ffd23f;text-shadow:0 3px 12px #000}
 #start p{margin:0;color:#cdd6f4;line-height:1.6;font-size:14px}
@@ -35,7 +35,7 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 #dropCard{position:absolute;left:50%;transform:translateX(-50%);bottom:168px;z-index:8;display:none;align-items:center;gap:10px;background:#000d;border:2px solid #fff;border-radius:14px;padding:9px 12px;max-width:92vw;box-shadow:0 4px 18px #000}
 #dropCard.dn{font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dropCard button{border:0;border-radius:10px;background:#ffd23f;color:#111;font-weight:900;padding:9px 16px;font-size:16px;flex:none}
-#bag{position:absolute;inset:0;z-index:20;background:#0b0e17f2;display:none;flex-direction:column;padding:14px;overflow:hidden}
+#bag{position:fixed;inset:0;height:100dvh;max-height:100dvh;z-index:20;background:#0b0e17f8;display:none;flex-direction:column;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
 #bag h2{margin:0;text-align:center;color:#ffd23f;letter-spacing:4px;font-size:26px}
 #bagTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #bagTop.res{font-weight:800;font-size:14px}
@@ -44,8 +44,9 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 #eqRow{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
 .eqSlot{background:#ffffff12;border:1px solid #ffffff33;border-radius:11px;padding:7px;font-size:11px;line-height:1.45;min-height:64px}
 .eqSlot b{font-size:12px}
-#bagList{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
-#bag,#bag *,#arena,#arena *,#start,#start *{touch-action:pan-y}
+#bagList{flex:0 0 auto;min-height:0;overflow:visible;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:block;padding-bottom:24px}
+#bag,#bag *,#arena,#arena *,#start,#start *{touch-action:pan-y!important}
+#bag>*{flex:0 0 auto}#bagTop{position:sticky;top:-14px;z-index:3;background:#0b0e17;padding:14px 0 8px}.item{margin-bottom:8px}
 .item{background:#ffffff10;border:2px solid #fff;border-radius:13px;padding:9px 11px;font-size:13px;line-height:1.5}
 .item.nm{font-weight:900;font-size:16px}
 .item.ops{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap}
@@ -70,7 +71,7 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 #monLvBar{position:absolute;left:12px;top:88px;z-index:12;background:#000a;border:1px solid #ffffff44;border-radius:10px;padding:5px 8px;font-size:13px;font-weight:800;display:flex;gap:6px;align-items:center}
 #monLvBar button{border:0;border-radius:8px;background:#37474f;color:#fff;font-weight:900;padding:5px 10px;font-size:14px}
 #monLvVal{color:#ffd23f;min-width:52px;text-align:center}
-#arena{position:absolute;inset:0;z-index:20;background:#0b0e17f5;display:none;flex-direction:column;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#arena{position:fixed;inset:0;height:100dvh;max-height:100dvh;overscroll-behavior:contain;z-index:20;background:#0b0e17f5;display:none;flex-direction:column;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 #arena h2{margin:0;text-align:center;color:#ffd23f;letter-spacing:4px;font-size:26px}
 #arena .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 #arena button{border:0;border-radius:11px;padding:11px 16px;font-weight:900;font-size:15px;background:#37474f;color:#fff}
@@ -134,7 +135,7 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 'use strict';
 /* ===== 防連撳放大（iOS 雙擊 zoom） ===== */
 ['touchstart','touchmove','touchend'].forEach(t=>document.addEventListener(t,e=>{
-if(e.target.closest&&e.target.closest('button,input,#bag,#arena,#start'))return;
+if(e.target.closest&&e.target.closest('#bag,#bagList,#arena,#start,button,input,label'))return;
 if(e.cancelable)e.preventDefault()},{passive:false}));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
