@@ -1,220 +1,190 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>世紀大橋工程公司</title>
+<title>造橋老闆：村莊大橋</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:#0e1622;color:#e8eef6}
-header{padding:14px 16px 6px}h1{margin:0;font-size:24px}.sub{color:#9fb3c8;font-size:13px;margin-top:4px;line-height:1.5}
-.wrap{max-width:860px;margin:auto;padding:10px 14px 40px}
-.card{background:#162335;border:1px solid #263b55;border-radius:14px;padding:14px;margin:12px 0}
-.bar{height:12px;background:#0a111c;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#37c978;transition:.3s}
-.bar.risk i{background:linear-gradient(90deg,#e8b93e,#e2543e)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1}
-label{font-size:13px;color:#9fb3c8;display:block;margin:10px 0 4px}
-select{width:100%;padding:10px;border-radius:10px;border:1px solid #334d6e;background:#0e1a2b;color:#fff;font-size:15px}
-button{background:#1f6feb;color:#fff;border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:700;cursor:pointer}
-button.alt{background:#263b55}button:disabled{opacity:.45}
-canvas{width:100%;height:300px;background:linear-gradient(#8fc3e8 0 55%,#3d7ea6 55% 78%,#2c4a33 78%);border-radius:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.chip{background:#0e1a2b;border:1px solid #263b55;border-radius:10px;padding:10px;font-size:13px;line-height:1.55}
-.big{font-size:20px;font-weight:800}.muted{color:#9fb3c8;font-size:13px;line-height:1.6}
-.short{display:flex;gap:8px;align-items:flex-start;background:#0e1a2b;border:1px solid #263b55;border-radius:10px;padding:10px;margin:8px 0;font-size:14px}
-.short input{width:20px;height:20px;margin-top:2px}
-.story{white-space:pre-wrap;line-height:1.9;font-size:16px}
-.toast{background:#3a2a10;border:1px solid #8a5a12;border-radius:10px;padding:10px;margin:10px 0;line-height:1.6}
-.hidden{display:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:#87b5d6;color:#17324a}
+header{padding:8px 10px;background:#fff8;display:flex;gap:8px;align-items:center;flex-wrap:wrap}h1{font-size:18px;margin:0}
+.bar{height:12px;background:#ddd;border-radius:6px;overflow:hidden;flex:1;min-width:120px}.bar i{display:block;height:100%;background:#2e9e5b}
+main{padding:8px;max-width:1100px;margin:auto}canvas{width:100%;height:56vh;background:linear-gradient(#8ec9ee,#dff3ff 55%,#7db8d8);border-radius:12px;touch-action:none;display:block}
+.panel{background:#fff;border-radius:12px;padding:10px;margin-top:8px}button,select{font-size:15px;padding:9px 11px;border-radius:9px;border:1px solid #9db8c9;background:#fff;margin:3px}button.primary{background:#1769aa;color:#fff;border:0}button.warn{background:#fff3cd}button.on{background:#17324a;color:#fff}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.small{font-size:13px;color:#456}.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.card{background:#fff;border-radius:16px;padding:18px;max-width:560px;width:100%;max-height:88vh;overflow:auto}
+#msg{font-weight:700;min-height:24px}.villager{font-size:28px}
 </style></head><body>
-<header><h1>🌉 世紀大橋工程公司</h1><div class="sub">你係老闆。15 關起橋：慳成本賺更多，但每個偷工減料都會累積「結構隱患值」——最後一關，全部要還。</div></header>
-<div class="wrap">
-<div class="card">
-<div class="row"><div class="grow"><b id="lvlTitle"></b><div class="muted" id="lvlDesc"></div></div>
-<div style="text-align:right"><div class="muted">公司資金</div><div class="big" id="money"></div></div></div>
-<label>預算使用 <span id="costTxt"></span></label><div class="bar"><i id="costBar"></i></div>
-<label>累積結構隱患值 <span id="riskTxt"></span></label><div class="bar risk"><i id="riskBar"></i></div>
-<div class="muted" id="progTxt"></div>
+<header><h1>🌉 造橋老闆</h1><span id="lvl"></span><div class="bar"><i id="budgetBar"></i></div><span id="budgetTxt"></span><span id="pocket"></span></header>
+<main>
+<canvas id="cv" width="1000" height="560"></canvas>
+<div class="panel">
+<div id="info"></div><div id="msg">撳兩個節點拉出構件；再撳構件附近可拆走。</div>
+<div class="row">
+<label>材料 <select id="mat"></select></label>
+<label>樁基 <select id="pile"><option value="0">淺樁（平）</option><option value="1" selected>深樁</option><option value="2">岩樁（貴、穩）</option></select></label>
+<button id="auto">範例結構</button><button id="clear">清空支撐</button>
+<button id="heat" class="on">應力熱圖</button>
+<button id="test" class="primary">▶ 試車</button><button id="slow">慢動作 0.25×</button><button id="replay">重播</button>
 </div>
-<div class="card">
-<canvas id="cv" width="900" height="360"></canvas>
-<div class="muted">👆 撳橋面節點：加／拆支撐杆（每支計成本，支撐越密受力越分散）。支撐顏色＝應力熱圖：綠安全 → 黃 → 紅危險。撳「試車」睇車過橋嘅撓度同斷裂風險。</div>
-<div class="row" style="margin-top:10px">
-<button id="testBtn" class="alt grow">🚛 試車</button>
-<button id="autoBtn" class="alt grow">自動支撐</button>
-<button id="clearBtn" class="alt grow">拆晒支撐</button>
-</div><div id="simOut" class="muted" style="margin-top:8px"></div>
+<div class="row" id="shortcuts"></div>
+<div class="small">慳到嘅錢會入你袋。材料越平、樁越淺、工期越趕，橋面受力越接近紅色。拖動畫面平移、滾輪／雙指縮放。</div>
 </div>
-<div class="card">
-<div class="grid">
-<div><label>橋型</label><select id="type"></select></div>
-<div><label>橋板材料</label><select id="deck"></select></div>
-<div><label>支撐材料</label><select id="sup"></select></div>
-<div><label>樁基</label><select id="pile"></select></div>
-</div>
-<label>慳成本手段（每用一項：慳錢，但加隱患、傷角色）</label>
-<div id="shorts"></div>
-</div>
-<div class="card"><b>團隊</b><div class="grid" id="chars" style="margin-top:10px"></div>
-<div class="muted">每關結算後可分配資源：培訓／休息／加薪／保險，影響忠誠、健康、壓力——同終局邊個仲企喺你身邊。</div>
-</div>
-<div id="msg"></div>
-<button id="buildBtn" style="width:100%;font-size:18px;padding:16px">🏗️ 開工起橋</button>
-<div class="row" style="margin-top:10px"><button id="resetBtn" class="alt grow">重置存檔</button></div>
-<div class="card hidden" id="endCard"><b style="font-size:20px">終局</b><div class="story" id="endStory"></div></div>
-<p class="muted">物理為簡化示意模型（節點／構件應力、撓度上限跨度 1/300），唔係真實工程計算。進度存喺瀏覽器。</p>
-</div>
+<div class="panel"><b>村民</b> <span id="trust"></span><div class="row" id="villagers"></div></div>
+</main>
+<div class="modal" id="modal"><div class="card" id="card"></div></div>
 <script>
+"use strict";
+const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
 const LEVELS=[
-["鄉村小橋",20,"教學關，幾乎冇誘惑",.45,0],["跨河石橋",40,"水流橫向力",.55,2],["市區天橋",60,"夜間施工、工期短",.6,3],
-["山谷拱橋",80,"山谷風載、地質差",.65,4],["跨海棧橋",100,"鹽蝕疲勞",.7,5],["高架公路橋",150,"重車載重",.75,6],
-["懸索橋",200,"風致振動",.8,7],["斜拉橋",250,"鋼纜疲勞",.85,8],["跨峽谷橋",300,"地震帶橫向力",.9,9],
-["雙層橋",350,"雙重載重",.95,10],["舊橋加固",400,"結構老化",1,11],["跨海大橋",450,"颱風風載",1.05,12],
-["城市地標橋",500,"公眾壓力",1.1,13],["緊急搶修橋",550,"工期極短",1.15,14],["世紀大橋",600,"全部疊加——你之前所有選擇嘅總和",1.25,16]];
-const TYPES=[["簡支梁橋",1,.9],["桁架橋",1.15,1.05],["拱橋",1.25,1.15],["斜拉橋",1.45,1.3],["懸索橋",1.6,1.45]];
-const DECK=[["木板 Grade 1",.35,.45],["木板 Grade 2",.5,.6],["混凝土 C20",.8,.85],["混凝土 C30",1,1],["混凝土 C40",1.25,1.18],["混凝土 C50",1.5,1.35],["鋼板 Q235",1.35,1.25],["鋼板 Q345",1.7,1.5],["鋼板 Q460",2.1,1.8]];
-const SUP=[["木杆",.3,.4],["鋼管 Q235",.8,.9],["鋼管 Q345",1.1,1.15],["鋼管 Q420",1.4,1.35],["鋼纜 1670MPa",1.5,1.45],["鋼纜 1860MPa",1.9,1.7]];
-const PILE=[["淺樁",.6,.65],["深樁",1,1],["岩樁",1.45,1.3]];
-const SHORTS=[
-["縮短養護期",.08,4,"阿明望住未乾透嘅橋面，冇出聲。"],
-["用低標號混凝土",.10,6,"阿堅摸住啲混凝土，皺眉：「呢批唔對路。」"],
-["減少樁基深度",.09,6,"強哥喺地盤講過：樁唔夠深，遲早找數。"],
-["趕工（加班唔加錢）",.07,5,"阿珍連續第三晚加班，屋企封信寫咗一半。"],
-["換平價供應商",.11,7,"阿明當時已經講過唔妥。"],
-["跳過第三方檢測",.06,8,"阿柔問：「唔檢測，我哋點知安唔安全？」你冇答。"]];
-const CH0=[["阿堅","總工程師",80,85,30],["阿柔","年輕設計師",70,80,40],["強哥","地盤主管",75,80,45],
-["阿明","前線工人",65,75,50],["阿珍","前線工人",65,78,48],["阿輝","前線工人",60,82,42]];
-let S;
-function fresh(){return{lvl:0,money:500,risk:0,chars:CH0.map(c=>({name:c[0],role:c[1],loy:c[2],hp:c[3],stress:c[4],gone:false})),log:[],done:false,supports:null}}
-try{S=JSON.parse(localStorage.getItem("bridgeCo"))||fresh()}catch(e){S=fresh()}
-if(!S.chars)S=fresh();
-const $=id=>document.getElementById(id);
-function fill(id,arr,def){$(id).innerHTML=arr.map((a,i)=>`<option value="${i}"${i==def?" selected":""}>${a[0]}（成本×${a[1]} 強度×${a[2]}）</option>`).join("")}
-fill("type",TYPES,1);fill("deck",DECK,3);fill("sup",SUP,2);fill("pile",PILE,1);
-$("shorts").innerHTML=SHORTS.map((s,i)=>`<label class="short"><input type="checkbox" id="sh${i}"><span><b>${s[0]}</b>　慳 ${s[1]*100}% 成本 · 隱患 +${s[2]}<br><span class="muted">${s[3]}</span></span></label>`).join("");
-function nodes(){return Math.min(17,7+Math.floor(S.lvl/2))}
-function defaultSupports(){const n=nodes(),a=[];for(let i=1;i<n-1;i++)a.push(i%2===0);return a}
-if(!S.supports||S.supports.length!==nodes()-2)S.supports=defaultSupports();
-function budget(){const L=LEVELS[S.lvl];return Math.round((L[1]*10+350)*(1+L[1]/1000))}
-function calc(){
-const L=LEVELS[S.lvl],t=TYPES[+$("type").value],d=DECK[+$("deck").value],s=SUP[+$("sup").value],p=PILE[+$("pile").value];
-const nSup=S.supports.filter(Boolean).length;
-let base=L[1]*6*t[1]*(0.55*d[1]+0.3*s[1]+0.15*p[1])+nSup*L[1]*0.18*s[1];
-let save=0,riskAdd=L[4]*0.15;const used=[];
-SHORTS.forEach((sh,i)=>{if($("sh"+i).checked){save+=sh[1];riskAdd+=sh[2];used.push(i)}});
-const cost=Math.round(base*(1-save));
-const strength=t[2]*(0.45*d[2]+0.35*s[2]+0.2*p[2])*(0.75+nSup/Math.max(1,nodes()-2)*0.55);
-const load=L[3]*(0.7+L[1]/500);
-const stress=load/strength*(1+riskAdd*0.012);
-return{cost,budget:budget(),profit:budget()-cost,riskAdd:Math.round(riskAdd),stress,
-deflect:(stress*100).toFixed(0),used,nSup};
+[20,"鄉村小橋","教學",9000,""],["40","跨河石橋","水流橫向力",15000,"縮短養護期"],[60,"市區天橋","夜間施工",22000,"趕工"],[80,"山谷拱橋","地質複雜",30000,"低標號混凝土"],[100,"跨海棧橋","鹽蝕",42000,"平價供應商"],[150,"高架公路橋","重車載重",65000,"減樁深"],[200,"懸索橋","風載振動",90000,"低級鋼纜"],[250,"斜拉橋","疲勞",120000,"跳過檢測"],[300,"跨峽谷橋","地震帶",155000,"減抗震"],[350,"雙層橋","雙重載重",200000,"趕工＋低料"],[400,"舊橋加固","結構老化",240000,"表面修補"],[450,"跨海大橋","颱風",300000,"減樁深＋低標號"],[500,"城市地標橋","公眾壓力",370000,"多項疊加"],[550,"緊急搶修橋","工期極短",450000,"極限趕工"],[600,"世紀大橋","連接島上村莊",560000,"預算極緊"]];
+const MATS=[
+["木板 G1",18,0.012,"#a9743f"],["木板 G2",26,0.018,"#8d5a2b"],["混凝土 C20",45,0.030,"#9aa3a8"],["混凝土 C30",62,0.042,"#7f8b92"],["混凝土 C40",82,0.056,"#66737c"],["混凝土 C50",108,0.072,"#4e5b64"],["鋼板 Q235",95,0.065,"#5b7d99"],["鋼板 Q345",130,0.090,"#3f6485"],["鋼板 Q460",175,0.120,"#2d4d6e"],
+["木杆 G1",14,0.010,"#b98a52"],["木杆 G2",22,0.016,"#9a6a35"],["鋼管 Q235",55,0.045,"#789"],["鋼管 Q345",78,0.064,"#567"],["鋼管 Q420",105,0.085,"#345"],["鋼纜 1670MPa",85,0.075,"#222"],["鋼纜 1770MPa",112,0.095,"#111"],["鋼纜 1860MPa",145,0.120,"#000"]];
+const SHORTCUTS=[["低標號材料",0.10,7],["減少樁基深度",0.09,8],["縮短養護期",0.07,6],["趕工唔加錢",0.08,7],["平價供應商",0.11,9],["跳過第三方檢測",0.06,8]];
+const VILLAGERS=[["👴","陳爺爺","橋要順住風起，木紋唔會呃人。"],["🚌","陳爸爸","我每日揸小巴出入，條橋通車就方便晒。"],["👧","陳小敏","我畫咗條橋送畀你！"],["👵","陳婆婆","飲碗湯先，唔好餓住做嘢。"],["🧑","阿強","條橋幾時起好？我想出去城市打工。"],["🎒","阿花","我鍾意喺橋邊睇河！"]];
+let S=JSON.parse(localStorage.getItem("bridgeBoss")||"null")||{level:0,risk:0,pocket:0,trust:{},replay:false,done:false};
+let nodes=[],members=[],selected=null,sim=null,heat=true,slow=false,cam={x:0,y:0,z:1},drag=null,lastResult=null;
+function save(){localStorage.setItem("bridgeBoss",JSON.stringify(S))}
+function level(){return LEVELS[S.level]}
+function setup(){
+ const span=+level()[0],n=Math.min(14,7+Math.floor(S.level/2));nodes=[];members=[];selected=null;sim=null;
+ for(let i=0;i<=n;i++){let x=i/n;nodes.push({x,y:0,deck:true,anchor:i==0||i==n});nodes.push({x,y:-0.22,anchor:false});nodes.push({x,y:0.22,anchor:false});}
+ // deck
+ for(let i=0;i<n;i++)members.push({a:i*3,b:(i+1)*3,mat:S.level<2?1:4,deck:true});
+ $("lvl").textContent=`第 ${S.level+1}/15 關`;
+ $("info").innerHTML=`<b>${level()[1]}</b>｜跨度 ${span}m｜${level()[2]}｜預算 $${level()[3].toLocaleString()} ${level()[4]?"｜供應商話："+level()[4]+"可以慳好多":""}`;
+ buildShortcuts();renderVillagers();updateBudget();draw();
+ if(S.replay&&S.level==0)showMsg("陳爺爺：「今次條橋要起穩陣啲。」");
 }
-function fmt(n){return "$"+Math.round(n).toLocaleString()+"萬"}
-function draw(carX=-1,broken=false){
-const cv=$("cv"),x=cv.getContext("2d"),W=cv.width,H=cv.height,n=nodes(),c=calc();
-x.clearRect(0,0,W,H);
-x.fillStyle="#5b7a4a";x.fillRect(0,H*0.78,90,H*0.22);x.fillRect(W-90,H*0.78,90,H*0.22);
-const y=H*0.52,x0=80,x1=W-80,pts=[];
-for(let i=0;i<n;i++){const px=x0+(x1-x0)*i/(n-1);
-const sag=Math.sin(Math.PI*i/(n-1))*Math.min(46,c.stress*34)*(carX>=0?1:0.45);
-pts.push([px,y+sag])}
-const ty=+$("type").value;
-if(ty>=3){[0.3,0.7].forEach(f=>{const tx=x0+(x1-x0)*f;
-x.strokeStyle="#33475e";x.lineWidth=10;x.beginPath();x.moveTo(tx,H*0.82);x.lineTo(tx,H*0.14);x.stroke();
-x.lineWidth=2;x.strokeStyle="#22344a";
-pts.forEach(p=>{x.beginPath();x.moveTo(tx,H*0.16);x.lineTo(p[0],p[1]);x.stroke()})})}
-if(ty===2){x.strokeStyle="#7a4a2b";x.lineWidth=8;x.beginPath();
-for(let i=0;i<=40;i++){const f=i/40;x.lineTo(x0+(x1-x0)*f,y+Math.sin(Math.PI*f)*110)}x.stroke()}
-pts.forEach((p,i)=>{if(i>0&&i<n-1&&S.supports[i-1]){
-const local=c.stress*(0.75+0.5*Math.sin(Math.PI*i/(n-1)));
-x.strokeStyle=local>1?"#e23b2e":local>0.8?"#e8a33e":local>0.6?"#e8d33e":"#37c978";
-x.lineWidth=7;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0],H*0.86);x.stroke();
-x.lineWidth=3;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]-26,H*0.86);
-x.moveTo(p[0],p[1]);x.lineTo(p[0]+26,H*0.86);x.stroke()}});
-x.lineWidth=12;x.strokeStyle=broken?"#8a2b20":"#2b3a4d";x.beginPath();
-pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
-x.fillStyle="#fff";pts.forEach(p=>{x.beginPath();x.arc(p[0],p[1],6,0,7);x.fill()});
-if(carX>=0){const cx=x0+(x1-x0)*carX,sagY=y+Math.sin(Math.PI*carX)*Math.min(46,c.stress*34);
-x.fillStyle="#e2543e";x.fillRect(cx-26,sagY-34,52,22);x.fillStyle="#222";
-[-16,16].forEach(o=>{x.beginPath();x.arc(cx+o,sagY-8,8,0,7);x.fill()})}
-x.fillStyle="#123";x.font="bold 17px sans-serif";
-x.fillText(LEVELS[S.lvl][0]+" · 跨度 "+LEVELS[S.lvl][1]+"m",16,28);
+function buildShortcuts(){
+ $("shortcuts").innerHTML="<b>慳成本：</b>"+SHORTCUTS.map((s,i)=>`<button data-sc="${i}">${s[0]}（慳${Math.round(s[1]*100)}%）</button>`).join("");
+ document.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{b.classList.toggle("on");updateBudget()});
 }
-function render(){
-const L=LEVELS[S.lvl],c=calc();
-$("lvlTitle").textContent=`第 ${S.lvl+1} / 15 關：${L[0]}（跨度 ${L[1]}m）`;
-$("lvlDesc").textContent=L[2]+" · 預算上限 "+fmt(c.budget);
-$("money").textContent=fmt(S.money);
-$("costTxt").textContent=`${fmt(c.cost)} / ${fmt(c.budget)}（${c.profit>=0?"預計賺 "+fmt(c.profit):"超支 "+fmt(-c.profit)}）`;
-$("costBar").style.width=Math.min(100,c.cost/c.budget*100)+"%";
-$("costBar").style.background=c.cost>c.budget?"#e2543e":"#37c978";
-$("riskTxt").textContent=S.risk+"（本關再加 +"+c.riskAdd+"）";
-$("riskBar").style.width=Math.min(100,S.risk)+"%";
-$("progTxt").textContent=`支撐杆 ${c.nSup} 支 · 最大應力比 ${(c.stress*100).toFixed(0)}% · 撓度 ${c.deflect}%（上限跨度 1/300）`+(c.stress>=1?" · ⚠️ 試車預測會斷裂":"");
-$("chars").innerHTML=S.chars.map(ch=>`<div class="chip"><b>${ch.name}</b> ${ch.role}${ch.gone?"（已離開）":""}<br>忠誠 ${ch.loy} · 健康 ${ch.hp} · 壓力 ${ch.stress}</div>`).join("");
-draw();localStorage.setItem("bridgeCo",JSON.stringify(S));
+function activeShortcuts(){return [...document.querySelectorAll("[data-sc].on")].map(b=>+b.dataset.sc)}
+function cost(){
+ let c=0;for(const m of members){let a=nodes[m.a],b=nodes[m.b];c+=Math.hypot(a.x-b.x,a.y-b.y)*level()[0]*MATS[m.mat][1]/8}
+ c+=[0,level()[3]*0.06,level()[3]*0.13][+$("pile").value];
+ let saveRate=activeShortcuts().reduce((t,i)=>t+SHORTCUTS[i][1],0);
+ return Math.round(c*(1-Math.min(.4,saveRate)));
 }
-["type","deck","sup","pile"].forEach(id=>$(id).onchange=render);
-SHORTS.forEach((_,i)=>$("sh"+i).onchange=render);
-$("cv").addEventListener("click",e=>{
-const r=$("cv").getBoundingClientRect(),n=nodes();
-const fx=(e.clientX-r.left)/r.width,idx=Math.round((fx*900-80)/740*(n-1));
-if(idx>0&&idx<n-1){S.supports[idx-1]=!S.supports[idx-1];render()}
+function updateBudget(){let c=cost(),b=level()[3];$("budgetBar").style.width=Math.min(100,c/b*100)+"%";$("budgetBar").style.background=c>b?"#d33":"#2e9e5b";$("budgetTxt").textContent=`成本 $${c.toLocaleString()} / $${b.toLocaleString()}`;$("pocket").textContent=`💰 袋 $${S.pocket.toLocaleString()}`}
+function showMsg(t){$("msg").textContent=t}
+function pos(n){let w=cv.width,h=cv.height;return[(90+n.x*(w-180))*cam.z+cam.x,(h*0.52+n.y*h*0.55)*cam.z+cam.y]}
+function draw(anim){
+ ctx.clearRect(0,0,cv.width,cv.height);
+ // sky, mountains, temple/pavilion, cliffs, river
+ ctx.fillStyle="#fff3b0";ctx.beginPath();ctx.arc(880,70,34,0,7);ctx.fill();
+ ctx.fillStyle="#ffffffcc";for(let x of[120,360,650]){ctx.beginPath();ctx.ellipse(x,70,55,18,0,0,7);ctx.fill()}
+ ctx.fillStyle="#6d9b7a";ctx.beginPath();ctx.moveTo(0,300);ctx.lineTo(180,150);ctx.lineTo(360,300);ctx.lineTo(560,170);ctx.lineTo(760,300);ctx.lineTo(1000,180);ctx.lineTo(1000,560);ctx.lineTo(0,560);ctx.fill();
+ ctx.fillStyle="#4a90c2";ctx.fillRect(70,430,860,130);ctx.strokeStyle="#dff3ff";for(let i=0;i<12;i++){ctx.beginPath();ctx.moveTo(90+i*75,470+(i%3)*22);ctx.lineTo(140+i*75,470+(i%3)*22);ctx.stroke()}
+ ctx.fillStyle="#7a6a55";ctx.fillRect(0,290,95,270);ctx.fillRect(905,290,95,270);
+ // temple left, pavilion right
+ ctx.fillStyle="#b33";ctx.beginPath();ctx.moveTo(5,250);ctx.lineTo(48,215);ctx.lineTo(90,250);ctx.fill();ctx.fillStyle="#f4e3c1";ctx.fillRect(18,250,60,45);
+ ctx.fillStyle="#345";ctx.beginPath();ctx.moveTo(915,245);ctx.lineTo(952,210);ctx.lineTo(990,245);ctx.fill();ctx.fillStyle="#dfe9ef";ctx.fillRect(925,245,55,50);
+ let ns=sim?sim.nodes:nodes;
+ for(const m of members){if(m.broken)continue;let a=pos(ns[m.a]),b=pos(ns[m.b]);let stress=m.stress||0;
+  ctx.strokeStyle=heat?(stress>0.85?"#e02020":stress>0.55?"#f2b705":"#2e9e5b"):MATS[m.mat][3];
+  ctx.lineWidth=m.deck?9:5;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+ ctx.fillStyle="#fff";ctx.strokeStyle="#17324a";
+ ns.forEach((n,i)=>{let p=pos(n);ctx.beginPath();ctx.arc(p[0],p[1],selected==i?9:6,0,7);ctx.fillStyle=selected==i?"#ffcf3f":"#fff";ctx.fill();ctx.stroke()});
+ if(anim){let x=anim.x,y=anim.y;ctx.fillStyle="#f6c343";ctx.fillRect(x-34,y-34,68,30);ctx.fillStyle="#bfe3f5";for(let i=0;i<4;i++)ctx.fillRect(x-28+i*16,y-29,12,14);ctx.fillStyle="#222";for(let dx of[-20,20]){ctx.beginPath();ctx.arc(x+dx,y,9,0,7);ctx.fill()}
+  // villagers at right bridgehead / in scene
+  ctx.font="26px sans-serif";VILLAGERS.forEach((v,i)=>ctx.fillText(v[0],918+(i%3)*26,275+Math.floor(i/3)*30));
+ }
+}
+function autoBuild(){
+ members=members.filter(m=>m.deck);let n=(nodes.length/3)-1,mat=S.level<2?10:12;
+ for(let i=0;i<n;i++){members.push({a:i*3,b:i*3+4,mat});members.push({a:i*3+1,b:(i+1)*3,mat});members.push({a:i*3+1,b:(i+1)*3+1,mat});members.push({a:i*3,b:i*3+5,mat});members.push({a:i*3+2,b:(i+1)*3,mat});}
+ updateBudget();draw();showMsg("範例桁架已起好，可以試車，或者自己改材料慳成本。");
+}
+function nearestNode(e){let r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height,best=-1,bd=1e9;
+ nodes.forEach((n,i)=>{let p=pos(n),d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=i}});return bd<34?best:-1}
+cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,moved:false}});
+cv.addEventListener("pointermove",e=>{if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){cam.x+=e.clientX-drag.x;cam.y+=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY,moved:true};draw()}});
+cv.addEventListener("pointerup",e=>{
+ if(drag&&drag.moved){drag=null;return}drag=null;
+ let i=nearestNode(e);if(i<0)return;
+ if(selected===null){selected=i;showMsg("已揀節點，再撳另一個節點拉構件。")}
+ else if(selected===i){selected=null}
+ else{
+   let ex=members.findIndex(m=>(m.a==selected&&m.b==i)||(m.a==i&&m.b==selected));
+   if(ex>=0){if(members[ex].deck)showMsg("橋面唔可以拆走。");else{members.splice(ex,1);showMsg("已拆走構件。")}}
+   else{members.push({a:selected,b:i,mat:+$("mat").value});showMsg("已加構件："+MATS[+$("mat").value][0])}
+   selected=null;updateBudget();
+ }
+ draw();
 });
-$("autoBtn").onclick=()=>{S.supports=defaultSupports();render()};
-$("clearBtn").onclick=()=>{S.supports=S.supports.map(()=>false);render()};
-$("testBtn").onclick=()=>{
-const c=calc();let f=0;$("testBtn").disabled=true;
-const iv=setInterval(()=>{f+=0.02;const broken=c.stress>=1&&f>0.45;
-draw(Math.min(1,f),broken);
-$("simOut").textContent=broken?"💥 構件應力超過材料強度，橋面斷裂——試車失敗。加支撐／換高級料／減少偷工再試。"
-:`試車中… 車輛位置 ${(f*100).toFixed(0)}% · 撓度 ${c.deflect}%`;
-if(f>=1||broken){clearInterval(iv);$("testBtn").disabled=false;
-if(!broken)$("simOut").textContent=`✅ 試車通過：最大應力比 ${(c.stress*100).toFixed(0)}%，撓度喺跨度 1/300 限值內。`}},40);
-};
-function allocate(cb){
-$("msg").innerHTML=`<div class="card"><b>分配資源（揀一項）</b><div class="row" style="margin-top:10px">${
-["培訓","休息","加薪","保險"].map((a,i)=>`<button class="alt grow" data-a="${i}">${a}</button>`).join("")}</div></div>`;
-document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{
-const a=+b.dataset.a;
-S.chars.forEach(ch=>{if(ch.gone)return;
-if(a===0){ch.loy+=4;ch.stress+=2}if(a===1){ch.hp+=8;ch.stress-=10}
-if(a===2){ch.loy+=8;ch.stress-=4}if(a===3){ch.hp+=5;ch.loy+=3}
-ch.loy=Math.min(100,ch.loy);ch.hp=Math.min(100,ch.hp);ch.stress=Math.max(0,ch.stress)});
-if(a===2)S.money-=30;if(a===3)S.money-=20;
-$("msg").innerHTML="";cb()});
+cv.addEventListener("wheel",e=>{e.preventDefault();cam.z=Math.max(.6,Math.min(2.2,cam.z*(e.deltaY<0?1.08:.92)));draw()},{passive:false});
+function runTest(isFinal){
+ if(cost()>level()[3]*1.15){showMsg("超支太多，會計唔批。減構件、用平啲材料，或者慳成本。");return}
+ let riskAdd=activeShortcuts().reduce((t,i)=>t+SHORTCUTS[i][2],0)+[6,0,-4][+$("pile").value];
+ let quality=Math.max(.45,1-(S.risk+riskAdd)/160);
+ sim={nodes:nodes.map(n=>({...n,ox:n.x,oy:n.y,vx:0,vy:0})),t:0};
+ members.forEach(m=>{m.broken=false;m.stress=0;m.rest=Math.hypot(nodes[m.a].x-nodes[m.b].x,nodes[m.a].y-nodes[m.b].y)});
+ let vehicle=0,failed=false,maxDefl=0,start=performance.now();
+ function frame(now){
+   let dt=slow?0.004:0.016;sim.t+=dt;vehicle+=dt*(isFinal?0.10:0.16);
+   // verlet-ish simplified spring physics
+   for(let step=0;step<3;step++){
+     for(const n of sim.nodes){if(n.anchor)continue;n.vy+=0.00035;n.x+=n.vx;n.y+=n.vy;n.vx*=.96;n.vy*=.96;
+       if(Math.abs(n.ox-vehicle)<0.06&&n.deck)n.vy+=0.0016*(1+S.level*0.05);
+       if(level()[2].includes("風")||level()[2].includes("颱風"))n.vx+=Math.sin(sim.t*3)*0.00005;
+       if(level()[2].includes("地震"))n.vx+=Math.sin(sim.t*18)*0.00012;
+     }
+     for(const m of members){if(m.broken)continue;let a=sim.nodes[m.a],b=sim.nodes[m.b],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1e-6,strain=(d-m.rest)/m.rest;
+       m.stress=Math.min(1.4,Math.abs(strain)/(MATS[m.mat][2]*quality*2.2));
+       if(m.stress>1.25)m.broken=true;
+       let f=strain*0.18,fx=dx/d*f,fy=dy/d*f;
+       if(!a.anchor){a.x+=fx;a.y+=fy} if(!b.anchor){b.x-=fx;b.y-=fy}
+     }
+   }
+   maxDefl=Math.max(maxDefl,...sim.nodes.filter(n=>n.deck).map(n=>Math.abs(n.y-n.oy)));
+   let deckY=sim.nodes.reduce((best,n)=>Math.abs(n.ox-vehicle)<Math.abs(best.ox-vehicle)?n:best,sim.nodes[0]);
+   let p=pos({x:vehicle,y:deckY.y});
+   if(isFinal){cam.z=1+Math.min(.5,sim.t/6);cam.x=-vehicle*180}
+   draw({x:p[0],y:p[1]-4});
+   if(members.some(m=>m.broken)||maxDefl>0.16)failed=true;
+   if(vehicle<1.05&&!failed){requestAnimationFrame(frame);return}
+   finish(failed||maxDefl>0.16,riskAdd,isFinal);
+ }
+ requestAnimationFrame(frame);
 }
-$("buildBtn").onclick=()=>{
-if(S.done)return;
-const c=calc(),L=LEVELS[S.lvl];
-if(c.stress>=1){$("msg").innerHTML=`<div class="toast">❌ 通車測試失敗：應力超限、撓度超過跨度 1/300。橋起唔成——加支撐、換料，或者唔好偷工。</div>`;return}
-S.money+=c.profit;S.risk+=c.riskAdd;
-c.used.forEach(i=>S.log.push({lvl:S.lvl+1,short:SHORTS[i][0],note:SHORTS[i][3]}));
-S.chars.forEach((ch,ci)=>{if(ch.gone)return;
-ch.stress+=3+c.used.length*3;ch.hp-=c.used.length*2;
-if(ci===0)ch.loy-=c.used.length*5;if(ci>=3)ch.hp-=c.used.length*3;
-if(ch.stress>95||ch.hp<25)ch.gone=true});
-const gone=S.chars.filter(ch=>ch.gone).map(ch=>ch.name);
-$("msg").innerHTML=`<div class="toast">✅ 第 ${S.lvl+1} 關「${L[0]}」通車。${c.profit>=0?"賺 "+fmt(c.profit):"蝕 "+fmt(-c.profit)}，隱患 +${c.riskAdd}（累積 ${S.risk}）。${gone.length?"<br>⚠️ "+gone.join("、")+" 撐唔住，離開咗團隊。":""}</div>`;
-SHORTS.forEach((_,i)=>$("sh"+i).checked=false);
-if(S.lvl>=14){S.done=true;render();ending();return}
-allocate(()=>{S.lvl++;S.supports=defaultSupports();render();window.scrollTo({top:0,behavior:"smooth"})});
-render();
-};
-function callbacks(){
-if(!S.log.length)return "你冇用過任何偷工手段。每一關，阿堅檢查完都會點頭。";
-const picks=[S.log[0],S.log[Math.floor(S.log.length/2)],S.log[S.log.length-1]].filter((v,i,a)=>a.indexOf(v)===i);
-return picks.map(e=>`第 ${e.lvl} 關，你揀咗「${e.short}」。${e.note}`).join("\n");
+function finish(failed,riskAdd,isFinal){
+ lastResult={failed,riskAdd,isFinal};
+ if(failed){showMsg("💥 試車失敗：構件應力爆紅／撓度太大。加支撐或用高級材料再試。");return}
+ let pocketGain=Math.max(0,level()[3]-cost());
+ if(isFinal){ending(pocketGain,riskAdd);return}
+ S.risk+=Math.max(0,riskAdd);S.pocket+=pocketGain;
+ let vague=S.risk<25?"橋身狀態：穩陣":S.risk<60?"橋身狀態：大致正常":"橋身狀態：有啲地方要留意";
+ showModal(`<h2>第 ${S.level+1} 關完成 🎉</h2><p>成本 $${cost().toLocaleString()}｜入袋 $${pocketGain.toLocaleString()}</p><p>${vague}</p><p>${VILLAGERS[S.level%6][1]}：「${VILLAGERS[S.level%6][2]}」</p><button class="primary" onclick="nextLevel()">下一關</button>`);
+ save();
 }
-function ending(){
-const r=S.risk,alive=S.chars.filter(c=>!c.gone);let t;
-if(r<35)t=`世紀大橋通車嗰日，風好大，橋身紋絲不動。\n${alive.map(c=>c.name).join("、")}企喺橋頭影合照。阿堅拍你膊頭：「你冇辜負我哋。」\n你賺嘅錢唔係最多，但每一條橋，夜晚都瞓得著。\n\n累積隱患 ${r} · 公司資金 ${fmt(S.money)}`;
-else if(r<75)t=`世紀大橋通車咗，但慶功宴少咗幾個人。\n有人喺醫院探病時同你講：「我唔怪你，但你知唔知，我哋搏咗條命？」\n${callbacks()}\n你望住橋上嘅車流，第一次明白：數字會過去，人唔會。\n\n累積隱患 ${r} · 公司資金 ${fmt(S.money)}`;
-else t=`世紀大橋通車前一晚，阿堅發現橋身有裂縫，留低一封信，辭職離開。信嘅最後一句：「我哋起橋，係為咗人，唔係為咗數字。」\n之後嘅調查入面，團隊逐個散咗：有人喺工程意外入面冇返嚟，工地留低一頂安全帽；阿珍嗰封寫咗一半嘅家書，永遠寄唔出；強哥承擔咗責任；阿柔再冇畫過橋。\n${callbacks()}\n呢啲唔係隨機嘅。係你每一關慳嗰少少，逐格逐格累積返嚟。\n橋仲企喺度。但企喺橋頭嘅，得返你一個。\n\n累積隱患 ${r} · 公司資金 ${fmt(S.money)}`;
-$("endCard").classList.remove("hidden");$("endStory").textContent=t;
-$("buildBtn").disabled=true;$("buildBtn").textContent="🏁 故事完結——重置可重玩，試下唔同選擇";
-localStorage.setItem("bridgeCo",JSON.stringify(S));
+function ending(pocketGain,riskAdd){
+ let totalRisk=S.risk+Math.max(0,riskAdd);
+ if(totalRisk>=85){
+   showModal(`<div style="text-align:center;padding:30px 0"><p>橋面裂開，車輛同村民跌落水中，畫面靜咗落嚟。</p><h2>孩子來了你哭啥</h2><p class="small">你之前每一關慳落嘅錢，今日一次過還返。</p><button class="primary" onclick="restart()">由第 1 關重新開始</button></div>`);
+ }else{
+   S.pocket+=pocketGain;S.done=true;save();
+   showModal(`<h2>🎉 全村歡呼！</h2><p>陳小敏跳住過橋，陳爺爺摸住條橋話：「起得好。」</p><p><b>你默默救咗全村。</b></p><p>總入袋 $${S.pocket.toLocaleString()}</p><button class="primary" onclick="restart()">再玩一次</button>`);
+ }
 }
-$("resetBtn").onclick=()=>{if(confirm("重置存檔？15 關進度同角色狀態會清除。")){
-S=fresh();S.supports=defaultSupports();$("endCard").classList.add("hidden");
-$("buildBtn").disabled=false;$("buildBtn").textContent="🏗️ 開工起橋";$("msg").innerHTML="";render()}};
-render();if(S.done)ending();
+window.nextLevel=()=>{S.level=Math.min(14,S.level+1);save();hideModal();cam={x:0,y:0,z:1};setup();showMsg(S.level==14?"最後一關：起橋連接島上村莊。起好撳通車。":"新一關開始。")};
+window.restart=()=>{S={level:0,risk:0,pocket:0,trust:{},replay:true,done:false};save();hideModal();cam={x:0,y:0,z:1};setup()};
+function showModal(html){$("card").innerHTML=html;$("modal").style.display="flex"}
+function hideModal(){$("modal").style.display="none"}
+function renderVillagers(){
+ $("villagers").innerHTML=VILLAGERS.map((v,i)=>`<button data-v="${i}"><span class="villager">${v[0]}</span> ${v[1]}</button>`).join("");
+ document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{let v=VILLAGERS[+b.dataset.v];S.trust[v[1]]=(S.trust[v[1]]||0)+1;save();showMsg(`${v[0]} ${v[1]}：「${v[2]}」信任 +1`);renderTrust()});
+ renderTrust();
+}
+function renderTrust(){$("trust").textContent=Object.entries(S.trust).map(([k,v])=>`${k}❤${v}`).join(" ")}
+$("mat").innerHTML=MATS.map((m,i)=>`<option value="${i}">${m[0]}｜$${m[1]}｜強度 ${Math.round(m[2]*1000)}</option>`).join("");
+$("mat").value=12;
+$("auto").onclick=autoBuild;
+$("clear").onclick=()=>{members=members.filter(m=>m.deck);updateBudget();draw()};
+$("heat").onclick=e=>{heat=!heat;e.target.classList.toggle("on",heat);draw()};
+$("slow").onclick=e=>{slow=!slow;e.target.classList.toggle("on",slow)};
+$("pile").onchange=updateBudget;
+$("test").onclick=()=>runTest(S.level==14);
+$("replay").onclick=()=>runTest(S.level==14);
+setup();
+if(S.level==0&&!S.replay)showModal(`<h2>🌉 造橋老闆</h2><p>你係建橋老闆，幫島上村莊起橋。預算內起好，慳到嘅錢入你袋。</p><p>撳兩個節點拉構件，揀材料，撳「試車」睇車過唔過到。應力綠色安全、黃色注意、紅色危險。</p><p>村民成日嚟探你，同佢哋傾偈啦。</p><button class="primary" onclick="hideModal()">開始起橋</button>`);
+window.hideModal=hideModal;
 </script></body></html>
