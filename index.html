@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>港島巴士模擬器 3D</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:#87b5d6;color:#fff}
+#c{position:fixed;inset:0;display:block}
+.panel{position:fixed;background:rgba(10,16,34,.82);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px;backdrop-filter:blur(4px)}
+#menu{inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(8,20,50,.88),rgba(90,10,40,.82));z-index:20;position:fixed}
+#menu .box{max-width:560px;width:92%;background:rgba(10,16,34,.92);border-radius:18px;padding:22px;border:1px solid #ffffff44}
+h1{margin:0 0 4px;font-size:30px}.sub{opacity:.85;font-size:14px;margin-bottom:14px}
+label{font-size:13px;opacity:.9;display:block;margin-top:12px}
+select{width:100%;padding:12px;border-radius:10px;font-size:17px;margin-top:5px;border:1px solid #ffffff55;background:#16224a;color:#fff}
+button{cursor:pointer;border:1px solid #ffffff55;background:#24305e;color:#fff;border-radius:10px;padding:12px 16px;font-size:16px}
+button:active{transform:scale(.97)}#startBtn{width:100%;margin-top:18px;background:#c62828;font-size:20px;font-weight:700;padding:15px}
+.keys{font-size:13px;line-height:1.7;opacity:.9;margin-top:14px}
+#hud{top:10px;left:10px;z-index:10;min-width:210px;font-size:15px;line-height:1.55}
+#hud b{font-size:26px}#nextStop{color:#ffd54f;font-weight:700}
+#feed{top:10px;right:10px;z-index:10;width:min(320px,58vw);font-size:14px;line-height:1.5;max-height:42vh;overflow:hidden}
+#feed .bad{color:#ff9a8a}#feed .good{color:#8affc1}#feed .warn{color:#ffd54f}
+#touch{position:fixed;inset:auto 0 0 0;z-index:10;display:flex;justify-content:space-between;padding:12px;pointer-events:none}
+.tgroup{display:flex;gap:10px;align-items:flex-end}
+.tbtn{pointer-events:auto;width:74px;height:74px;border-radius:50%;font-size:15px;font-weight:700;background:rgba(16,24,52,.75);touch-action:none;user-select:none}
+.tbtn.big{width:92px;height:92px}#btnGas{background:rgba(20,122,77,.8)}#btnBrake{background:rgba(198,40,40,.8)}
+#topbtns{position:fixed;bottom:118px;right:12px;z-index:11;display:flex;gap:8px}
+#topbtns button{padding:9px 12px;font-size:14px;background:rgba(16,24,52,.8)}
+.hide{display:none!important}
+@media(min-width:900px){.tbtn{opacity:.55}}
+</style></head><body>
+<canvas id="c"></canvas>
+
+<div id="menu"><div class="box">
+<h1>🚌 港島巴士模擬器 3D</h1>
+<div class="sub">北岸電車走廊 → 半山彎路 → 南岸海邊。直接揸車，埋站上落客，唔好俾乘客投訴！</div>
+<label>路線 Route</label>
+<select id="routeSel">
+<option value="6">6 中環 → 赤柱（經淺水灣）</option>
+<option value="9">9 筲箕灣 → 石澳</option>
+<option value="41A">41A 北角碼頭 → 華富（中）</option>
+</select>
+<label>天氣 Weather</label>
+<select id="weatherSel">
+<option value="sunny">☀️ 晴天</option>
+<option value="rain">🌧️ 落雨（路面較跣）</option>
+<option value="fog">🌫️ 大霧（能見度低）</option>
+</select>
+<button id="startBtn">開始揸車 ▶</button>
+<div class="keys">⌨️ W/↑ 油門 · S/↓ 煞車/倒車 · A D/← → 轉向<br>
+K 開關車門 · P 手掣 · C 切換視角（追車/駕駛室）· 手機用屏幕按鈕<br>
+<span id="menuShards"></span></div>
+</div></div>
+
+<div id="hud" class="panel hide">
+<div><span id="routeName"></span> · <b id="speed">0</b> km/h <span id="gear"></span></div>
+<div>下一站：<span id="nextStop">—</span> <span id="stopDist"></span></div>
+<div>乘客 <span id="pax">0</span>（企位 <span id="stand">0</span>）· ✨<span id="shards">0</span></div>
+<div id="stateLine" style="font-size:13px;opacity:.9"></div>
+</div>
+<div id="feed" class="panel hide"></div>
+<div id="topbtns" class="hide">
+<button id="btnView">視角 C</button><button id="btnDoor">車門 K</button><button id="btnPark">手掣 P</button>
+</div>
+<div id="touch" class="hide">
+<div class="tgroup"><button class="tbtn" id="btnLeft">◀ 左</button><button class="tbtn" id="btnRight">右 ▶</button></div>
+<div class="tgroup"><button class="tbtn big" id="btnBrake">煞車</button><button class="tbtn big" id="btnGas">油門</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+// ---------- Data ----------
+var ROUTES={
+ "6":{name:"6 中環 → 赤柱",stops:["中環（交易廣場）","金鐘站","灣仔（軒尼詩道）","銅鑼灣（怡和街）","跑馬地","黃泥涌峽","淺水灣海灘","赤柱市集"]},
+ "9":{name:"9 筲箕灣 → 石澳",stops:["筲箕灣巴士總站","西灣河（筲箕灣道）","太古城","大潭道","石澳道（歌連臣角）","石澳巴士總站"]},
+ "41A":{name:"41A 北角碼頭 → 華富（中）",stops:["北角碼頭","炮台山（英皇道）","天后站","香港仔隧道","香港仔（成都道）","華富（中）"]}
+};
+var $=function(id){return document.getElementById(id)};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var rand=function(a,b){return a+Math.random()*(b-a)};
+var pick=function(a){return a[Math.floor(Math.random()*a.length)]};
+
+// ---------- Renderer / scene ----------
+var renderer=new THREE.WebGLRenderer({canvas:$("c"),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+var scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87b5d6);
+scene.fog=new THREE.Fog(0x9fc3dd,180,900);
+var camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,2000);
+var sun=new THREE.DirectionalLight(0xffffff,1.05);
+sun.position.set(180,320,120);sun.castShadow=true;
+sun.shadow.camera.left=-160;sun.shadow.camera.right=160;sun.shadow.camera.top=160;sun.shadow.camera.bottom=-160;
+sun.shadow.mapSize.set(2048,2048);scene.add(sun);scene.add(sun.target);
+scene.add(new THREE.HemisphereLight(0xcfe8ff,0x3d5a3a,0.75));
+addEventListener("resize",function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+// ---------- Road centreline: north-shore straight, then south mountain curve ----------
+var pts=[[-460,0],[-320,0],[-160,0],[0,0],[160,0],[300,10],[400,70],[450,180],[410,310],[300,400],[150,450],[-30,440],[-200,480],[-350,560],[-470,660]]
+ .map(function(p){return new THREE.Vector3(p[0],0,p[1])});
+var curve=new THREE.CatmullRomCurve3(pts,false,"catmullrom",0.15);
+var SAMPLES=600,samples=[];
+for(var i=0;i<=SAMPLES;i++){var t=i/SAMPLES;var p=curve.getPointAt(t),tg=curve.getTangentAt(t);
+ samples.push({t:t,p:p,tg:tg,n:new THREE.Vector3(tg.z,0,-tg.x)});}
+function nearestSample(pos){var best=0,bd=1e18;
+ for(var i=0;i<=SAMPLES;i+=2){var d=samples[i].p.distanceToSquared(pos);if(d<bd){bd=d;best=i}}
+ for(var j=Math.max(0,best-3);j<=Math.min(SAMPLES,best+3);j++){var d2=samples[j].p.distanceToSquared(pos);if(d2<bd){bd=d2;best=j}}
+ return {idx:best,dist:Math.sqrt(bd),s:samples[best]};}
+var roadLen=curve.getLength();
+
+function ribbon(width,y,mat,offset,t0,t1){
+ var pos=[],idx=[],uv=[],n=0;
+ for(var i=0;i<=SAMPLES;i++){var s=samples[i];if(s.t<t0||s.t>t1)continue;
+  var cx=s.p.x+s.n.x*(offset||0),cz=s.p.z+s.n.z*(offset||0);
+  pos.push(cx+s.n.x*width/2,y,cz+s.n.z*width/2, cx-s.n.x*width/2,y,cz-s.n.z*width/2);
+  uv.push(0,s.t*roadLen/10,1,s.t*roadLen/10);
+  if(n>0){var a=(n-1)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}n++;}
+ var g=new THREE.BufferGeometry();
+ g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+ g.setIndex(idx);g.computeVertexNormals();
+ var m=new THREE.Mesh(g,mat);m.receiveShadow=true;scene.add(m);return m;
+}
+function canvasTex(w,h,draw){var cv=document.createElement("canvas");cv.width=w;cv.height=h;
+ draw(cv.getContext("2d"),w,h);var tx=new THREE.CanvasTexture(cv);return tx;}
+var asphaltTex=canvasTex(128,128,function(g){g.fillStyle="#33373d";g.fillRect(0,0,128,128);
+ for(var i=0;i<900;i++){g.fillStyle=Math.random()<.5?"#3b4047":"#2b2f35";g.fillRect(Math.random()*128,Math.random()*128,2,2)}});
+asphaltTex.wrapS=asphaltTex.wrapT=THREE.RepeatWrapping;
+ribbon(15,0.02,new THREE.MeshLambertMaterial({map:asphaltTex}),0,0,1);
+ribbon(19,0.0,new THREE.MeshLambertMaterial({color:0x9aa0a3}),0,0,1);
+ribbon(0.28,0.045,new THREE.MeshBasicMaterial({color:0xf5f5f5}),0,0,1);
+ribbon(0.22,0.045,new THREE.MeshBasicMaterial({color:0xffd54f}),6.9,0,1);
+ribbon(0.22,0.045,new THREE.MeshBasicMaterial({color:0xffd54f}),-6.9,0,1);
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),new THREE.MeshLambertMaterial({color:0x5d8a52}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-0.08;ground.receiveShadow=true;scene.add(ground);
+var sea=new THREE.Mesh(new THREE.PlaneGeometry(2600,900),new THREE.MeshPhongMaterial({color:0x1b6fa8,shininess:120}));
+sea.rotation.x=-Math.PI/2;sea.position.set(0,-0.4,1050);scene.add(sea);
+
+// ---------- North-shore tram corridor: rails, grooves, manholes ----------
+var railMat=new THREE.MeshPhongMaterial({color:0xb8bec6,shininess:90});
+var grooveMat=new THREE.MeshLambertMaterial({color:0x1c1e22});
+[-3.4,3.4].forEach(function(lane){[-0.72,0.72].forEach(function(g){
+ ribbon(0.14,0.06,railMat,lane+g,0,0.46);
+ ribbon(0.3,0.035,grooveMat,lane+g+(g>0?0.28:-0.28),0,0.46);
+});});
+var manholeMat=new THREE.MeshLambertMaterial({color:0x22252a});
+for(var mx=-440;mx<300;mx+=rand(28,55)){[-5.6,0,5.6].forEach(function(z){
+ if(Math.random()<0.35)return;
+ var mh=new THREE.Mesh(new THREE.CircleGeometry(0.55,18),manholeMat);
+ mh.rotation.x=-Math.PI/2;mh.position.set(mx+rand(-4,4),0.05,z+rand(-0.6,0.6));scene.add(mh);
+ var ring=new THREE.Mesh(new THREE.RingGeometry(0.55,0.68,18),new THREE.MeshLambertMaterial({color:0x565d66}));
+ ring.rotation.x=-Math.PI/2;ring.position.copy(mh.position);ring.position.y=0.049;scene.add(ring);});}
+var poleMat=new THREE.MeshLambertMaterial({color:0x37474f});
+for(var px=-440;px<=300;px+=55){var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.18,7.5),poleMat);
+ pole.position.set(px,3.75,0);pole.castShadow=true;scene.add(pole);
+ var arm=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,8.4),poleMat);arm.position.set(px,7.2,0);scene.add(arm);}
+[-3.4,3.4].forEach(function(z){var wire=new THREE.Mesh(new THREE.BoxGeometry(760,0.05,0.05),poleMat);
+ wire.position.set(-70,6.9,z);scene.add(wire);});
+
+// ---------- Buildings (north) + signs ----------
+var winTex=canvasTex(128,256,function(g){g.fillStyle="#cfd6dd";g.fillRect(0,0,128,256);
+ for(var y=8;y<248;y+=18)for(var x=8;x<120;x+=18){g.fillStyle=Math.random()<.25?"#ffe9a8":"#33506e";g.fillRect(x,y,12,12)}});
+var bColors=[0xd8cfc0,0xb9c9d6,0xe3b7a0,0xa8c3a0,0xd6c7e0,0xf0e0b6];
+for(var bx=-470;bx<330;bx+=rand(20,30)){[-1,1].forEach(function(side){
+ if(Math.random()<0.12)return;
+ var h=rand(18,68),w=rand(14,22),d=rand(14,20);
+ var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+  new THREE.MeshLambertMaterial({map:winTex,color:pick(bColors)}));
+ b.position.set(bx+rand(-3,3),h/2,side*rand(19,27));b.castShadow=true;b.receiveShadow=true;scene.add(b);});}
+function textSign(text,bg,fg){return canvasTex(512,128,function(g){
+ g.fillStyle=bg;g.fillRect(0,0,512,128);g.fillStyle=fg;g.font="bold 58px sans-serif";
+ g.textAlign="center";g.textBaseline="middle";g.fillText(text,256,68);});}
+var shopSigns=[["茶餐廳","#c62828"],["藥房","#147a4d"],["便利店","#1565c0"],["麵包店","#ef6c00"],["書局","#4527a0"],["咖啡","#4e342e"],["酒樓","#ad1457"],["銀行","#00695c"]];
+shopSigns.forEach(function(s,i){var m=new THREE.Mesh(new THREE.PlaneGeometry(11,2.75),
+ new THREE.MeshBasicMaterial({map:textSign(s[0],s[1],"#fff")}));
+ var side=i%2?1:-1;m.position.set(-420+i*95,6.5,side*13.6);m.rotation.y=side>0?Math.PI:0;scene.add(m);});
+[["慢駛 SLOW",0.55],["急彎 SHARP BEND",0.66],["避車處 PASSING BAY",0.76],["小心落斜",0.86]].forEach(function(s){
+ var smp=samples[Math.floor(s[1]*SAMPLES)];
+ var sign=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1.35),
+  new THREE.MeshBasicMaterial({map:textSign(s[0],"#f9a825","#212121"),side:THREE.DoubleSide}));
+ sign.position.set(smp.p.x+smp.n.x*9.5,2.6,smp.p.z+smp.n.z*9.5);
+ sign.rotation.y=Math.atan2(smp.tg.x,smp.tg.z)+Math.PI;scene.add(sign);
+ var sp=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,2.6),poleMat);
+ sp.position.set(sign.position.x,1.3,sign.position.z);scene.add(sp);});
+
+// ---------- South hills + passing bays ----------
+var hillMat=new THREE.MeshLambertMaterial({color:0x4a7a44});
+var hillMat2=new THREE.MeshLambertMaterial({color:0x5d9153});
+for(var hi=0;hi<46;hi++){var t=rand(0.42,1),smp2=samples[Math.floor(t*SAMPLES)];
+ var side2=Math.random()<0.72?-1:1,off=rand(34,150);
+ var hillH=rand(34,95);
+ var hill=new THREE.Mesh(new THREE.ConeGeometry(rand(38,95),hillH,7),Math.random()<.5?hillMat:hillMat2);
+ hill.position.set(smp2.p.x+smp2.n.x*off*side2,hillH/2-3,smp2.p.z+smp2.n.z*off*side2);
+ hill.castShadow=true;scene.add(hill);}
+for(var ti=0;ti<130;ti++){var tt=rand(0.4,1),ts=samples[Math.floor(tt*SAMPLES)],tside=Math.random()<.5?-1:1,toff=rand(12,30);
+ var trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.3,2.4),new THREE.MeshLambertMaterial({color:0x5d4037}));
+ trunk.position.set(ts.p.x+ts.n.x*toff*tside,1.2,ts.p.z+ts.n.z*toff*tside);scene.add(trunk);
+ var crown=new THREE.Mesh(new THREE.SphereGeometry(rand(1.8,3),8,6),hillMat2);
+ crown.position.set(trunk.position.x,rand(3.6,4.6),trunk.position.z);crown.castShadow=true;scene.add(crown);}
+[0.6,0.72,0.84,0.94].forEach(function(bt){
+ var c=samples[Math.floor(bt*SAMPLES)];
+ var bay=new THREE.Mesh(new THREE.BoxGeometry(26,0.06,5.5),new THREE.MeshLambertMaterial({map:asphaltTex}));
+ bay.position.set(c.p.x+c.n.x*9.2,0.03,c.p.z+c.n.z*9.2);
+ bay.rotation.y=Math.atan2(c.tg.x,c.tg.z)-Math.PI/2;bay.receiveShadow=true;scene.add(bay);});
+
+// ---------- Traffic lights (north intersections) ----------
+var lights=[];
+[-300,-120,60,240].forEach(function(lx,li){
+ var grp=new THREE.Group();grp.position.set(lx,0,-9.2);
+ var p=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.16,5.6),poleMat);p.position.y=2.8;p.castShadow=true;grp.add(p);
+ var boxm=new THREE.Mesh(new THREE.BoxGeometry(0.62,1.7,0.5),new THREE.MeshLambertMaterial({color:0x212121}));
+ boxm.position.y=5.1;grp.add(boxm);
+ var lamps={};
+ [["red",0xff2d2d,5.62],["amber",0xffb300,5.1],["green",0x2ee66b,4.58]].forEach(function(L){
+  var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.19,12,10),
+   new THREE.MeshBasicMaterial({color:0x333333}));
+  lamp.position.set(0,L[2],0.28);grp.add(lamp);lamps[L[0]]={mesh:lamp,on:L[1]};});
+ grp.rotation.y=Math.PI;scene.add(grp);
+ var cross=new THREE.Mesh(new THREE.BoxGeometry(13,0.03,44),new THREE.MeshLambertMaterial({map:asphaltTex}));
+ cross.position.set(lx,0.015,0);cross.receiveShadow=true;scene.add(cross);
+ lights.push({x:lx,phase:li*3.1,lamps:lamps,state:"green",prevBusX:null});});
+function lightState(L,time){var cyc=(time+L.phase)%14;
+ return cyc<6?"green":(cyc<7.5?"amber":"red");}
+
+// ---------- Vehicle builders ----------
+function box(w,h,d,color,x,y,z,parent){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+ new THREE.MeshLambertMaterial({color:color}));m.position.set(x,y,z);m.castShadow=true;
+ if(parent)parent.add(m);return m;}
+function wheel(r,parent,x,y,z){var w=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.42,16),
+ new THREE.MeshLambertMaterial({color:0x16181c}));w.rotation.z=Math.PI/2;w.position.set(x,y,z);
+ w.castShadow=true;parent.add(w);return w;}
+
+var bus=new THREE.Group();bus.rotation.order="YXZ";scene.add(bus);
+var busBody=new THREE.Group();bus.add(busBody);
+box(2.55,1.55,11,0xc62828,0,1.35,0,busBody);
+box(2.55,1.5,11,0xf3e5cf,0,2.9,0,busBody);
+box(2.6,0.28,11.05,0xc62828,0,3.78,0,busBody);
+box(2.35,0.95,0.12,0x18324a,0,3.05,5.52,busBody);
+box(2.35,1.05,0.12,0x18324a,0,1.62,5.52,busBody);
+[-1,1].forEach(function(s){box(0.1,0.8,9.6,0x18324a,s*1.29,3.05,-0.2,busBody);
+ box(0.1,0.8,9.6,0x18324a,s*1.29,1.62,-0.2,busBody);});
+var destSign=new THREE.Mesh(new THREE.PlaneGeometry(2.2,0.55),
+ new THREE.MeshBasicMaterial({map:textSign("6 赤柱","#111","#ffb300")}));
+destSign.position.set(0,2.32,5.58);busBody.add(destSign);
+var doorMesh=box(0.12,2.1,1.5,0x37474f,1.3,1.45,3.6,busBody);
+[-0.85,0.85].forEach(function(x){var hl=new THREE.Mesh(new THREE.CircleGeometry(0.22,12),
+ new THREE.MeshBasicMaterial({color:0xfff6c9}));hl.position.set(x,0.85,5.56);busBody.add(hl);});
+var busWheels=[wheel(0.52,bus,-1.15,0.52,3.7),wheel(0.52,bus,1.15,0.52,3.7),
+ wheel(0.52,bus,-1.15,0.52,-3.4),wheel(0.52,bus,1.15,0.52,-3.4)];
+var dash=box(2.3,0.5,0.7,0x263238,0,1.55,4.9,busBody);
+var steeringWheel=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.05,8,20),
+ new THREE.MeshLambertMaterial({color:0x111111}));
+steeringWheel.position.set(-0.62,1.85,4.55);steeringWheel.rotation.x=-0.5;busBody.add(steeringWheel);
+
+function makeTram(){var g=new THREE.Group();
+ box(2.3,1.7,9.5,0x1b7a43,0,1.55,0,g);box(2.3,1.6,9.5,0x22965a,0,3.2,0,g);
+ box(2.36,0.24,9.56,0xf3e5cf,0,4.1,0,g);
+ [-1,1].forEach(function(s){box(0.1,0.85,8.6,0x18324a,s*1.16,3.3,0,g);
+  box(0.1,0.85,8.6,0x18324a,s*1.16,1.75,0,g);});
+ box(2.0,0.9,0.12,0x18324a,0,3.3,4.78,g);box(2.0,0.9,0.12,0x18324a,0,1.75,4.78,g);
+ var pant=box(0.08,1.6,0.08,0x333333,0,4.9,0,g);pant.rotation.x=0.5;
+ wheel(0.42,g,-0.95,0.42,3.2);wheel(0.42,g,0.95,0.42,3.2);
+ wheel(0.42,g,-0.95,0.42,-3.2);wheel(0.42,g,0.95,0.42,-3.2);
+ scene.add(g);return g;}
+var tram=makeTram(),tramX=-380,tramDir=1,tramSpeed=11;
+
+function makeCar(color,isTaxi){var g=new THREE.Group();
+ box(1.8,0.62,4.3,color,0,0.62,0,g);box(1.66,0.58,2.2,0x18324a,0,1.18,-0.15,g);
+ if(isTaxi)box(0.7,0.28,0.4,0xffffff,0,1.62,-0.15,g);
+ wheel(0.34,g,-0.82,0.34,1.45);wheel(0.34,g,0.82,0.34,1.45);
+ wheel(0.34,g,-0.82,0.34,-1.45);wheel(0.34,g,0.82,0.34,-1.45);
+ scene.add(g);return g;}
+var cars=[];
+for(var ci=0;ci<9;ci++){var taxi=ci%3===0;
+ cars.push({mesh:makeCar(taxi?0xd32f2f:pick([0xeceff1,0x90a4ae,0x1565c0,0x212121,0xf9a825]),taxi),
+  t:Math.random(),dir:ci%2?1:-1,speed:rand(8,14),taxi:taxi});}
+
+// ---------- Stops ----------
+var stopGroup=new THREE.Group();scene.add(stopGroup);
+var stops=[];
+function buildStops(routeKey){
+ while(stopGroup.children.length)stopGroup.remove(stopGroup.children[0]);
+ stops=[];
+ var names=ROUTES[routeKey].stops;
+ names.forEach(function(name,i){
+  var t=0.03+(0.94)*(i/(names.length-1));
+  var s=samples[Math.floor(t*SAMPLES)];
+  var px=s.p.x+s.n.x*9.6,pz=s.p.z+s.n.z*9.6;
+  var grp=new THREE.Group();grp.position.set(px,0,pz);
+  grp.rotation.y=Math.atan2(s.tg.x,s.tg.z);
+  box(1.8,0.14,7,0x37474f,0,2.7,0,grp);
+  [-3.2,3.2].forEach(function(z){box(0.12,2.7,0.12,0x607d8b,-0.7,1.35,z,grp);});
+  box(0.1,1.1,6.4,0x9fc3dd,0.85,1.4,0,grp);
+  var sign=new THREE.Mesh(new THREE.PlaneGeometry(4.6,1.15),
+   new THREE.MeshBasicMaterial({map:textSign(routeKey+" "+name,"#c62828","#ffffff"),side:THREE.DoubleSide}));
+  sign.position.set(0,3.5,0);sign.rotation.y=Math.PI/2;grp.add(sign);
+  var waiting=[];
+  var nWait=i===names.length-1?0:Math.floor(rand(3,11));
+  for(var k=0;k<nWait;k++){var person=new THREE.Group();
+   var body=new THREE.Mesh(new THREE.CylinderGeometry(0.21,0.26,0.95,8),
+    new THREE.MeshLambertMaterial({color:pick([0xef6c00,0x1565c0,0xad1457,0x2e7d32,0x6a1b9a,0xf9a825])}));
+   body.position.y=0.85;body.castShadow=true;person.add(body);
+   var head=new THREE.Mesh(new THREE.SphereGeometry(0.21,10,8),
+    new THREE.MeshLambertMaterial({color:0xf2c49b}));head.position.y=1.58;person.add(head);
+   person.position.set(rand(-0.5,0.5),0,rand(-2.8,2.8));grp.add(person);waiting.push(person);}
+  stopGroup.add(grp);
+  stops.push({name:name,t:t,pos:new THREE.Vector3(s.p.x,0,s.p.z),waiting:waiting,done:false,grp:grp});
+ });
+}
+
+// ---------- Rain ----------
+var rainGeo=new THREE.BufferGeometry(),rainPos=new Float32Array(1500*3);
+for(var ri=0;ri<1500;ri++){rainPos[ri*3]=rand(-60,60);rainPos[ri*3+1]=rand(0,45);rainPos[ri*3+2]=rand(-60,60);}
+rainGeo.setAttribute("position",new THREE.BufferAttribute(rainPos,3));
+var rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbcd9f5,size:0.35,transparent:true,opacity:0.75}));
+rain.visible=false;scene.add(rain);
+
+// ---------- Game state ----------
+var G={playing:false,route:"6",weather:"sunny",speed:0,heading:Math.PI/2,steer:0,
+ door:false,handbrake:false,view:0,pax:0,shards:0,nextStop:0,
+ complaints:0,cool:{},time:0,finished:false};
+var totalShards=parseInt(localStorage.getItem("hkbus3d_shards")||"0",10)||0;
+$("menuShards").textContent="✨ 累計 Sunshards："+totalShards;
+var keys={};
+addEventListener("keydown",function(e){keys[e.key.toLowerCase()]=true;
+ if(["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(e.key.toLowerCase())>=0)e.preventDefault();
+ if(!G.playing)return;
+ if(e.key.toLowerCase()==="k")toggleDoor();
+ if(e.key.toLowerCase()==="p")togglePark();
+ if(e.key.toLowerCase()==="c")toggleView();});
+addEventListener("keyup",function(e){keys[e.key.toLowerCase()]=false});
+function hold(id,key){var el=$(id);
+ var on=function(e){e.preventDefault();keys[key]=true},off=function(e){e.preventDefault();keys[key]=false};
+ el.addEventListener("touchstart",on,{passive:false});el.addEventListener("touchend",off);
+ el.addEventListener("mousedown",on);el.addEventListener("mouseup",off);el.addEventListener("mouseleave",off);}
+hold("btnGas","w");hold("btnBrake","s");hold("btnLeft","a");hold("btnRight","d");
+
+function feed(msg,cls){var d=document.createElement("div");d.className=cls||"";d.textContent=msg;
+ var f=$("feed");f.insertBefore(d,f.firstChild);
+ while(f.children.length>7)f.removeChild(f.lastChild);}
+function complain(key,msg,penalty){
+ if(G.cool[key]&&G.time-G.cool[key]<8)return;G.cool[key]=G.time;G.complaints++;
+ feed("😠 投訴："+msg+"（-"+penalty+"✨）","bad");
+ G.shards=Math.max(0,G.shards-penalty);}
+function toggleDoor(){
+ if(Math.abs(G.speed)>0.6){feed("⚠️ 行緊車唔可以開門！","warn");return;}
+ G.door=!G.door;doorMesh.position.z=G.door?2.55:3.6;
+ feed(G.door?"🚪 車門打開":"🚪 車門關閉");
+ if(G.door)serveStop();}
+function togglePark(){G.handbrake=!G.handbrake;feed(G.handbrake?"🅿️ 手掣拉起":"🅿️ 手掣放低");}
+function toggleView(){G.view=(G.view+1)%2;feed(G.view?"🎥 駕駛室視角":"🎥 追車視角");}
+$("btnDoor").onclick=toggleDoor;$("btnPark").onclick=togglePark;$("btnView").onclick=toggleView;
+
+function serveStop(){
+ var st=stops[G.nextStop];if(!st)return;
+ var d=bus.position.distanceTo(st.pos);
+ if(d>26){feed("ℹ️ 未到站，附近冇站牌。");return;}
+ var alight=G.nextStop===stops.length-1?G.pax:Math.min(G.pax,Math.floor(rand(0,Math.max(1,G.pax*0.5))));
+ var board=st.waiting.length;
+ G.pax=Math.max(0,G.pax-alight)+board;
+ st.waiting.forEach(function(p){p.visible=false});st.waiting=[];
+ var earn=board*3+10;G.shards+=earn;
+ feed("🛑 "+st.name+"：落 "+alight+" 人、上 "+board+" 人（+"+earn+"✨）","good");
+ st.done=true;G.nextStop++;
+ if(G.nextStop>=stops.length&&!G.finished){G.finished=true;
+  totalShards+=G.shards;localStorage.setItem("hkbus3d_shards",String(totalShards));
+  feed("🏁 到達總站！今程 ✨"+G.shards+"，投訴 "+G.complaints+" 宗。累計 ✨"+totalShards,"good");
+  feed("重新整理頁面再揀路線。","warn");}
+}
+
+$("startBtn").onclick=function(){
+ G.route=$("routeSel").value;G.weather=$("weatherSel").value;
+ buildStops(G.route);
+ destSign.material.map=textSign(G.route+" "+ROUTES[G.route].stops[ROUTES[G.route].stops.length-1].split("（")[0],"#111","#ffb300");
+ destSign.material.needsUpdate=true;
+ if(G.weather==="rain"){scene.background.set(0x5d7183);scene.fog.color.set(0x6d8091);
+  scene.fog.near=60;scene.fog.far=420;rain.visible=true;sun.intensity=0.55;}
+ else if(G.weather==="fog"){scene.background.set(0xc4ccd2);scene.fog.color.set(0xc4ccd2);
+  scene.fog.near=12;scene.fog.far=150;rain.visible=false;sun.intensity=0.7;}
+ else{scene.background.set(0x87b5d6);scene.fog.color.set(0x9fc3dd);
+  scene.fog.near=180;scene.fog.far=900;rain.visible=false;sun.intensity=1.05;}
+ var s0=samples[Math.floor(stops[0].t*SAMPLES)];
+ bus.position.set(s0.p.x+s0.n.x*3.6,0,s0.p.z+s0.n.z*3.6);
+ G.heading=Math.atan2(s0.tg.x,s0.tg.z);G.speed=0;G.pax=0;G.shards=0;G.nextStop=0;
+ G.complaints=0;G.finished=false;G.door=false;G.handbrake=false;G.playing=true;
+ $("menu").classList.add("hide");
+ ["hud","feed","touch","topbtns"].forEach(function(id){$(id).classList.remove("hide")});
+ $("routeName").textContent=ROUTES[G.route].name;
+ feed("🚌 出發！去第一站開門上客："+stops[0].name,"good");
+ feed("W 油門 · A/D 轉向 · K 車門 · C 視角","warn");
+};
+
+// ---------- Main loop ----------
+var clock=new THREE.Clock(),camPos=new THREE.Vector3(-480,14,30);
+function animate(){requestAnimationFrame(animate);
+ var dt=Math.min(clock.getDelta(),0.05);G.time+=dt;
+ var grip=G.weather==="rain"?0.72:1;
+ if(G.playing){
+  var gas=(keys["w"]||keys["arrowup"])?1:0, brake=(keys["s"]||keys["arrowdown"])?1:0;
+  var left=(keys["a"]||keys["arrowleft"])?1:0, right=(keys["d"]||keys["arrowright"])?1:0;
+  var prevSpeed=G.speed;
+  if(G.door)gas=0;
+  if(gas&&!G.handbrake)G.speed+=7.5*grip*dt*(1-Math.max(0,G.speed)/30);
+  if(brake){if(G.speed>0.4)G.speed-=11*grip*dt;else if(!G.handbrake)G.speed=Math.max(G.speed-4*dt,-5);}
+  if(G.handbrake)G.speed-=G.speed*Math.min(1,3.2*dt);
+  G.speed-=G.speed*0.22*dt;
+  if(Math.abs(G.speed)<0.05&&!gas&&!brake)G.speed=0;
+  var steerTarget=(left-right)*0.62;
+  G.steer+=(steerTarget-G.steer)*Math.min(1,7*dt);
+  var steerEffect=G.steer*clamp(Math.abs(G.speed)/9,0,1)*0.62*(G.speed<0?-1:1);
+  G.heading+=steerEffect*dt*(G.weather==="rain"?0.85:1);
+  var near=nearestSample(bus.position);
+  var offRoad=near.dist>9.5;
+  if(offRoad)G.speed-=G.speed*1.6*dt;
+  bus.position.x+=Math.sin(G.heading)*G.speed*dt;
+  bus.position.z+=Math.cos(G.heading)*G.speed*dt;
+  bus.position.x=clamp(bus.position.x,-620,620);bus.position.z=clamp(bus.position.z,-160,820);
+  bus.rotation.y=G.heading;
+  var roll=clamp(-steerEffect*G.speed*0.011,-0.14,0.14);
+  busBody.rotation.z+=(roll-busBody.rotation.z)*Math.min(1,5*dt);
+  busBody.rotation.x=clamp((prevSpeed-G.speed)*0.006,-0.05,0.07);
+  steeringWheel.rotation.z=-G.steer*2.2;
+  busWheels.forEach(function(w){w.rotation.x+=G.speed*dt/0.52});
+  var kmh=Math.abs(G.speed)*3.6;
+  if(kmh>70)complain("speed","超速 "+Math.round(kmh)+" km/h！限速 70",8);
+  var decel=(prevSpeed-G.speed)/Math.max(dt,0.001);
+  if(decel>8.5&&prevSpeed>6)complain("brake","急煞車，乘客仆親！",6);
+  var standing=Math.max(0,G.pax-40);
+  if(standing>45)complain("stand","企位 "+standing+" 人，太擠迫！",6);
+  if(Math.abs(roll)>0.105&&kmh>28)complain("roll","轉彎太快，車身傾側得好勁！",5);
+  var st=stops[G.nextStop];
+  if(st&&near.s.t>st.t+0.012&&!st.done){st.done=true;G.nextStop++;
+   complain("miss"+st.name,"飛站！冇停「"+st.name+"」",12);}
+  lights.forEach(function(L){
+   if(bus.position.z>-14&&bus.position.z<14&&L.prevBusX!==null){
+    if((L.prevBusX-L.x)*(bus.position.x-L.x)<0&&Math.abs(G.speed)>4&&lightState(L,G.time)==="red")
+     complain("red"+L.x,"衝紅燈！",15);}
+   L.prevBusX=bus.position.x;});
+  $("speed").textContent=Math.round(kmh);
+  $("gear").textContent=G.speed<-0.3?"R":(G.handbrake?"P":"D");
+  $("pax").textContent=G.pax;$("stand").textContent=standing;$("shards").textContent=G.shards;
+  if(st){$("nextStop").textContent=st.name;
+   $("stopDist").textContent="("+Math.round(bus.position.distanceTo(st.pos))+"m)";}
+  else{$("nextStop").textContent="總站到達 🏁";$("stopDist").textContent="";}
+  $("stateLine").textContent=(G.door?"🚪 門開緊 ":"")+(G.handbrake?"🅿️ 手掣 ":"")+
+   (offRoad?"⚠️ 離開路面 ":"")+(G.weather==="rain"?"🌧️ 路面濕滑":G.weather==="fog"?"🌫️ 大霧慢駛":"");
+ }
+ tramX+=tramDir*tramSpeed*dt;
+ if(tramX>290){tramX=290;tramDir=-1}if(tramX<-440){tramX=-440;tramDir=1}
+ tram.position.set(tramX,0,tramDir>0?-3.4:3.4);
+ tram.rotation.y=tramDir>0?Math.PI/2:-Math.PI/2;
+ if(G.playing&&bus.position.distanceTo(tram.position)<8.5&&Math.abs(G.speed)>1)
+  complain("tramhit","撞到電車！",20);
+ cars.forEach(function(car,idx){
+  car.t+=car.dir*car.speed*dt/roadLen;
+  if(car.t>0.995){car.t=0.995;car.dir=-1}if(car.t<0.005){car.t=0.005;car.dir=1}
+  var s=samples[Math.floor(car.t*SAMPLES)],lane=car.dir>0?3.6:-3.6;
+  car.mesh.position.set(s.p.x+s.n.x*lane,0,s.p.z+s.n.z*lane);
+  car.mesh.rotation.y=Math.atan2(s.tg.x*car.dir,s.tg.z*car.dir);
+  if(G.playing&&bus.position.distanceTo(car.mesh.position)<5.6&&Math.abs(G.speed)>1)
+   complain("carhit"+idx,car.taxi?"撞到的士！":"撞到私家車！",15);
+ });
+ lights.forEach(function(L){var stt=lightState(L,G.time);L.state=stt;
+  ["red","amber","green"].forEach(function(k){
+   L.lamps[k].mesh.material.color.setHex(k===stt?L.lamps[k].on:0x333333);});});
+ if(rain.visible){rain.position.set(bus.position.x,0,bus.position.z);
+  var arr=rainGeo.attributes.position.array;
+  for(var i=0;i<1500;i++){arr[i*3+1]-=38*dt;if(arr[i*3+1]<0)arr[i*3+1]=45;}
+  rainGeo.attributes.position.needsUpdate=true;}
+ if(G.playing&&G.view===1){
+  var eye=new THREE.Vector3(-0.62,2.15,4.2).applyAxisAngle(new THREE.Vector3(0,1,0),G.heading);
+  camera.position.copy(bus.position).add(eye);
+  var look=new THREE.Vector3(Math.sin(G.heading)*40,1.9,Math.cos(G.heading)*40);
+  camera.lookAt(bus.position.clone().add(look));
+ }else{
+  var back=G.playing?17:34,up=G.playing?7.5:13;
+  var target=new THREE.Vector3(
+   bus.position.x-Math.sin(G.heading)*back,up,
+   bus.position.z-Math.cos(G.heading)*back);
+  camPos.lerp(target,Math.min(1,(G.playing?3.2:0.8)*dt));
+  camera.position.copy(camPos);
+  camera.lookAt(bus.position.x,2.4,bus.position.z);
+ }
+ sun.position.set(bus.position.x+180,320,bus.position.z+120);
+ sun.target.position.copy(bus.position);
+ renderer.render(scene,camera);
+}
+bus.position.set(-420,0,3.6);G.heading=Math.PI/2;bus.rotation.y=G.heading;
+buildStops("6");
+animate();
+</script></body></html>
