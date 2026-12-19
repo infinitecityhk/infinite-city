@@ -107,7 +107,7 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 </div>
 <div id="giftRow"><input id="giftCode" maxlength="32" placeholder="輸入禮包碼" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="giftBtn">兌換</button></div>
 <p id="giftMsg" role="status"></p>
-<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制，但經驗／金幣／跌裝有額外獎勵；全套神話最多越 10 級，+11 起打唔贏<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、B 背包、F 拾取</p></div>
+<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵；全套神話最多越 10 級，+11 起打唔贏<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、B 背包、F 拾取</p></div>
 <div id="smeltFx"><div class="flame">🔥</div></div>
 <div id="bag">
 <div id="bagTop"><div class="res" id="res"></div><h2>背包</h2><button id="closeBag">關閉</button></div>
@@ -462,7 +462,7 @@ let hit=false;
 if(mode==='arena'&&arena.opp){const dx=arena.opp.sx-P.x;
 if(Math.sign(dx)===P.lockFace&&Math.abs(dx)<ST.range+24&&Math.abs(arena.opp.sy-P.y)<80){
 const crit=Math.random()*100<ST.crit;
-const d=Math.round(ST.atk*(crit?ST.critDmg/100:1)*rnd(.9,1.1));
+const d=Math.max(1,Math.round(ST.atk*(crit?ST.critDmg/100:1)*rnd(.9,1.1)*dealtFactor(arena.opp.lv))); // 擂台同野外一樣：打高級對手傷害每高1級×0.955，超過+10再×0.82/級
 arenaHit(d,crit,false);hit=true}}
 for(const e of enemies){const dx=e.x-P.x;
 if(Math.sign(dx)===P.lockFace&&Math.abs(dx)<ST.range+18*e.scale&&Math.abs(e.y-P.y)<76){
@@ -479,7 +479,7 @@ function doDodge(){if(P.dodgeCD>0)return;P.dodgeT=.3;P.dodgeCD=ST.dodgeCDMax;
 P.vx=(P.atkT>0?P.lockFace:P.face)*560;burst(P.x,P.y-30,'#8cf',8)}
 function doUlt(){if(P.ultCD>0)return;P.ultCD=ST.ultCDMax;shake=9;msg('大招・城牆斬！');
 if(mode==='arena'&&arena.opp&&Math.abs(arena.opp.sx-P.x)<235&&Math.abs(arena.opp.sy-P.y)<90)
-arenaHit(Math.round(ST.atk*3.2),false,true);
+arenaHit(Math.max(1,Math.round(ST.atk*3.2*dealtFactor(arena.opp.lv))),false,true); // 大招同樣受等級壓制
 for(const e of enemies){if(Math.abs(e.x-P.x)<235){
 const d=Math.max(1,Math.round(ST.atk*3.2*dealtFactor(e.lv)));e.hp-=d;e.hurtT=.25;
 e.kb=Math.sign(e.x-P.x||1)*(e.kind==='boss'?130:e.kind==='elite'?420:620);
@@ -735,7 +735,7 @@ document.getElementById('hpfill').style.width=Math.max(0,P.hp/ST.maxhp*100)+'%';
 const need=Math.round(100*Math.pow(S.lv,1.35));
 document.getElementById('xpfill').style.width=(S.xp/need*100)+'%';
 document.getElementById('info').innerHTML='Lv.'+S.lv+'　HP '+Math.ceil(P.hp)+'/'+ST.maxhp+
-(mode==='arena'?'<br>擂台第 '+S.floor+' 層・對手 '+(arena.opp?arena.opp.name:'…')
+(mode==='arena'?'<br>擂台第 '+S.floor+' 層・對手 '+(arena.opp?arena.opp.name+' Lv.'+(arena.opp.lv||'?'):'…')
 :'<br>擊殺 '+S.kills+'　金幣 '+S.coins+'　石 '+S.stones);
 const atkEl=document.getElementById('atk');
 atkEl.classList.toggle('cd',P.atkT>0||P.atkCD>0);
@@ -831,7 +831,7 @@ ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(o.sx-32,o.sy-132,64,9);
 ctx.fillStyle='#e33';ctx.fillRect(o.sx-32,o.sy-132,64*Math.max(0,o.hp/o.maxhp),9);
 ctx.fillStyle='#ffd23f';ctx.font='900 14px system-ui';ctx.textAlign='center';
 ctx.strokeStyle='#000';ctx.lineWidth=3;
-ctx.strokeText(o.name+' Lv.'+o.lv,o.sx,o.sy-140);ctx.fillText(o.name+' Lv.'+o.lv,o.sx,o.sy-140)}
+ctx.strokeText(o.name+' Lv.'+(o.lv||'?'),o.sx,o.sy-140);ctx.fillText(o.name+' Lv.'+(o.lv||'?'),o.sx,o.sy-140)}
 if(P.dodgeT>0){ctx.globalAlpha=.35;
 drawFigure(P.x-(mode==='arena'?0:camX)-P.face*34,P.y,P.face,P.run,0,0,'player',1,wq);ctx.globalAlpha=1}
 drawFigure(P.x-(mode==='arena'?0:camX),P.y,P.atkT>0?P.lockFace:P.face,P.run,P.atkT,P.hurtT,'player',1,wq);
@@ -853,7 +853,8 @@ P.x=innerWidth/2;P.y=GROUND();draw();showDrop();
 
 /* ===== 百層擂台：真人即時 PvP（Firestore 同步，唔係電腦／快照對手） =====
    配對：players 集合做在線 presence（欄位啱現有 Rules）→ 搵到另一位真人
-   對戰：arena 集合寫 match + 雙方狀態（位置／血量／出招）。現有 Rules 只准
+   對戰：arena 集合寫 match + 雙方狀態（位置／血量／出招／等級 lv，等級壓制同野外：
+   打高級對手 dealtFactor、受高級對手攻擊 takenFactor，唔雙重計）。現有 Rules 只准
    name/floor/wins/updatedAt，呢啲寫入會 403，要管理員更新 Rules（見擂台頁）
    先打到。Firestore 輪詢同步約 150–500ms 延遲，係休閒即時，唔係電競級。 */
 const FIREBASE_CONFIG={"apiKey": "AIzaSyDZrWAoHxHRKX5c9eYQlCLMTYi8xa61ljE", "appId": "1:760393301633:web:0dbed18223035c25c85780", "authDomain": "infinite-city-game.firebaseapp.com", "messagingSenderId": "760393301633", "projectId": "infinite-city-game", "storageBucket": "infinite-city-game.firebasestorage.app"};
@@ -938,6 +939,7 @@ document.getElementById('arenaName').value=S.name||'';
 document.getElementById('rulesText').textContent=ARENA_RULES;
 arenaStatus('真人即時對戰：配對另一位在線玩家，唔係打電腦。<br>'+
 '你而家第 <b>'+S.floor+'</b> 層・勝 '+S.wins+' 場・Lv.'+S.lv+'<br>'+
+'等級壓制同野外一樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重。<br>'+
 (arenaOpenNow()?'🟢 正式擂台開放中（20:00–21:00），贏升 1 層、輸跌 1 層。'
 :'⚪ 而家唔係擂台時段（每晚 20:00–21:00 香港時間）。可以用「測試配對」同朋友試打，唔計層數。'));
 loadBoard();
@@ -1012,7 +1014,7 @@ function startArenaMatch(oppInfo){
 mode='arena';arena.queue=false;markUnavailable();arena.finished=false;arena.seenHitSeq=0;
 arena.hitSeq=0;arena.lastHitDmg=0;arena.syncT=0;arena.pollT=0;
 arena.lastOppSeen=Date.now();
-arena.opp={name:String(oppInfo.name||'無名武者'),lv:1,hp:100,maxhp:100,face:-1,
+arena.opp={name:String(oppInfo.name||'無名武者'),lv:oppInfo.lv||0,hp:100,maxhp:100,face:-1, // lv=0 未同步（第一次 poll 後由對手 arena 狀態 st.lv 更新）；壓制計法將 0 當同級，唔會誤當 Lv.1
 sx:W*0.75,sy:GROUND(),tx:W*0.75,ty:GROUND(),run:0,atkT:0,hurtT:0,weaponQ:0};
 document.getElementById('arena').style.display='none';document.body.classList.remove('menu');
 document.getElementById('start').style.display='none';closeBagFn();
@@ -1064,7 +1066,7 @@ o.name=st.name||o.name;o.lv=st.lv||1;o.hp=st.hp;o.maxhp=st.maxhp||100;
 o.tx=(st.x||500)/1000*W;o.ty=GROUND()-(st.yOff||0);o.face=st.face||-1;
 o.run=st.run||0;o.atkT=st.atkT||0;o.hurtT=st.hurtT||0;o.weaponQ=st.weaponQ||0;
 if(st.hitSeq>arena.seenHitSeq){arena.seenHitSeq=st.hitSeq;
-if(st.hitDmg>0&&P.dodgeT<=0){P.kb=(st.face||1)*(st.hitUlt?520:320);P.kbT=.22;hurtPlayer(st.hitDmg)}}
+if(st.hitDmg>0&&P.dodgeT<=0){P.kb=(st.face||1)*(st.hitUlt?520:320);P.kbT=.22;hurtPlayer(st.hitDmg,st.lv||o.lv)}} // 受高級對手攻擊：受傷每高1級×1.045，超過+10再×1.18/級（對手等級由 arena 同步 st.lv）
 if(st.hp<=0)arenaEnd(true,'對手血量歸零');
 }).catch(()=>{})}
 if(Date.now()-arena.lastOppSeen>12000&&Date.now()-arena.startedAt>0)
@@ -1080,5 +1082,5 @@ document.getElementById('copyRulesBtn').onclick=async()=>{
 try{await navigator.clipboard.writeText(ARENA_RULES);arenaStatus('✓ Rules 已複製，貼去 Firebase Console → Firestore → Rules → 發布。')}
 catch(e){prompt('複製呢段 Rules：',ARENA_RULES)}};
 
-window.__ic={lvPow,levelDiff,dealtFactor,takenFactor,overBonus,dropBonus,WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,unequip,enhanceEquipped,enhanceItem,renderBag};
+window.__ic={lvPow,levelDiff,dealtFactor,takenFactor,overBonus,dropBonus,WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,myArenaState,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,unequip,enhanceEquipped,enhanceItem,renderBag};
 </script></body></html>
