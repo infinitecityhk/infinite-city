@@ -9,9 +9,9 @@ header{padding:8px 10px;background:#fff8;display:flex;gap:8px;align-items:center
 main{padding:8px;max-width:1100px;margin:auto}canvas{width:100%;height:56vh;background:linear-gradient(#8ec9ee,#dff3ff 55%,#7db8d8);border-radius:12px;touch-action:none;display:block}
 .panel{background:#fff;border-radius:12px;padding:10px;margin-top:8px}button,select{font-size:15px;padding:9px 11px;border-radius:9px;border:1px solid #9db8c9;background:#fff;margin:3px}button.primary{background:#1769aa;color:#fff;border:0}button.warn{background:#fff3cd}button.on{background:#17324a;color:#fff}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.small{font-size:13px;color:#456}.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.card{background:#fff;border-radius:16px;padding:18px;max-width:560px;width:100%;max-height:88vh;overflow:auto}
-#msg{font-weight:700;min-height:24px}.villager{font-size:28px}
+#msg{font-weight:700;min-height:24px}.villager{display:flex;flex-direction:column;align-items:center;gap:2px;background:#f4f9fc}.villager small{color:#456}
 </style></head><body>
-<header><h1>🌉 造橋老闆</h1><span id="lvl"></span><div class="bar"><i id="budgetBar"></i></div><span id="budgetTxt"></span><span id="pocket"></span></header>
+<header><h1> 造橋老闆</h1><span id="lvl"></span><div class="bar"><i id="budgetBar"></i></div><span id="budgetTxt"></span><span id="pocket"></span></header>
 <main>
 <canvas id="cv" width="1000" height="560"></canvas>
 <div class="panel">
@@ -19,14 +19,14 @@ main{padding:8px;max-width:1100px;margin:auto}canvas{width:100%;height:56vh;back
 <div class="row">
 <label>材料 <select id="mat"></select></label>
 <label>樁基 <select id="pile"><option value="0">淺樁（平）</option><option value="1" selected>深樁</option><option value="2">岩樁（貴、穩）</option></select></label>
-<button id="auto">範例結構</button><button id="clear">清空支撐</button>
+<button id="auto">範例結構（教學）</button><button id="clear">清空橋面</button>
 <button id="heat" class="on">應力熱圖</button>
 <button id="test" class="primary">▶ 試車</button><button id="slow">慢動作 0.25×</button><button id="replay">重播</button>
 </div>
 <div class="row" id="shortcuts"></div>
 <div class="small">慳到嘅錢會入你袋。材料越平、樁越淺、工期越趕，橋面受力越接近紅色。拖動畫面平移、滾輪／雙指縮放。</div>
 </div>
-<div class="panel"><b>村民</b> <span id="trust"></span><div class="row" id="villagers"></div></div>
+<div class="panel" id="villagePanel"><b>村莊關係</b> <span id="trust"></span><div class="row" id="villagers"></div></div>
 </main>
 <div class="modal" id="modal"><div class="card" id="card"></div></div>
 <script>
@@ -38,16 +38,45 @@ const MATS=[
 ["木板 G1",18,0.012,"#a9743f"],["木板 G2",26,0.018,"#8d5a2b"],["混凝土 C20",45,0.030,"#9aa3a8"],["混凝土 C30",62,0.042,"#7f8b92"],["混凝土 C40",82,0.056,"#66737c"],["混凝土 C50",108,0.072,"#4e5b64"],["鋼板 Q235",95,0.065,"#5b7d99"],["鋼板 Q345",130,0.090,"#3f6485"],["鋼板 Q460",175,0.120,"#2d4d6e"],
 ["木杆 G1",14,0.010,"#b98a52"],["木杆 G2",22,0.016,"#9a6a35"],["鋼管 Q235",55,0.045,"#789"],["鋼管 Q345",78,0.064,"#567"],["鋼管 Q420",105,0.085,"#345"],["鋼纜 1670MPa",85,0.075,"#222"],["鋼纜 1770MPa",112,0.095,"#111"],["鋼纜 1860MPa",145,0.120,"#000"]];
 const SHORTCUTS=[["低標號材料",0.10,7],["減少樁基深度",0.09,8],["縮短養護期",0.07,6],["趕工唔加錢",0.08,7],["平價供應商",0.11,9],["跳過第三方檢測",0.06,8]];
-const VILLAGERS=[["👴","陳爺爺","橋要順住風起，木紋唔會呃人。"],["🚌","陳爸爸","我每日揸小巴出入，條橋通車就方便晒。"],["👧","陳小敏","我畫咗條橋送畀你！"],["👵","陳婆婆","飲碗湯先，唔好餓住做嘢。"],["🧑","阿強","條橋幾時起好？我想出去城市打工。"],["🎒","阿花","我鍾意喺橋邊睇河！"]];
+const VILLAGERS=[
+{name:"陳爺爺",desc:"白髮老木匠",line:"橋要順住風起，木紋唔會呃人。",skin:"#e8b98a",hair:"#f2f2f2",shirt:"#6b4f2a",style:"oldman"},
+{name:"陳爸爸",desc:"小巴司機",line:"我每日揸小巴出入，條橋通車就方便晒。",skin:"#d99e6a",hair:"#222",shirt:"#2a6db0",style:"driver"},
+{name:"陳小敏",desc:"孭書包小女孩",line:"我畫咗條橋送畀你！",skin:"#f2c49b",hair:"#3a2415",shirt:"#e86a92",style:"girl"},
+{name:"陳婆婆",desc:"戴眼鏡",line:"飲碗湯先，唔好餓住做嘢。",skin:"#e8b98a",hair:"#ddd",shirt:"#7a5aa0",style:"granny"},
+{name:"阿強",desc:"後生仔",line:"條橋幾時起好？我想出去城市打工。",skin:"#d99e6a",hair:"#111",shirt:"#2e9e5b",style:"young"},
+{name:"阿花",desc:"紅書包小女孩",line:"我鍾意喺橋邊睇河！",skin:"#f2c49b",hair:"#222",shirt:"#e23b3b",style:"girl2"}];
+function portrait(v,size=64){
+ let hair=v.style=="oldman"?`<path d="M14 26 Q32 4 50 26 L46 18 Q32 10 18 18Z" fill="${v.hair}"/><path d="M20 46 Q32 58 44 46 L42 56 Q32 62 22 56Z" fill="#eee"/>`:
+ v.style=="granny"?`<circle cx="32" cy="14" r="9" fill="${v.hair}"/><path d="M15 28 Q32 8 49 28 L45 20 Q32 13 19 20Z" fill="${v.hair}"/><circle cx="25" cy="34" r="6" fill="none" stroke="#333" stroke-width="2"/><circle cx="39" cy="34" r="6" fill="none" stroke="#333" stroke-width="2"/>`:
+ (v.style=="girl"||v.style=="girl2")?`<path d="M14 52 L16 24 Q32 6 48 24 L50 52 L42 52 L42 30 Q32 20 22 30 L22 52Z" fill="${v.hair}"/><rect x="${v.style=="girl2"?44:6}" y="44" width="14" height="16" rx="3" fill="${v.style=="girl2"?"#c62828":"#7a5aa0"}"/>`:
+ `<path d="M15 27 Q32 8 49 27 L46 19 Q32 12 18 19Z" fill="${v.hair}"/>`;
+ let extra=v.style=="driver"?`<rect x="16" y="52" width="32" height="6" fill="#ffd54f"/><rect x="28" y="58" width="8" height="6" fill="#fff"/>`:v.style=="oldman"?`<rect x="8" y="50" width="5" height="14" fill="#8d5a2b" transform="rotate(20 10 57)"/>`:"";
+ return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="${v.name}"><rect width="64" height="64" rx="10" fill="#dff3ff"/><path d="M10 64 Q14 48 32 48 Q50 48 54 64Z" fill="${v.shirt}"/><circle cx="32" cy="32" r="17" fill="${v.skin}"/>${hair}<circle cx="26" cy="33" r="2" fill="#222"/><circle cx="38" cy="33" r="2" fill="#222"/><path d="M27 41 Q32 45 37 41" fill="none" stroke="#8a4b2a" stroke-width="2" stroke-linecap="round"/>${extra}</svg>`;
+}
+const STORIES=[
+[["陳小敏","我畫咗條橋送畀你，上面有太陽。"],["陳婆婆","飲碗湯先，唔好餓住。"],["陳爺爺","木紋要順住睇，急唔嚟。"]],
+[["陳爸爸","河水急嗰陣，小巴要繞好遠。"],["阿強","橋通咗，我去城市就快好多。"],["陳小敏","我喺畫入面加咗條河。"]],
+[["陳爸爸","夜晚揸車最怕睇唔清路。"],["陳婆婆","你哋夜晚做嘢，記得食宵夜。"],["阿花","天橋上面會唔會見到星星？"]],
+[["陳爺爺","山谷風大，橋要企得穩。"],["阿強","我想知山嗰邊係點。"],["陳小敏","我畫咗好多山。"]],
+[["陳爸爸","海邊條路成日塞。"],["陳婆婆","海風鹹，湯要煲淡啲。"],["阿花","我想去海邊執貝殼。"]],
+[["阿強","高架橋起好，我就可以去返工。"],["陳爸爸","重車多，要慢慢揸。"],["陳小敏","我數過，一日有好多車。"]],
+[["陳爺爺","風嚟嗰陣，橋會唱歌。"],["阿花","鋼纜好似結他線。"],["陳婆婆","大風天記得著多件衫。"]],
+[["陳小敏","斜拉橋好似一隻大蜘蛛。"],["陳爸爸","唔好咁形容，乘客會驚。"],["阿強","型就得啦。"]],
+[["陳爺爺","地郁嗰陣，人要冷靜。"],["陳婆婆","屋企要備定水同電筒。"],["阿花","我會拖住小敏隻手。"]],
+[["阿強","雙層橋，上面車下面人？"],["陳爸爸","咁我揸車要更加小心。"],["陳小敏","我畫咗兩層。"]],
+[["陳爺爺","舊橋都有佢嘅故事。"],["陳婆婆","舊嘢唔好隨便掉。"],["陳爸爸","修好佢，大家都安心。"]],
+[["陳爸爸","颱風天停駛，成村都困住。"],["陳婆婆","打風前要買定餸。"],["阿花","風好大，我頂帽飛走咗。"]],
+[["陳小敏","地標橋會唔會上電視？"],["阿強","到時我返嚟影相。"],["陳爺爺","出名唔緊要，穩陣先緊要。"]],
+[["阿強","搶修要快，但唔好亂。"],["陳爸爸","成村等住條橋。"],["陳婆婆","你哋辛苦啦，飲湯。"]]];
+const REPLIES=[["多謝你哋，我會認真起。",0],["放心，交畀我。",1],["我哋一齊睇住條橋長大。",2]];
 let S=JSON.parse(localStorage.getItem("bridgeBoss")||"null")||{level:0,risk:0,pocket:0,trust:{},replay:false,done:false};
 let nodes=[],members=[],selected=null,sim=null,heat=true,slow=false,cam={x:0,y:0,z:1},drag=null,lastResult=null;
 function save(){localStorage.setItem("bridgeBoss",JSON.stringify(S))}
 function level(){return LEVELS[S.level]}
 function setup(){
  const span=+level()[0],n=Math.min(14,7+Math.floor(S.level/2));nodes=[];members=[];selected=null;sim=null;
- for(let i=0;i<=n;i++){let x=i/n;nodes.push({x,y:0,deck:true,anchor:i==0||i==n});nodes.push({x,y:-0.22,anchor:false});nodes.push({x,y:0.22,anchor:false});}
- // deck
- for(let i=0;i<n;i++)members.push({a:i*3,b:(i+1)*3,mat:S.level<2?1:4,deck:true});
+ for(let i=0;i<=n;i++){let x=i/n;nodes.push({x,y:0,deck:true,anchor:true});nodes.push({x,y:-0.22,anchor:true});nodes.push({x,y:0.22,anchor:true});}
+ // blank start: no pre-built bridge, player builds from fixed anchors
  $("lvl").textContent=`第 ${S.level+1}/15 關`;
  $("info").innerHTML=`<b>${level()[1]}</b>｜跨度 ${span}m｜${level()[2]}｜預算 $${level()[3].toLocaleString()} ${level()[4]?"｜供應商話："+level()[4]+"可以慳好多":""}`;
  buildShortcuts();renderVillagers();updateBudget();draw();
@@ -64,7 +93,7 @@ function cost(){
  let saveRate=activeShortcuts().reduce((t,i)=>t+SHORTCUTS[i][1],0);
  return Math.round(c*(1-Math.min(.4,saveRate)));
 }
-function updateBudget(){let c=cost(),b=level()[3];$("budgetBar").style.width=Math.min(100,c/b*100)+"%";$("budgetBar").style.background=c>b?"#d33":"#2e9e5b";$("budgetTxt").textContent=`成本 $${c.toLocaleString()} / $${b.toLocaleString()}`;$("pocket").textContent=`💰 袋 $${S.pocket.toLocaleString()}`}
+function updateBudget(){let c=cost(),b=level()[3];$("budgetBar").style.width=Math.min(100,c/b*100)+"%";$("budgetBar").style.background=c>b?"#d33":"#2e9e5b";$("budgetTxt").textContent=`成本 $${c.toLocaleString()} / $${b.toLocaleString()}`;$("pocket").textContent=` 袋 $${S.pocket.toLocaleString()}`}
 function showMsg(t){$("msg").textContent=t}
 function pos(n){let w=cv.width,h=cv.height;return[(90+n.x*(w-180))*cam.z+cam.x,(h*0.52+n.y*h*0.55)*cam.z+cam.y]}
 function draw(anim){
@@ -83,14 +112,16 @@ function draw(anim){
   ctx.strokeStyle=heat?(stress>0.85?"#e02020":stress>0.55?"#f2b705":"#2e9e5b"):MATS[m.mat][3];
   ctx.lineWidth=m.deck?9:5;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
  ctx.fillStyle="#fff";ctx.strokeStyle="#17324a";
- ns.forEach((n,i)=>{let p=pos(n);ctx.beginPath();ctx.arc(p[0],p[1],selected==i?9:6,0,7);ctx.fillStyle=selected==i?"#ffcf3f":"#fff";ctx.fill();ctx.stroke()});
+ ns.forEach((n,i)=>{let p=pos(n);ctx.beginPath();ctx.arc(p[0],p[1],selected==i?9:6,0,7);ctx.fillStyle=selected==i?"#ffcf3f":(i==0||i==ns.length-3?"#e23b3b":"#fff");ctx.fill();ctx.stroke()});
+ ctx.fillStyle="#17324a";ctx.font="bold 15px sans-serif";ctx.fillText("左岸錨點",18,282);ctx.fillText("右岸／村莊",900,282);ctx.fillText("河",492,500);
  if(anim){let x=anim.x,y=anim.y;ctx.fillStyle="#f6c343";ctx.fillRect(x-34,y-34,68,30);ctx.fillStyle="#bfe3f5";for(let i=0;i<4;i++)ctx.fillRect(x-28+i*16,y-29,12,14);ctx.fillStyle="#222";for(let dx of[-20,20]){ctx.beginPath();ctx.arc(x+dx,y,9,0,7);ctx.fill()}
   // villagers at right bridgehead / in scene
-  ctx.font="26px sans-serif";VILLAGERS.forEach((v,i)=>ctx.fillText(v[0],918+(i%3)*26,275+Math.floor(i/3)*30));
+  VILLAGERS.forEach((v,i)=>{let x=920+(i%3)*26,y=258+Math.floor(i/3)*34;ctx.fillStyle=v.shirt;ctx.fillRect(x-6,y+8,12,14);ctx.fillStyle=v.skin;ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.fillStyle=v.hair;ctx.beginPath();ctx.arc(x,y-3,7,Math.PI,0);ctx.fill()});
  }
 }
 function autoBuild(){
- members=members.filter(m=>m.deck);let n=(nodes.length/3)-1,mat=S.level<2?10:12;
+ members=[];let n=(nodes.length/3)-1,mat=S.level<2?10:12;
+ for(let i=0;i<n;i++)members.push({a:i*3,b:(i+1)*3,mat:S.level<2?1:4,deck:true});
  for(let i=0;i<n;i++){members.push({a:i*3,b:i*3+4,mat});members.push({a:i*3+1,b:(i+1)*3,mat});members.push({a:i*3+1,b:(i+1)*3+1,mat});members.push({a:i*3,b:i*3+5,mat});members.push({a:i*3+2,b:(i+1)*3,mat});}
  updateBudget();draw();showMsg("範例桁架已起好，可以試車，或者自己改材料慳成本。");
 }
@@ -105,14 +136,16 @@ cv.addEventListener("pointerup",e=>{
  else if(selected===i){selected=null}
  else{
    let ex=members.findIndex(m=>(m.a==selected&&m.b==i)||(m.a==i&&m.b==selected));
-   if(ex>=0){if(members[ex].deck)showMsg("橋面唔可以拆走。");else{members.splice(ex,1);showMsg("已拆走構件。")}}
-   else{members.push({a:selected,b:i,mat:+$("mat").value});showMsg("已加構件："+MATS[+$("mat").value][0])}
+   if(ex>=0){members.splice(ex,1);showMsg("已拆走構件。")}
+   else{let isDeck=nodes[selected].deck&&nodes[i].deck&&Math.abs(selected-i)==3;members.push({a:selected,b:i,mat:+$("mat").value,deck:isDeck});showMsg("已加構件："+MATS[+$("mat").value][0])}
    selected=null;updateBudget();
  }
  draw();
 });
 cv.addEventListener("wheel",e=>{e.preventDefault();cam.z=Math.max(.6,Math.min(2.2,cam.z*(e.deltaY<0?1.08:.92)));draw()},{passive:false});
 function runTest(isFinal){
+ let n=(nodes.length/3)-1,deckOk=true;for(let i=0;i<n;i++)if(!members.some(m=>m.deck&&((m.a==i*3&&m.b==(i+1)*3)||(m.b==i*3&&m.a==(i+1)*3))))deckOk=false;
+ if(!deckOk){showMsg("橋面未連通兩岸：先由左岸錨點逐段拉橋板去右岸。");return}
  if(cost()>level()[3]*1.15){showMsg("超支太多，會計唔批。減構件、用平啲材料，或者慳成本。");return}
  let riskAdd=activeShortcuts().reduce((t,i)=>t+SHORTCUTS[i][2],0)+[6,0,-4][+$("pile").value];
  let quality=Math.max(.45,1-(S.risk+riskAdd)/160);
@@ -148,13 +181,13 @@ function runTest(isFinal){
 }
 function finish(failed,riskAdd,isFinal){
  lastResult={failed,riskAdd,isFinal};
- if(failed){showMsg("💥 試車失敗：構件應力爆紅／撓度太大。加支撐或用高級材料再試。");return}
+ if(failed){showMsg(" 試車失敗：構件應力爆紅／撓度太大。加支撐或用高級材料再試。");return}
  let pocketGain=Math.max(0,level()[3]-cost());
  if(isFinal){ending(pocketGain,riskAdd);return}
  S.risk+=Math.max(0,riskAdd);S.pocket+=pocketGain;
  let vague=S.risk<25?"橋身狀態：穩陣":S.risk<60?"橋身狀態：大致正常":"橋身狀態：有啲地方要留意";
- showModal(`<h2>第 ${S.level+1} 關完成 🎉</h2><p>成本 $${cost().toLocaleString()}｜入袋 $${pocketGain.toLocaleString()}</p><p>${vague}</p><p>${VILLAGERS[S.level%6][1]}：「${VILLAGERS[S.level%6][2]}」</p><button class="primary" onclick="nextLevel()">下一關</button>`);
  save();
+ showModal(`<h2>第 ${S.level+1} 關完成</h2><p>成本 $${cost().toLocaleString()}｜入袋 $${pocketGain.toLocaleString()}</p><p>${vague}</p><button class="primary" onclick="showStory()">夜晚返村莊</button>`);
 }
 function ending(pocketGain,riskAdd){
  let totalRisk=S.risk+Math.max(0,riskAdd);
@@ -162,29 +195,38 @@ function ending(pocketGain,riskAdd){
    showModal(`<div style="text-align:center;padding:30px 0"><p>橋面裂開，車輛同村民跌落水中，畫面靜咗落嚟。</p><h2>孩子來了你哭啥</h2><p class="small">你之前每一關慳落嘅錢，今日一次過還返。</p><button class="primary" onclick="restart()">由第 1 關重新開始</button></div>`);
  }else{
    S.pocket+=pocketGain;S.done=true;save();
-   showModal(`<h2>🎉 全村歡呼！</h2><p>陳小敏跳住過橋，陳爺爺摸住條橋話：「起得好。」</p><p><b>你默默救咗全村。</b></p><p>總入袋 $${S.pocket.toLocaleString()}</p><button class="primary" onclick="restart()">再玩一次</button>`);
+   showModal(`<h2> 全村歡呼！</h2><p>陳小敏跳住過橋，陳爺爺摸住條橋話：「起得好。」</p><p><b>你默默救咗全村。</b></p><p>總入袋 $${S.pocket.toLocaleString()}</p><button class="primary" onclick="restart()">再玩一次</button>`);
  }
 }
+window.showStory=()=>{
+ let lines=STORIES[S.level]||STORIES[0];
+ let html=`<h2>村莊夜晚</h2>`+lines.map(([name,text])=>{let v=VILLAGERS.find(x=>x.name==name);return `<div style="display:flex;gap:10px;align-items:center;margin:8px 0">${portrait(v,52)}<div><b>${name}</b><br>「${text}」</div></div>`}).join("");
+ html+=`<p class="small">揀一句回覆（信任 +1）：</p>`+REPLIES.map((r,i)=>`<button data-reply="${i}">${r[0]}</button>`).join("");
+ html+=`<div style="margin-top:12px"><button class="primary" id="storyNext" disabled>下一關</button></div>`;
+ showModal(html);
+ document.querySelectorAll("[data-reply]").forEach(b=>b.onclick=()=>{let name=lines[REPLIES[+b.dataset.reply][1]%lines.length][0];S.trust[name]=(S.trust[name]||0)+1;save();renderTrust();document.querySelectorAll("[data-reply]").forEach(x=>x.disabled=true);b.classList.add("on");$("storyNext").disabled=false;showMsg(name+" 信任 +1")});
+ $("storyNext").onclick=()=>nextLevel();
+};
 window.nextLevel=()=>{S.level=Math.min(14,S.level+1);save();hideModal();cam={x:0,y:0,z:1};setup();showMsg(S.level==14?"最後一關：起橋連接島上村莊。起好撳通車。":"新一關開始。")};
 window.restart=()=>{S={level:0,risk:0,pocket:0,trust:{},replay:true,done:false};save();hideModal();cam={x:0,y:0,z:1};setup()};
 function showModal(html){$("card").innerHTML=html;$("modal").style.display="flex"}
 function hideModal(){$("modal").style.display="none"}
 function renderVillagers(){
- $("villagers").innerHTML=VILLAGERS.map((v,i)=>`<button data-v="${i}"><span class="villager">${v[0]}</span> ${v[1]}</button>`).join("");
- document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{let v=VILLAGERS[+b.dataset.v];S.trust[v[1]]=(S.trust[v[1]]||0)+1;save();showMsg(`${v[0]} ${v[1]}：「${v[2]}」信任 +1`);renderTrust()});
+ $("villagers").innerHTML=VILLAGERS.map((v,i)=>`<button class="villager" data-v="${i}">${portrait(v,56)}<span>${v.name}</span><small>${v.desc}</small></button>`).join("");
+ document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{let v=VILLAGERS[+b.dataset.v];S.trust[v.name]=(S.trust[v.name]||0)+1;save();showMsg(`${v.name}：「${v.line}」信任 +1`);renderTrust()});
  renderTrust();
 }
-function renderTrust(){$("trust").textContent=Object.entries(S.trust).map(([k,v])=>`${k}❤${v}`).join(" ")}
+function renderTrust(){$("trust").textContent=Object.entries(S.trust).map(([k,v])=>`${k}${v}`).join(" ")}
 $("mat").innerHTML=MATS.map((m,i)=>`<option value="${i}">${m[0]}｜$${m[1]}｜強度 ${Math.round(m[2]*1000)}</option>`).join("");
 $("mat").value=12;
 $("auto").onclick=autoBuild;
-$("clear").onclick=()=>{members=members.filter(m=>m.deck);updateBudget();draw()};
+$("clear").onclick=()=>{members=[];updateBudget();draw()};
 $("heat").onclick=e=>{heat=!heat;e.target.classList.toggle("on",heat);draw()};
 $("slow").onclick=e=>{slow=!slow;e.target.classList.toggle("on",slow)};
 $("pile").onchange=updateBudget;
 $("test").onclick=()=>runTest(S.level==14);
 $("replay").onclick=()=>runTest(S.level==14);
 setup();
-if(S.level==0&&!S.replay)showModal(`<h2>🌉 造橋老闆</h2><p>你係建橋老闆，幫島上村莊起橋。預算內起好，慳到嘅錢入你袋。</p><p>撳兩個節點拉構件，揀材料，撳「試車」睇車過唔過到。應力綠色安全、黃色注意、紅色危險。</p><p>村民成日嚟探你，同佢哋傾偈啦。</p><button class="primary" onclick="hideModal()">開始起橋</button>`);
+if(S.level==0&&!S.replay)showModal(`<h2> 造橋老闆</h2><p>你係建橋老闆，幫島上村莊起橋。預算內起好，慳到嘅錢入你袋。</p><p>撳兩個節點拉構件，揀材料，撳「試車」睇車過唔過到。應力綠色安全、黃色注意、紅色危險。</p><p>村民成日嚟探你，同佢哋傾偈啦。</p><button class="primary" onclick="hideModal()">開始起橋</button>`);
 window.hideModal=hideModal;
 </script></body></html>
