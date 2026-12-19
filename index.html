@@ -107,7 +107,7 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 </div>
 <div id="giftRow"><input id="giftCode" maxlength="32" placeholder="輸入禮包碼" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="giftBtn">兌換</button></div>
 <p id="giftMsg" role="status"></p>
-<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、B 背包、F 拾取</p></div>
+<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制，但經驗／金幣／跌裝有額外獎勵；全套神話最多越 10 級，+11 起打唔贏<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、B 背包、F 拾取</p></div>
 <div id="smeltFx"><div class="flame">🔥</div></div>
 <div id="bag">
 <div id="bagTop"><div class="res" id="res"></div><h2>背包</h2><button id="closeBag">關閉</button></div>
@@ -162,6 +162,16 @@ armor:{name:'護甲',names:['布甲','鐵甲','城牆重甲','玄鐵戰甲','龍
 shoes:{name:'鞋',names:['布鞋','疾風靴','踏雲靴','影步靴','流光鞋']},
 accessory:{name:'飾物',names:['木牌','玉佩','星辰戒','命運之環','無限寶石']}};
 const SLOT_KEYS=Object.keys(SLOTS);
+/* ===== 等級縮放：玩家／裝備／怪物同一條成長曲線，每級 ×1.06 =====
+   裝備屬性跟裝備等級（跌裝=怪物等級，禮包=玩家當時等級）；
+   越級有等級壓制（打人傷害每高1級×0.955、受傷×1.045），
+   全套神話（同級）最多越10級而且好難，+11起實際打唔贏（硬上限）。 */
+const LV_GROWTH=1.06, lvPow=lv=>Math.pow(LV_GROWTH,Math.max(1,lv||1)-1);
+const levelDiff=(mlv)=>Math.max(0,(mlv||S.lv)-S.lv);
+const dealtFactor=mlv=>{const d=levelDiff(mlv);return Math.pow(0.955,d)*Math.pow(0.82,Math.max(0,d-10))}; // 越級壓制；超過+10再急跌，+11起實際打唔贏
+const takenFactor=mlv=>{const d=levelDiff(mlv);return Math.pow(1.045,d)*Math.pow(1.18,Math.max(0,d-10))}; // 越級受傷加重；超過+10再急升
+const overBonus=mlv=>1+0.15*levelDiff(mlv);              // 越級經驗／金幣獎勵（+10級=2.5倍）
+const dropBonus=mlv=>Math.min(4,1+0.2*levelDiff(mlv));   // 越級跌裝獎勵（+10級=3倍，上限4倍）
 const SUB_POOL=[
 {k:'atkPct',label:'攻擊',fmt:v=>'+'+v+'%',min:2,max:8},
 {k:'hp',label:'血量',fmt:v=>'+'+v,min:8,max:45},
@@ -183,7 +193,7 @@ let uid=1;
 const SAVE_KEY='infinite-city-v2';
 const SAVE_KEYS=[SAVE_KEY,'infinite-city-v1','infinite-city'];
 function defaultSave(){return{lv:1,xp:0,coins:0,stones:0,bag:[],eq:{weapon:null,armor:null,shoes:null,accessory:null},
-pityRare:0,pityLegend:0,normalSinceBoss:0,kills:0,name:'',floor:1,wins:0,pid:'',savedAt:0,monLv:0,redeemed:[]}}
+pityRare:0,pityLegend:0,normalSinceBoss:0,kills:0,name:'',floor:1,wins:0,pid:'',savedAt:0,monLv:0,redeemed:[],balanceV:2}}
 let S=defaultSave(),saveLoaded=false,saveOK=true;
 function sanitizeSave(d){
 const s=Object.assign(defaultSave(),d||{});
@@ -197,6 +207,23 @@ const eq={weapon:null,armor:null,shoes:null,accessory:null};
 if(s.eq&&typeof s.eq==='object')for(const k in eq)if(s.eq[k]&&typeof s.eq[k]==='object')eq[k]=s.eq[k];
 s.eq=eq;if(typeof s.name!=='string')s.name='';if(typeof s.pid!=='string')s.pid='';
 s.redeemed=Array.isArray(s.redeemed)?[...new Set(s.redeemed.filter(x=>typeof x==='string').map(x=>x.toUpperCase()))]:[];
+// 舊存檔裝備遷移：保留原本等級（神話套裝=兌換嗰陣等級），主／副屬性按新曲線重算比例
+const migrateItem=it=>{
+ if(!it||typeof it!=='object')return it;
+ it.lv=Math.min(999,Math.max(1,Math.floor(+it.lv)||s.lv));
+ it.q=Math.min(4,Math.max(0,Math.floor(+it.q)||0));it.enh=Math.min(20,Math.max(0,Math.floor(+it.enh)||0));
+ if(!it.main||typeof it.main!=='object')it.main={};
+ if(!Array.isArray(it.subs))it.subs=[];
+ if((+d.balanceV||0)<2){const m=QUALITY[it.q].mult,P=lvPow(it.lv);
+  if(it.main.atk)it.main.atk=Math.max(1,Math.round(it.main.atk*(8*P)/((8+it.lv*2.2))));
+  if(it.main.def)it.main.def=+(it.main.def*(1.2*P)/(3+it.lv*.8)).toFixed(1);
+  if(it.main.hp)it.main.hp=Math.max(1,Math.round(it.main.hp*(30*P)/(22+it.lv*6)));
+  for(const sub of it.subs){if(sub.k==='hp')sub.v=Math.max(1,Math.round(sub.v*0.31*P));
+   else if(sub.k==='def')sub.v=+Math.max(.1,sub.v*0.3*P).toFixed(1)}}
+ return it};
+s.bag=s.bag.filter(it=>it&&typeof it==='object'&&SLOTS[it.slot]).map(migrateItem);
+for(const k in s.eq)if(s.eq[k])s.eq[k]=migrateItem(s.eq[k]);
+s.balanceV=2;
 return s;
 }
 try{for(const k of SAVE_KEYS){const raw=localStorage.getItem(k);
@@ -248,16 +275,19 @@ return q;
 }
 function makeItem(kind,itemLv,forceQ,forceSlot){
 const q=forceQ==null?rollQuality(kind):Math.min(4,Math.max(0,forceQ)),m=QUALITY[q].mult,lv=Math.max(1,itemLv||S.lv);
-const slot=SLOTS[forceSlot]?forceSlot:SLOT_KEYS[ri(0,3)],base=8+lv*2.2;
+const slot=SLOTS[forceSlot]?forceSlot:SLOT_KEYS[ri(0,3)],P=lvPow(lv); // 屬性跟裝備等級，每級×1.06
 const it={id:Date.now()+'-'+(uid++),slot,q,enh:0,lv,
 name:QUALITY[q].name+'・'+SLOTS[slot].names[Math.min(q+ (Math.random()<.3?1:0),4)],main:{},subs:[]};
-if(slot==='weapon'){it.main={atk:Math.round(base*m),atkSpd:+(rnd(.02,.09)*m).toFixed(3),range:Math.round(rnd(4,14)*m)}}
-if(slot==='armor'){it.main={def:Math.round((3+lv*.8)*m),hp:Math.round((22+lv*6)*m)}}
-if(slot==='shoes'){it.main={speed:Math.round(rnd(10,24)*m),dodgeCD:+(rnd(.04,.11)*m).toFixed(3)}}
-if(slot==='accessory'){it.main={crit:+(rnd(1.5,4)*m).toFixed(1),critDmg:Math.round(rnd(6,14)*m),ultCD:+(rnd(.04,.1)*m).toFixed(3)}}
+if(slot==='weapon'){it.main={atk:Math.max(1,Math.round(8*P*m)),atkSpd:+(rnd(.02,.09)*Math.sqrt(m)).toFixed(3),range:Math.round(rnd(4,14)*Math.sqrt(m))}}
+if(slot==='armor'){it.main={def:+(1.2*P*m).toFixed(1),hp:Math.max(1,Math.round(30*P*m))}}
+if(slot==='shoes'){it.main={speed:Math.round(rnd(8,18)*(1+(m-1)*.35)),dodgeCD:+(rnd(.04,.11)*Math.sqrt(m)).toFixed(3)}}
+if(slot==='accessory'){it.main={crit:+(rnd(1,3)*Math.sqrt(m)).toFixed(1),critDmg:Math.round(rnd(5,12)*Math.sqrt(m)),ultCD:+(rnd(.04,.1)*Math.sqrt(m)).toFixed(3)}}
 const nSub=ri(1,3),pool=SUB_POOL.slice();
 for(let i=0;i<nSub;i++){const s=pool.splice(ri(0,pool.length-1),1)[0];
-it.subs.push({k:s.k,label:s.label,v:Math.max(1,Math.round(rnd(s.min,s.max)*Math.sqrt(m)))})}
+let v=rnd(s.min,s.max)*Math.sqrt(m);
+if(s.k==='hp')v=rnd(4,12)*P*Math.sqrt(m);       // 固定值副屬性跟裝備等級放大
+else if(s.k==='def')v=rnd(.5,2)*P*Math.sqrt(m);
+it.subs.push({k:s.k,label:s.label,v:s.k==='def'?+v.toFixed(1):Math.max(1,Math.round(v))})}
 return it;
 }
 function mainText(it){const m=it.main,out=[];
@@ -275,7 +305,8 @@ const P={x:0,y:0,vx:0,vy:0,face:1,lockFace:1,hp:100,atkT:0,atkCD:0,dodgeT:0,dodg
 let ST={};
 function calcStats(){
 const lv=S.lv;
-ST={maxhp:Math.round(100*Math.pow(1.1,lv-1))+ (lv-1)*8,atk:Math.round(14*Math.pow(1.09,lv-1))+(lv-1),
+const P=lvPow(lv);
+ST={maxhp:Math.round(105*P),atk:Math.round(12*P),
 def:0,crit:5,critDmg:150,speed:270,range:88,atkSpd:1,dodgeCDMax:1.5,ultCDMax:5};
 let atkPct=0,dodgeCut=0,ultCut=0;
 for(const k of SLOT_KEYS){const it=S.eq[k];if(!it)continue;const f=1+it.enh*.05,m=it.main;
@@ -287,7 +318,7 @@ for(const s of it.subs){const v=s.v*f;
 if(s.k==='atkPct')atkPct+=v;else if(s.k==='hp')ST.maxhp+=v;else if(s.k==='def')ST.def+=v;
 else if(s.k==='crit')ST.crit+=v;else if(s.k==='critDmg')ST.critDmg+=v;else if(s.k==='speed')ST.speed+=v;
 else if(s.k==='dodgeCD')dodgeCut+=v/100;else if(s.k==='ultCD')ultCut+=v/100}}
-ST.atk=Math.round(ST.atk*(1+atkPct/100));ST.maxhp=Math.round(ST.maxhp);ST.def=Math.round(ST.def);
+ST.atk=Math.round(ST.atk*(1+atkPct/100));ST.maxhp=Math.round(ST.maxhp);ST.def=+ST.def.toFixed(1);
 ST.crit=Math.min(60,ST.crit);ST.dodgeCDMax=Math.max(.6,1.5*(1-dodgeCut));
 ST.ultCDMax=Math.max(2,5*(1-ultCut));ST.range=Math.round(ST.range);
 if(P.hp>ST.maxhp)P.hp=ST.maxhp;
@@ -409,9 +440,9 @@ if(Math.abs(side-P.x)<W*.45)side=Math.max(50,Math.min(WORLD_W-50,P.x+(P.x<WORLD_
 // 玩家揀嘅怪物等級（0=跟玩家），每隻 ±2 級浮動；血量／攻擊／經驗跟怪物等級
 const target=S.monLv>0?S.monLv:S.lv,lv=Math.max(1,target+ri(-2,2));
 const mul=kind==='boss'?10:kind==='elite'?3:1;
-const hp=Math.round((34+lv*7)*mul);
+const hp=Math.round(140*lvPow(lv)*mul); // 怪物好強：同級白裝約7下先殺到
 enemies.push({kind,lv,x:side,y:GROUND(),vx:0,vy:0,face:side<P.x?1:-1,hp,maxhp:hp,
-atk:(6+lv*1.4)*(kind==='boss'?2.6:kind==='elite'?1.7:1),
+atk:16*lvPow(lv)*(kind==='boss'?2.6:kind==='elite'?1.7:1),
 sp:(kind==='boss'?62:75+Math.random()*55)+Math.min(120,lv*2),atkT:0,cd:rnd(.2,.8),hurtT:0,run:rnd(0,6),
 scale:kind==='boss'?1.55:kind==='elite'?1.2:1,kb:0});
 if(kind==='boss'){S.normalSinceBoss=0;msg('⚠ Boss 出現！');shake=Math.max(shake,7)}
@@ -436,7 +467,7 @@ arenaHit(d,crit,false);hit=true}}
 for(const e of enemies){const dx=e.x-P.x;
 if(Math.sign(dx)===P.lockFace&&Math.abs(dx)<ST.range+18*e.scale&&Math.abs(e.y-P.y)<76){
 const crit=Math.random()*100<ST.crit;
-const d=Math.round(ST.atk*(crit?ST.critDmg/100:1)*rnd(.9,1.1));
+const d=Math.max(1,Math.round(ST.atk*(crit?ST.critDmg/100:1)*rnd(.9,1.1)*dealtFactor(e.lv)));
 e.hp-=d;e.hurtT=.18;
 // 擊退：獨立速度唔受怪物移速上限影響；Boss 抗擊退，精英退少啲
 e.kb=P.lockFace*(e.kind==='boss'?70:e.kind==='elite'?240:380)*(crit?1.35:1);e.vx=e.kb;
@@ -450,7 +481,7 @@ function doUlt(){if(P.ultCD>0)return;P.ultCD=ST.ultCDMax;shake=9;msg('大招・�
 if(mode==='arena'&&arena.opp&&Math.abs(arena.opp.sx-P.x)<235&&Math.abs(arena.opp.sy-P.y)<90)
 arenaHit(Math.round(ST.atk*3.2),false,true);
 for(const e of enemies){if(Math.abs(e.x-P.x)<235){
-const d=Math.round(ST.atk*3.2);e.hp-=d;e.hurtT=.25;
+const d=Math.max(1,Math.round(ST.atk*3.2*dealtFactor(e.lv)));e.hp-=d;e.hurtT=.25;
 e.kb=Math.sign(e.x-P.x||1)*(e.kind==='boss'?130:e.kind==='elite'?420:620);
 e.vx=e.kb;e.vy=e.kind==='boss'?0:-270;
 dmgNum(e.x,e.y-110,d,'#fa0');burst(e.x,e.y-55,'#fa0',16)}}}
@@ -461,8 +492,9 @@ if(S.lv>1){S.lv--;S.xp=0} // 跌級後經驗由新等級重新計；Lv.1 維持�
 calcStats(); // 基礎血量／攻擊跟新等級減少，裝備加成保留
 return{before,after:{lv:S.lv,atk:ST.atk,maxhp:ST.maxhp},dropped:before.lv>S.lv};
 }
-function hurtPlayer(raw){if(P.dodgeT>0||P.hp<=0)return;
-const d=Math.max(1,raw*100/(100+ST.def));
+function hurtPlayer(raw,srcLv){if(P.dodgeT>0||P.hp<=0)return;
+// 防禦減傷跟等級縮放（唔會高級就無敵）；越級受傷加重
+const d=Math.max(1,raw*takenFactor(srcLv)/(1+ST.def/(25*lvPow(S.lv))));
 P.hp-=d;P.hurtT=.25;shake=Math.max(shake,5);
 dmgNum(P.x,P.y-112,'-'+Math.round(d),'#f44');burst(P.x,P.y-60,'#f44',8);
 if(P.hp<=0){P.hp=0;
@@ -481,15 +513,15 @@ goHome()},1000)}}
 /* ===== 掉落 / 拾取 ===== */
 function onKill(e){
 S.kills++;if(e.kind==='normal')S.normalSinceBoss++;
-const mlv=e.lv||S.lv;
-const xp=Math.round((12+mlv*5)*(e.kind==='boss'?15:e.kind==='elite'?3:1));
-const coins=(ri(2,6)+Math.floor(mlv/3))*(e.kind==='boss'?30:e.kind==='elite'?5:1);
+const mlv=e.lv||S.lv,diff=levelDiff(mlv),bonus=overBonus(mlv);
+const xp=Math.round((12+mlv*5)*(e.kind==='boss'?15:e.kind==='elite'?3:1)*bonus);
+const coins=Math.round((ri(2,6)+Math.floor(mlv/3))*(e.kind==='boss'?30:e.kind==='elite'?5:1)*bonus);
 S.coins+=coins;
-dmgNum(e.x,e.y-120,'+'+xp+' 經驗','#4cf');
+dmgNum(e.x,e.y-120,'+'+xp+' 經驗'+(diff>0?'（越'+diff+'級×'+bonus.toFixed(1)+'）':''),'#4cf');
 dmgNum(e.x,e.y-100,'+'+coins+' 金幣','#ffd23f');
 burst(e.x,e.y-50,e.kind==='boss'?'#ffd23f':e.kind==='elite'?'#c6f':'#9f9',e.kind==='boss'?42:18);
 gainXP(xp);
- if(Math.random()<DROP_CHANCE[e.kind]){const it=makeItem(e.kind,mlv);drops.push(it);showDrop()}
+ if(Math.random()<Math.min(1,DROP_CHANCE[e.kind]*dropBonus(mlv))){const it=makeItem(e.kind,mlv);drops.push(it);showDrop()} // 越級跌裝率加成，裝備等級=怪物等級
  save();
 }
 function showDrop(){
@@ -499,7 +531,7 @@ const it=drops[0],q=QUALITY[it.q];
 card.style.display='flex';card.style.borderColor=q.color;
 card.style.boxShadow='0 0 16px '+q.color+'88';
 const dn=document.getElementById('dropName');
-dn.textContent=''+it.name+(drops.length>1?'（仲有 '+(drops.length-1)+' 件）':'');
+dn.textContent='Lv.'+it.lv+' '+it.name+(drops.length>1?'（仲有 '+(drops.length-1)+' 件）':'');
 dn.style.color=q.color;
 }
 function pickup(){if(!drops.length)return;const it=drops.shift();S.bag.push(it);save();showDrop();
@@ -516,7 +548,8 @@ function itemHTML(it,ops){
 const q=QUALITY[it.q];
 return '<div class="item" style="border-color:'+q.color+'">'+
  '<span class="nm" style="color:'+q.color+'">'+it.name+(it.enh?' +'+it.enh:'')+(it.locked?' 🔒':'')+'</span>'+
-'　<span style="color:#aab">'+SLOTS[it.slot].name+'・'+q.name+'（×'+q.mult+'）</span><br>'+
+'　<span style="color:'+(it.lv>S.lv?'#f66':'#ffd23f')+';font-weight:800">裝備 Lv.'+it.lv+'</span>'+
+'　<span style="color:#aab">'+SLOTS[it.slot].name+'・'+q.name+'（×'+q.mult+'）'+(it.lv>S.lv?'・要 Lv.'+it.lv+' 先著得':'')+'</span><br>'+
 mainText(it)+(it.subs.length?'<br><span style="color:#9fd8ff">'+subText(it)+'</span>':'')+
 '<div class="ops">'+ops+'</div></div>';
 }
@@ -528,14 +561,14 @@ document.getElementById('stats').innerHTML=
 '　暴擊 '+ST.crit.toFixed(1)+'%／'+Math.round(ST.critDmg)+'%<br>'+
 '移速 '+Math.round(ST.speed)+'　攻速 ×'+ST.atkSpd.toFixed(2)+'　範圍 '+ST.range+
 '　閃避冷卻 '+ST.dodgeCDMax.toFixed(2)+'秒　大招冷卻 '+ST.ultCDMax.toFixed(2)+'秒<br>'+
-'<span style="color:#aab">保底：稀有 '+S.pityRare+'/10・傳說 '+S.pityLegend+'/50・Boss '+S.normalSinceBoss+'/1000<br>'+
+'<span style="color:#aab">裝備屬性跟裝備等級（每級×1.06），唔可以著高過自己等級嘅裝；越級打怪傷害受壓制、受傷加重，但經驗／金幣／跌裝有獎勵（越10級：經驗金幣×2.5、跌裝×3）<br>'+'保底：稀有 '+S.pityRare+'/10・傳說 '+S.pityLegend+'/50・Boss '+S.normalSinceBoss+'/1000<br>'+
 '存檔只存在呢個瀏覽器＋呢個網址；換 app／瀏覽器開會係新存檔，用「匯出／匯入存檔」搬進度。固定用同一條連結玩。</span>';
 document.getElementById('eqRow').innerHTML=SLOT_KEYS.map(k=>{
 const it=S.eq[k];
 if(!it)return '<div class="eqSlot"><b>'+SLOTS[k].name+'</b><br><span style="color:#888">未裝備</span></div>';
 const q=QUALITY[it.q],target=it.enh+1;
 return '<div class="eqSlot" style="border-color:'+q.color+'"><b>'+SLOTS[k].name+'</b><br>'+
-   '<span style="color:'+q.color+';font-weight:800">'+it.name+(it.enh?' +'+it.enh:'')+(it.locked?' 🔒':'')+'</span><br>'+mainText(it)+
+   '<span style="color:'+q.color+';font-weight:800">'+it.name+(it.enh?' +'+it.enh:'')+(it.locked?' 🔒':'')+'</span> <span style="color:#ffd23f;font-weight:800">裝備 Lv.'+it.lv+'</span><br>'+mainText(it)+
    '<br><button class="unequip" data-equnequip="'+k+'">卸下</button>'+
    '<button class="enh" data-eqenh="'+k+'" '+(it.enh>=20?'disabled':'')+'>'+
    (it.enh>=20?'已滿 +20':'強化 +'+target+'（'+ENH_COST(target)+'石・成功'+ENH_SUCCESS(target)+'%）')+'</button>'+
@@ -564,7 +597,7 @@ const selItems=S.bag.filter(it=>selected.has(it.id));
  list.innerHTML=S.bag.map(it=>{
   const equipped=S.eq[it.slot],target=it.enh+1;
   const ops='<label class="sel"><input type="checkbox" data-sel="'+it.id+'" '+(selected.has(it.id)?'checked':'')+'>選</label>'+
-   '<button data-act="equip" data-id="'+it.id+'">'+(equipped?'替換':'裝備')+'</button>'+
+   '<button data-act="equip" data-id="'+it.id+'" '+(it.lv>S.lv?'disabled style="opacity:.45"':'')+'>'+(it.lv>S.lv?'等級不足':equipped?'替換':'裝備')+'</button>'+
    '<button class="enh" data-act="enh" data-id="'+it.id+'" '+(it.enh>=20?'disabled':'')+'>'+
    (it.enh>=20?'已滿 +20':'強化 +'+target+'（'+ENH_COST(target)+'石・成功'+ENH_SUCCESS(target)+'%）')+'</button>'+
    '<button class="smelt" data-act="smelt" data-id="'+it.id+'">熔煉 +'+smeltValue(it)+'石</button>'+
@@ -625,6 +658,7 @@ function smeltEquipped(slot){
 function bagAction(act,id){
 const idx=S.bag.findIndex(x=>x.id===id);if(idx<0)return;const it=S.bag[idx];
 if(act==='equip'){
+if(it.lv>S.lv){msg('裝備 Lv.'+it.lv+'，你要升到 Lv.'+it.lv+' 先著得');return}
 const old=S.eq[it.slot];S.bag.splice(idx,1);
 if(old){const transfer=Math.floor(old.enh*0.5); // 換裝轉移50%強化
 if(transfer>it.enh)it.enh=transfer;old.enh-=transfer;S.bag.push(old);
@@ -689,8 +723,8 @@ e.x=Math.max(20,Math.min(WORLD_W-20,e.x));
 if(e.y>=GROUND()){e.y=GROUND();e.vy=0}
 e.run+=Math.abs(e.vx)*dt*.06;
 if(ad<54*e.scale&&Math.abs(e.y-P.y)<66&&e.cd<=0){e.atkT=.34;e.cd=.95+Math.random()*.5;
-const atk=e.atk,reach=72*e.scale;
-setTimeout(()=>{if(running&&!paused&&Math.abs(P.x-e.x)<reach&&Math.abs(P.y-e.y)<76)hurtPlayer(atk)},170)}});
+const atk=e.atk,elv=e.lv,reach=72*e.scale;
+setTimeout(()=>{if(running&&!paused&&Math.abs(P.x-e.x)<reach&&Math.abs(P.y-e.y)<76)hurtPlayer(atk,elv)},170)}});
 for(const e of enemies.filter(e=>e.hp<=0))onKill(e);
 enemies=enemies.filter(e=>e.hp>0);
 }
@@ -1046,5 +1080,5 @@ document.getElementById('copyRulesBtn').onclick=async()=>{
 try{await navigator.clipboard.writeText(ARENA_RULES);arenaStatus('✓ Rules 已複製，貼去 Firebase Console → Firestore → Rules → 發布。')}
 catch(e){prompt('複製呢段 Rules：',ARENA_RULES)}};
 
-window.__ic={WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,unequip,enhanceEquipped,enhanceItem,renderBag};
+window.__ic={lvPow,levelDiff,dealtFactor,takenFactor,overBonus,dropBonus,WORLD_W,camX:()=>camX,P:()=>P,enemies:()=>enemies,startField,DROP_RATES,DROP_CHANCE,SMELT_STONES,ENH_SUCCESS,ENH_COST,QUALITY,rollQuality,makeItem,calcStats,S,ST:()=>ST,save,applyDeathPenalty,hurtPlayer,spawn,arena,arenaOpenNow,fbFields,fbParse,sanitizeSave,GIFT_CODES,redeemGiftCode,unequip,enhanceEquipped,enhanceItem,renderBag};
 </script></body></html>
