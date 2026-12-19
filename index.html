@@ -44,7 +44,8 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 #eqRow{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
 .eqSlot{background:#ffffff12;border:1px solid #ffffff33;border-radius:11px;padding:7px;font-size:11px;line-height:1.45;min-height:64px}
 .eqSlot b{font-size:12px}
-#bagList{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
+#bagList{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
+#bag,#bag *,#arena,#arena *,#start,#start *{touch-action:pan-y}
 .item{background:#ffffff10;border:2px solid #fff;border-radius:13px;padding:9px 11px;font-size:13px;line-height:1.5}
 .item.nm{font-weight:900;font-size:16px}
 .item.ops{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap}
@@ -133,12 +134,12 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 'use strict';
 /* ===== 防連撳放大（iOS 雙擊 zoom） ===== */
 ['touchstart','touchmove','touchend'].forEach(t=>document.addEventListener(t,e=>{
-if(e.target.closest&&e.target.closest('button,input,#bagList,#arena'))return;
+if(e.target.closest&&e.target.closest('button,input,#bag,#arena,#start'))return;
 if(e.cancelable)e.preventDefault()},{passive:false}));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
 let lastTouchEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();
-if(!(e.target.closest&&e.target.closest('button,input,#arena'))&&n-lastTouchEnd<350)e.preventDefault();lastTouchEnd=n},{passive:false});
+if(!(e.target.closest&&e.target.closest('button,input,#arena,#bag,#start'))&&n-lastTouchEnd<350)e.preventDefault();lastTouchEnd=n},{passive:false});
 
 /* ===== 掉落率（%）：[普通白, 稀有藍, 史詩紫, 傳說金, 神話紅] ===== */
 const DROP_RATES={
