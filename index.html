@@ -106,7 +106,7 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 <div class="btn" id="joy"><div id="stick"></div></div>
 <div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div><div class="btn" id="potion">紅藥<br>×3</div>
 <div id="dropCard"><span class="dn" id="dropName"></span><button id="pickBtn">拾取</button></div>
-<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 city100-gift-20261219</div>
+<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 city100-removed-20261219</div>
 <div class="menu">
 <button id="arenaBtn">百層擂台<small>真人即時對戰・每晚 20:00–21:00</small></button>
 <button id="fieldBtn" class="primary">野外打怪<small>即時動作・打怪跌裝</small></button>
@@ -459,8 +459,7 @@ WELCOME2026:{coins:1000,stones:10,xp:200},
 INFINITE:{coins:500,stones:20,itemQ:2},
 CASTLE777:{coins:777,stones:7,itemQ:1,itemSlot:'weapon'},
 LEVELUP:{xp:500,coins:200},
-LEGEND2026:{stones:30,itemQ:3},
-CITY100:{setLv:100,mythicSet100:true,stones:1000,potions:1000} // 用戶兌換後刪除
+LEGEND2026:{stones:30,itemQ:3}
 };
 function giftMsg(t,ok){const el=document.getElementById('giftMsg');
 el.textContent=t;el.className=ok?'ok':'bad'}
