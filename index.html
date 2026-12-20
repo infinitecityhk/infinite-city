@@ -100,7 +100,7 @@ body.menu #hud,body.menu #title,body.menu #saveState,body.menu #monLvBar,body.me
 .dgCustom input{flex:1;min-width:0;font-size:16px;padding:12px;border-radius:12px;border:2px solid #ffffff55;background:#1c2440;color:#fff;text-align:center;user-select:text;-webkit-user-select:text}
 .dgCustom button,.dgClose{border:0;border-radius:12px;padding:12px 18px;font-weight:900;font-size:16px;background:#c62828;color:#fff}
 .dgCustom button:disabled{opacity:.4}.dgClose{background:#37474f;margin-top:14px}
-body.dungeon #monLvBar{display:none!important}
+body.dungeon #monLvBar,body.outside #monLvBar{display:none!important}
 #giftRow{display:flex;gap:8px;width:min(86vw,340px)}
 #giftCode{flex:1;min-width:0;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid #ffd23f88;background:#1c2440;color:#fff;text-transform:uppercase;user-select:text;-webkit-user-select:text;touch-action:manipulation}
 #giftCode::placeholder{color:#8b96b8;text-transform:none}
@@ -128,7 +128,7 @@ body.dungeon #monLvBar{display:none!important}
 <div class="btn" id="joy"><div id="stick"></div></div>
 <div class="btn" id="atk">攻擊</div><div class="btn" id="dodge">閃避</div><div class="btn" id="ult">大招</div><div class="btn" id="potion">紅藥<br>×3</div>
 <div id="dropCard"><span class="dn" id="dropName"></span><button id="pickBtn">拾取</button></div>
-<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 outside-noquests-20261220</div>
+<div id="start"><h1>無限城</h1><div id="menuHp" style="font-weight:900;color:#f88;font-size:18px">HP --/--</div><div style="font-size:11px;color:#8b96b8">版本 outside-plus8-20261220</div>
 <div class="menu">
 <button id="arenaBtn">百層擂台<small>真人即時對戰・每晚 20:00–21:00</small></button>
 <button id="fieldBtn" class="primary">野外打怪<small>即時動作・打怪跌裝</small></button>
@@ -138,7 +138,7 @@ body.dungeon #monLvBar{display:none!important}
 </div>
 <div id="giftRow"><input id="giftCode" maxlength="32" placeholder="輸入禮包碼" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="giftBtn">兌換</button></div>
 <p id="giftMsg" role="status"></p>
-<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵<br>城內右邊有城門：Lv.100 先出得城外。城外係大地圖，同城內一樣即時打怪（Lv.100+，精英同 Boss 更多），右上角有小地圖<br>副本：10／20／…／100 級（出城後可自訂更高），敵人五種職業配合，10 普通＋3 精英＋超級 Boss，最多飲 3 支紅藥，爆率×5<br>野外普通怪會混入魔法師（紫色，遠程範圍技睇紫圈閃）<br>紅藥水回 40% 血、冷卻 8 秒（野外撳紅藥掣／H）：商店買，怪物都會跌（普通 6%・精英 30%・Boss 必跌 2 支）<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、H 飲紅藥、B 背包、F 拾取、E 調查</p></div>
+<p id="desc">左搖桿移動／推上跳躍・右邊攻擊、閃避（無敵幀）、大招<br>死亡扣 1 級，屬性跟等級減少（Lv.1 唔再扣）・跌裝：普通怪 1%・精英 10%・Boss 必跌稀有以上<br>裝備有等級（屬性跟裝備等級，唔可以著高過自己等級嘅裝）・越級打怪有等級壓制（擂台打真人同樣：打高級對手傷害每高 1 級 -4.5%、受高級對手攻擊受傷 +4.5%，超過 10 級再大幅削減／加重），但野外經驗／金幣／跌裝有額外獎勵<br>城內右邊有城門：Lv.100 先出得城外。城外係大地圖，同城內一樣即時打怪（怪物永遠高你 8 級，冇得揀，精英同 Boss 更多），右上角有小地圖<br>副本：10／20／…／100 級（出城後可自訂更高），敵人五種職業配合，10 普通＋3 精英＋超級 Boss，最多飲 3 支紅藥，爆率×5<br>野外普通怪會混入魔法師（紫色，遠程範圍技睇紫圈閃）<br>紅藥水回 40% 血、冷卻 8 秒（野外撳紅藥掣／H）：商店買，怪物都會跌（普通 6%・精英 30%・Boss 必跌 2 支）<br>電腦：A/D 移動、W/空格跳、J 攻擊、K 閃避、L 大招、H 飲紅藥、B 背包、F 拾取、E 調查</p></div>
 <div id="outsidePanel"><div class="card"><h3 id="opTitle"></h3><div id="opBody"></div><div id="opBtns"></div><div id="opBtns2" style="display:none"><button id="opClose">關閉</button></div></div></div>
 <div id="smeltFx"><div class="flame">🔥</div></div>
 <div id="bag">
@@ -475,14 +475,14 @@ clearTimeout(msgTimer);msgTimer=setTimeout(()=>{if(m.textContent===t)m.textConte
 /* ===== 主畫面三掣 ===== */
 function updateMenuHp(){calcStats();const cur=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));const el=document.getElementById('menuHp');if(el)el.textContent='Lv.'+S.lv+(jobTitle()?'「'+jobTitle()+'」':'')+'　HP '+Math.ceil(cur)+'/'+ST.maxhp+'　金幣 '+S.coins+'　紅藥 ×'+S.potions}
 function restoreFieldHp(){calcStats();P.hp=S.hp==null?ST.maxhp:Math.max(0,Math.min(ST.maxhp,S.hp));return P.hp}
-function startField(){mode='field';zone='city';WORLD_W=CITY_W;try{closePanel()}catch(e){}updateInteractBtn();dungeon.active=false;document.body.classList.remove('dungeon');projectiles=[];zones=[];document.body.classList.remove('menu');document.getElementById('start').style.display='none';closeBagFn();closeShopFn();
+function startField(){document.body.classList.remove('outside');mode='field';zone='city';WORLD_W=CITY_W;try{closePanel()}catch(e){}updateInteractBtn();dungeon.active=false;document.body.classList.remove('dungeon');projectiles=[];zones=[];document.body.classList.remove('menu');document.getElementById('start').style.display='none';closeBagFn();closeShopFn();
 const savedHp=S.hp;calcStats();P.x=WORLD_W/2;P.y=GROUND();P.vx=P.vy=0;
 P.hp=(savedHp==null||savedHp<=0)?ST.maxhp:Math.min(ST.maxhp,savedHp);S.hp=P.hp;
 camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
 P.atkT=P.atkCD=P.dodgeT=P.dodgeCD=P.ultCD=P.potCD=0;updatePotionBtn();enemies=[];nums=[];parts=[];
 for(let i=0;i<4;i++)spawn();save();
 if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}}
-function goHome(){syncHpToSave();showDrop();try{closePanel()}catch(e){}try{updateInteractBtn()}catch(e){}dungeon.active=false;document.body.classList.remove('dungeon');projectiles=[];zones=[];running=false;save();updateMenuHp();const wasArena=mode==='arena';if(wasArena)leaveArena(false);mode='field';
+function goHome(){syncHpToSave();showDrop();try{closePanel()}catch(e){}try{updateInteractBtn()}catch(e){}dungeon.active=false;document.body.classList.remove('dungeon','outside');projectiles=[];zones=[];running=false;save();updateMenuHp();const wasArena=mode==='arena';if(wasArena)leaveArena(false);mode='field';
 if(wasArena)restoreFieldHp(); // 擂台血量唔帶返野外，野外血量照存檔
 save();running=false;updateMenuHp();document.body.classList.add('menu');document.getElementById('start').style.display='flex';updateInteractBtn();draw()}
 document.getElementById('fieldBtn').onclick=startField;
@@ -567,7 +567,7 @@ let side=P.x+(Math.random()<.5?-1:1)*rnd(W*.55,W*.55+700);
 side=Math.max(50,Math.min(WORLD_W-50,side));
 if(Math.abs(side-P.x)<W*.45)side=Math.max(50,Math.min(WORLD_W-50,P.x+(P.x<WORLD_W/2?1:-1)*rnd(W*.55,W*.55+700)));
 // 玩家揀嘅怪物等級（0=跟玩家），每隻 ±2 級浮動；血量／攻擊／經驗跟怪物等級
-const target=S.monLv>0?S.monLv:S.lv;const lv=zone==='outside'?Math.max(100,target+ri(-2,5)):Math.min(99,Math.max(1,target+ri(-2,2))); // 100級以上怪只喺城外
+const target=S.monLv>0?S.monLv:S.lv;const lv=zone==='outside'?S.lv+8:Math.min(99,Math.max(1,target+ri(-2,2))); // 城外怪物永遠高玩家8級，忽略等級選擇器，冇浮動
 const isWolf=zone==='outside'&&kind==='normal'&&side>=2400&&side<=4600&&Math.random()<.45; // 森林一帶有野狼
 const mul=kind==='boss'?10:kind==='elite'?3:1;
 // 普通怪混合法師：約25%，場上未有法師時保底出1隻（最多2隻），遠程放範圍技
@@ -992,7 +992,7 @@ setTimeout(()=>{if(running&&!paused&&Math.abs(P.x-e.x)<reach&&Math.abs(P.y-e.y)<
 }
 
 /* ===== 城門 / 城外 ===== */
-function enterOutside(){zone='outside';mode='field';WORLD_W=OUT_W;
+function enterOutside(){document.body.classList.add('outside');zone='outside';mode='field';WORLD_W=OUT_W;
 const o=outState();hiddenShadowSpawned=false;
 enemies=[];nums=[];parts=[];projectiles=[];zones=[];
 P.x=460;P.y=GROUND();P.vx=P.vy=0;P.face=1;
@@ -1000,7 +1000,7 @@ camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
 for(let i=0;i<4;i++)spawn();
 updateInteractBtn();save();
 msg('出咗城門！城外大地圖，自己探索');shake=Math.max(shake,4)}
-function enterCity(){zone='city';WORLD_W=CITY_W;
+function enterCity(){document.body.classList.remove('outside');zone='city';WORLD_W=CITY_W;
 try{closePanel()}catch(e){}
 P.x=GATE_X-180;P.y=GROUND();P.vx=P.vy=0;P.face=-1;enemies=[];nums=[];projectiles=[];zones=[];
 camX=Math.max(0,Math.min(WORLD_W-W,P.x-W/2));
@@ -1390,8 +1390,8 @@ const o=outState();
 if(o.hidden.stage===2&&!hiddenShadowSpawned&&!panelOpen){
 const mx=HIDDEN_PTS[o.hidden.path].monster;
 if(Math.abs(mx-P.x)<=430){hiddenShadowSpawned=true;msg('……');
-spawnOutsideEnemies([{kind:'elite',role:'warrior',lv:Math.max(100,S.lv+3),label:'無名影子',tag:'hiddenShadow'},
-{kind:'normal',role:'mage',lv:Math.max(100,S.lv+1)}])}}
+spawnOutsideEnemies([{kind:'elite',role:'warrior',lv:S.lv+8,label:'無名影子',tag:'hiddenShadow'},
+{kind:'normal',role:'mage',lv:S.lv+8}])}}
 updateInteractBtn()}
 function updateInteractBtn(){
 const b=document.getElementById('interactBtn');if(!b)return;
